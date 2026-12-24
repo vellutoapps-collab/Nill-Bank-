@@ -208,8 +208,11 @@ form.addEventListener('submit',async event=>{
     sessionStorage.setItem('nill-pending-profile',JSON.stringify(profile));
     sessionStorage.setItem('nill-pending-login','1');
     if(window.NillDB&&NillDB.configured()){
-      try{await NillDB.signIn(email,password);}
-      catch(e){await NillDB.signUp(email,password);}
+      NillDB.signOut();
+      try{await NillDB.signUp(email,password);}
+      catch(e){
+        try{await NillDB.signIn(email,password);}catch(e2){}
+      }
       if(!NillDB.session()||!NillDB.session().user){
         sessionStorage.setItem('nill-pending-email',email);
         window.location.href='../../criar-conta/seguranca/autenticacao/';
