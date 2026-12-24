@@ -145,6 +145,25 @@
       return body;
     },
     signOut: function () { localStorage.removeItem(SESSION_KEY); },
+    ensureSession: async function () {
+      var s = this.session();
+      if (!s || !s.user) return null;
+      var expires = s.expires_at ? s.expires_at * 1000 : 0;
+      if (expires && expires > Date.now() + 60000) return s;
+      if (!s.refresh_token) return s;
+      try {
+        var body = await this._fetch('/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST', anon: true,
+          body: JSON.stringify({ refresh_token: s.refresh_token })
+        });
+        if (body && body.access_token) {
+          if (!body.user) body.user = s.user;
+          localStorage.setItem(SESSION_KEY, JSON.stringify(body));
+          return body;
+        }
+      } catch (e) { localStorage.removeItem(SESSION_KEY); return null; }
+      return s;
+    },
     session: function () { return readJSON(SESSION_KEY, null); },
     userEmail: function () {
       var s = this.session();
@@ -172,7 +191,7 @@
       try {
         await this.loadRemoteConfig();
         if (!this.configured()) return 'sem-config';
-        var s = this.session();
+        var s = await this.ensureSession();
         if ((!s || !s.user) && email && password) {
           try { await this.signIn(email, password); }
           catch (e) { await this.signUp(email, password); }
@@ -184,7 +203,7 @@
           localStorage.setItem('nill-last-cloud-hash', localStorage.getItem('nill-demo-accounts') || '');
         } catch (e) {}
         return 'guardado';
-      } catch (e) { return 'erro'; }
+      } catch (e) { try{localStorage.setItem('nill-sync-erro',String(e&&e.message||e));}catch(_){} return 'erro'; }
     },
     /* traz a conta da nuvem pra este aparelho: entra no Supabase com o
        mesmo e-mail e senha, baixa o backup mais novo e restaura aqui. */

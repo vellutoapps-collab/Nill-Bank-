@@ -178,7 +178,12 @@ form.addEventListener('submit',async event=>{
         accounts=JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]');
         account=accounts.find(item=>String(item.email||'').trim().toLowerCase()===email);
       }
-    }catch(e){}
+    }catch(e){
+      const msg=String(e&&e.message||'');
+      if(/confirm/i.test(msg)){fail('Sua conta existe, mas o e-mail ainda não foi confirmado. Abre o e-mail de confirmação do Supabase e clica no link, depois entra de novo.');return;}
+      if(/invalid login|invalid credentials/i.test(msg)){fail('Não achei essa conta na nuvem com essa senha. Confere a senha ou abre uma conta nova.');return;}
+      if(msg){fail('A nuvem respondeu: '+msg);return;}
+    }
   }
   if(!account){
     fail('Não achei uma conta com esse e-mail. Confere o e-mail e a senha ou abre uma conta nova.');

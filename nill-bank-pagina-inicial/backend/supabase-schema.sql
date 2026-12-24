@@ -120,3 +120,4 @@ alter table public.backups enable row level security;
 create policy "own backups" on public.backups
   for all using (auth.uid() = owner_id)
   with check (auth.uid() = owner_id);
+grant select, insert, update, delete on public.backups to authenticated;
