@@ -155,6 +155,12 @@
       if (body && body.access_token) localStorage.setItem(SESSION_KEY, JSON.stringify(body));
       return body;
     },
+    resendCode: async function (email) {
+      return this._fetch('/auth/v1/resend', {
+        method: 'POST', anon: true,
+        body: JSON.stringify({ type: 'signup', email: email })
+      });
+    },
     signOut: function () { localStorage.removeItem(SESSION_KEY); },
     ensureSession: async function () {
       var s = this.session();

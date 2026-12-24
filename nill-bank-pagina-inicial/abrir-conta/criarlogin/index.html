@@ -102,6 +102,7 @@ h1{font-size:clamp(2.2rem,5.5vw,3.6rem);font-weight:500;letter-spacing:-.04em;li
 <label class="field"><span class="label">Confirmar senha</span>
 <span class="pass-wrap"><input class="input" name="confirm" type="password" autocomplete="new-password" placeholder="Repita a senha"/><button class="toggle-pass" type="button" data-toggle="confirm">Mostrar</button></span></label>
 <label class="field" id="code-field" hidden><span class="label">Código do e-mail</span><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"/></label>
+<p class="notice" id="resend-row" hidden>Não chegou? <button type="button" id="resend-code" style="border:0;background:transparent;color:#fff;font:600 .95rem Outfit,sans-serif;text-decoration:underline;padding:0">Reenviar código</button> <span id="resend-timer"></span></p>
 <button class="primary" id="submit" type="submit">Enviar para aprovação</button>
 <p class="notice" id="notice" aria-live="polite">A senha fica guardada só neste navegador, de forma embaralhada.</p>
 </form>
@@ -141,6 +142,32 @@ document.querySelector('#step').textContent=kind==='pessoal'?'Etapa 4 de 4 · Cr
 document.querySelector('.back').href=kind==='pj'?'../conta-pj/':kind==='kids'?'../conta-kids/':'../conta-pessoal/renda/';
 if(kind==='kids')document.querySelector('#lead').textContent='Crie o acesso do responsável para acompanhar a conta da criança.';
 const form=document.querySelector('#login-form');
+let resendWait=0,resendInterval=null;
+function startResendTimer(){
+  resendWait=60;
+  const button=document.querySelector('#resend-code');
+  const timer=document.querySelector('#resend-timer');
+  button.disabled=true;button.style.opacity=.45;
+  clearInterval(resendInterval);
+  const tick=()=>{
+    timer.textContent=resendWait>0?'('+resendWait+'s)':'';
+    if(resendWait<=0){clearInterval(resendInterval);button.disabled=false;button.style.opacity=1;}
+    resendWait--;
+  };
+  tick();resendInterval=setInterval(tick,1000);
+}
+document.querySelector('#resend-code').addEventListener('click',async()=>{
+  const notice=document.querySelector('#notice');
+  try{
+    await NillDB.resendCode(form.email.value.trim().toLowerCase());
+    notice.classList.remove('error');
+    notice.textContent='Enviamos um código novo pro seu e-mail. Confere a caixa de entrada e o spam.';
+    startResendTimer();
+  }catch(e){
+    notice.classList.add('error');
+    notice.textContent='Não deu pra reenviar agora. Espera um pouquinho e tenta de novo.';
+  }
+});
 if(pending&&pending.email)form.email.value=pending.email;
 document.querySelectorAll('[data-toggle]').forEach(button=>{
   button.addEventListener('click',()=>{
@@ -192,7 +219,9 @@ form.addEventListener('submit',async event=>{
           submit.disabled=false;
           submit.textContent='Confirmar código';
           notice.classList.remove('error');
-          notice.textContent='Te mandamos um código pro e-mail '+email+'. Coloca ele aqui pra confirmar.';
+          notice.textContent='Enviamos um código pro e-mail '+email+'. Coloca ele aqui pra confirmar.';
+          document.querySelector('#resend-row').hidden=false;
+          startResendTimer();
           return;
         }
       }else{
