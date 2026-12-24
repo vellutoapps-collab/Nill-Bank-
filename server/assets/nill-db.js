@@ -19,7 +19,10 @@
     /* ---------- configuração do Supabase ---------- */
     config: function () {
       var saved = readJSON(CONFIG_KEY, {});
-      var preset = window.NILL_SUPABASE || {};
+      var preset = window.NILL_SUPABASE || {
+        url: 'https://psqqqgmdvwlhcilmhbnq.supabase.co',
+        anonKey: 'sb_publishable__WUPAGC4v5ePi_muhJI-Mw_cFDdpVq-'
+      };
       return {
         url: String(saved.url || preset.url || '').replace(/\/+$/, ''),
         anonKey: String(saved.anonKey || preset.anonKey || '')
