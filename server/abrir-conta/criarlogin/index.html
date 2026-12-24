@@ -140,32 +140,6 @@ document.querySelector('#step').textContent=kind==='pessoal'?'Etapa 4 de 4 · Cr
 document.querySelector('.back').href=kind==='pj'?'../conta-pj/':kind==='kids'?'../conta-kids/':'../conta-pessoal/renda/';
 if(kind==='kids')document.querySelector('#lead').textContent='Crie o acesso do responsável para acompanhar a conta da criança.';
 const form=document.querySelector('#login-form');
-let resendWait=0,resendInterval=null;
-function startResendTimer(){
-  resendWait=60;
-  const button=document.querySelector('#resend-code');
-  const timer=document.querySelector('#resend-timer');
-  button.disabled=true;button.style.opacity=.45;
-  clearInterval(resendInterval);
-  const tick=()=>{
-    timer.textContent=resendWait>0?'('+resendWait+'s)':'';
-    if(resendWait<=0){clearInterval(resendInterval);button.disabled=false;button.style.opacity=1;}
-    resendWait--;
-  };
-  tick();resendInterval=setInterval(tick,1000);
-}
-document.querySelector('#resend-code').addEventListener('click',async()=>{
-  const notice=document.querySelector('#notice');
-  try{
-    await NillDB.resendCode(form.email.value.trim().toLowerCase());
-    notice.classList.remove('error');
-    notice.textContent='Enviamos um código novo pro seu e-mail. Confere a caixa de entrada e o spam.';
-    startResendTimer();
-  }catch(e){
-    notice.classList.add('error');
-    notice.textContent='Não deu pra reenviar agora. Espera um pouquinho e tenta de novo.';
-  }
-});
 if(pending&&pending.email)form.email.value=pending.email;
 document.querySelectorAll('[data-toggle]').forEach(button=>{
   button.addEventListener('click',()=>{
