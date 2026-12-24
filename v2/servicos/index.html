@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Serviços do nill bank, banco fictício para roleplay no Roblox."/>
+<link rel="icon" href="../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../assets/favicon.png"/>
+<title>Serviços | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--card:#1d1d1f;--muted:#8e8e93;--line:#2a2a2c}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{position:relative;max-width:1180px;margin:0 auto;padding:24px 20px 44px;min-height:100dvh}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.back{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+.top-nav{display:none;gap:8px}
+.top-nav a{padding:10px 18px;border-radius:999px;background:var(--card);font-weight:500;font-size:.95rem}
+.top-nav a.active{background:#fff;color:#000}
+main{position:relative;z-index:1}
+.kicker{color:var(--muted);font-size:.95rem}
+h1{font-size:clamp(2.3rem,5vw,3.6rem);font-weight:500;letter-spacing:-.04em;line-height:1.04;margin:9px 0 12px}
+.lead{color:#c7c7cc;line-height:1.6;margin:0 0 28px;max-width:560px}
+.panel{border-radius:24px;padding:24px;background:rgba(29,29,31,.94);animation:rise .5s ease both}
+.panel h2{font-size:1.13rem;font-weight:600;margin:0 0 6px}
+.panel-copy{color:var(--muted);font-size:.93rem;line-height:1.55;margin:0 0 18px}
+.disclaimer{margin-top:24px;color:#636366;font-size:.78rem;text-align:center;line-height:1.5;position:relative;z-index:1}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,10px);padding:12px 17px;border-radius:99px;background:#2c2c2e;color:#fff;font-size:.88rem;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+@media(min-width:900px){.page{padding:28px 40px 52px}.top-nav{display:flex}}
+@media(max-width:560px){}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+
+
+
+
+}
+
+.search{width:100%;max-width:520px;height:52px;padding:0 20px;border:1px solid #333;border-radius:999px;background:#111;color:#fff;font:1rem Outfit,sans-serif;outline:0;margin-bottom:22px;position:relative;z-index:1}
+.search:focus{border-color:#777}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+.service{position:relative;overflow:hidden;border-radius:24px;padding:24px;background:rgba(29,29,31,.94);display:block;transition:transform .2s ease;animation:rise .5s ease both}
+.service:hover{transform:translateY(-4px)}
+.service-icon{width:54px;height:54px;border-radius:50%;background:#2c2c2e;display:grid;place-items:center;margin-bottom:18px}
+.service-icon svg{width:26px;height:26px}
+.service h2{font-size:1.18rem;font-weight:600;margin:0 0 7px}
+.service p{color:var(--muted);line-height:1.55;margin:0;font-size:.95rem;max-width:88%}
+.service .arrow{position:absolute;right:22px;bottom:20px;width:38px;height:38px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:600}
+.service.featured{background:radial-gradient(420px 260px at 95% -30%,#5a5a5e,transparent 65%),linear-gradient(150deg,#2e2e30,#1b1b1d 60%)}
+.empty{display:none;text-align:center;padding:44px 20px;color:var(--muted)}
+@media(min-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}.service.featured{grid-column:span 2}}
+</style>
+<script src="../assets/aparencia.js"></script></head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../conta/" aria-label="Voltar pra conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+<nav class="top-nav"><a class="" href="../pix/">Pix</a><a class="" href="../pagar/">Pagar</a><a class="" href="../cartoes/">Cartões</a><a class="" href="../extrato/">Extrato</a></nav>
+</header>
+
+<main>
+<div class="kicker">Sua conta nill bank</div>
+<h1>O que você quer fazer?</h1>
+<p class="lead">Todos os serviços do seu banco fictício, num lugar só.</p>
+<input class="search" id="search" placeholder="Buscar serviço…" aria-label="Buscar serviço"/>
+<nav class="grid" id="grid"><a class="service featured" href="../pix/" data-search="pix e chaves envie pix fictício com teclado, confirmação animada e check de enviado."><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 9-7 9-7-9z"/><path d="M12 8l3.5 4L12 16l-3.5-4z"/></svg></span><h2>Pix e chaves</h2><p>Envie Pix fictício com teclado, confirmação animada e check de enviado.</p><span class="arrow" aria-hidden="true">→</span></a><a class="service" href="../pagar/" data-search="pagar conta boleto e contas do roleplay pagos com seu saldo fictício."><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg></span><h2>Pagar conta</h2><p>Boleto e contas do roleplay pagos com seu saldo fictício.</p><span class="arrow" aria-hidden="true">→</span></a><a class="service" href="../cartoes/" data-search="meu cartão design, limite, bloqueio e dados do seu cartão nill."><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></span><h2>Meu cartão</h2><p>Design, limite, bloqueio e dados do seu cartão nill.</p><span class="arrow" aria-hidden="true">→</span></a><a class="service" href="../extrato/" data-search="extrato entradas e saídas com busca, filtro e download em csv."><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-2.3-1.6L14.4 20l-2.4-1.6L9.6 20l-2.3-1.6L5 20z"/><path d="M8.5 9h7M8.5 13h5"/></svg></span><h2>Extrato</h2><p>Entradas e saídas com busca, filtro e download em CSV.</p><span class="arrow" aria-hidden="true">→</span></a><a class="service" href="../conta/" data-search="minha conta saldo, carteira, gastos e movimentações num lugar só."><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></span><h2>Minha conta</h2><p>Saldo, carteira, gastos e movimentações num lugar só.</p><span class="arrow" aria-hidden="true">→</span></a><a class="service" href="../programa_de_parceiros/indique-e-ganhe/" data-search="indique e ganhe compartilhe seu link e ganhem r$ 50,00 fictícios juntos."><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.4 5.5-4.4s4.3 1.4 5.5 4.4"/><path d="M16 5.5a3.2 3.2 0 0 1 0 5.6M17.5 14.8c1.7.6 3 2 3.8 4.2"/></svg></span><h2>Indique e ganhe</h2><p>Compartilhe seu link e ganhem R$ 50,00 fictícios juntos.</p><span class="arrow" aria-hidden="true">→</span></a><a class="service" href="../educacao-financeira/dicas-e-aprendizado/" data-search="dicas e aprendizado educação financeira leve, com teste rápido no final."><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a6 6 0 0 1 3.5 10.9c-.7.5-1 1.1-1 2.1h-5c0-1-.3-1.6-1-2.1A6 6 0 0 1 12 4z"/><path d="M9.5 20h5"/></svg></span><h2>Dicas e aprendizado</h2><p>Educação financeira leve, com teste rápido no final.</p><span class="arrow" aria-hidden="true">→</span></a><a class="service" href="../abrir-conta/" data-search="abrir nova conta conta pessoal, pj ou nill kids pra outro personagem do roleplay."><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></span><h2>Abrir nova conta</h2><p>Conta pessoal, PJ ou Nill Kids pra outro personagem do roleplay.</p><span class="arrow" aria-hidden="true">→</span></a></nav>
+<div class="empty" id="empty">Nenhum serviço com esse nome. Tenta “pix”, “cartão” ou “extrato”.</div>
+<p class="disclaimer">Serviços fictícios do nill bank, banco de roleplay no Roblox. Nenhum dinheiro real passa por aqui.</p>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+document.querySelector('#search').addEventListener('input',e=>{
+  const q=norm(e.target.value.trim());
+  let visible=0;
+  document.querySelectorAll('.service').forEach(card=>{
+    const show=!q||norm(card.dataset.search).includes(q);
+    card.style.display=show?'':'none';
+    if(show)visible++;
+  });
+  document.querySelector('#empty').style.display=visible?'none':'block';
+});
+</script>
+<script src="../assets/nill-db.js"></script>
+<script src="../assets/nill-auto-backup.js"></script>
+</body>
+</html>

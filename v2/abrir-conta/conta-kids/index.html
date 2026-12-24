@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Abra a conta Nill Kids, a primeira conta da criança no roleplay."/>
+<link rel="icon" href="../../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../../assets/favicon.png"/>
+<title>Nill Kids | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--card:#1d1d1f;--muted:#8e8e93;--line:#2a2a2c;--err:#ff6961}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{position:relative;max-width:1080px;margin:0 auto;padding:24px 20px 44px;min-height:100dvh}
+
+
+
+
+
+}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.back{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+main{position:relative;z-index:1}
+.layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.kicker{color:var(--muted);font-size:.95rem}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);font-weight:500;letter-spacing:-.04em;line-height:1.05;margin:10px 0 12px}
+.lead{color:#c7c7cc;line-height:1.6;margin:0 0 26px;max-width:520px}
+.card{border-radius:24px;padding:26px;background:rgba(29,29,31,.94);animation:rise .5s ease both}
+.progress{height:6px;border-radius:99px;background:#2c2c2e;overflow:hidden;margin:0 0 8px}
+.progress i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .5s ease}
+.step-label{color:var(--muted);font-size:.88rem;margin-bottom:22px}
+.field{display:block;margin:0 0 17px;border:0;padding:0}
+.label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.93rem;font-weight:500;margin-bottom:8px}
+.hint{color:var(--muted);font-weight:400;font-size:.82rem}
+.input,.select{width:100%;height:54px;padding:0 16px;border:1px solid #333;border-radius:14px;background:#111;color:#fff;font:1rem Outfit,sans-serif;color-scheme:dark}
+.input:focus,.select:focus{outline:0;border-color:#888}
+.input.invalid,.select.invalid{border-color:var(--err)}
+.field-error{display:none;color:var(--err);font-size:.86rem;margin-top:7px}
+.field-error.show{display:block}
+.pass-wrap{position:relative}
+.pass-wrap .input{padding-right:86px}
+.toggle-pass{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;border-radius:999px;background:#2c2c2e;color:#fff;padding:8px 14px;font-size:.85rem;font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:9px}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0}
+.pill span{display:block;padding:12px 17px;border:1px solid #333;border-radius:999px;color:#c7c7cc;cursor:pointer;transition:.15s}
+.pill input:checked+span{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.pill input:focus-visible+span{outline:3px solid #888;outline-offset:3px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0}
+.choice span{display:flex;align-items:center;min-height:60px;padding:13px 16px;border:1px solid #333;border-radius:16px;background:#161617;color:#e8e8ea;cursor:pointer;transition:.15s}
+.choice input:checked+span{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.choice input:focus-visible+span{outline:3px solid #888;outline-offset:3px}
+.primary{width:100%;height:56px;margin-top:8px;border:0;border-radius:999px;background:#fff;color:#000;font:600 1.02rem Outfit,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,opacity .2s}
+.primary:active{transform:scale(.985)}
+.primary:disabled{opacity:.55;cursor:default}
+.notice{min-height:22px;margin:15px 0 0;color:#c7c7cc;font-size:.9rem;line-height:1.5}
+.notice.error{color:var(--err)}
+.fict{display:flex;gap:11px;align-items:flex-start;border-radius:18px;padding:16px 18px;background:#161617;color:#c7c7cc;font-size:.9rem;line-height:1.55;margin-top:16px}
+.fict svg{width:20px;height:20px;flex:none;margin-top:1px;color:#fff}
+.alt-link{display:block;text-align:center;margin-top:20px;color:#c7c7cc;font-size:.95rem}
+.alt-link strong{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.hero-img{width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block}
+.spinner{width:19px;height:19px;border-radius:50%;border:2.5px solid #0003;border-top-color:#000;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+@media(min-width:900px){.page{padding:28px 40px 52px}.layout.split{grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr)}}
+@media(max-width:560px){.choices{grid-template-columns:1fr}.card{padding:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero-wrap{display:none}
+@media(min-width:900px){.hero-wrap{display:block;position:sticky;top:28px}.hero-img{height:calc(100dvh - 150px)}}
+</style>
+<script src="../../assets/aparencia.js"></script></head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../" aria-label="Voltar para escolher uma conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+</header>
+<main>
+
+<div class="layout split">
+<div>
+<div class="kicker">Conta Nill Kids</div>
+<h1>A primeira conta da criança</h1>
+<p class="lead">Um responsável acompanha a conta e ajuda a criança a aprender sobre dinheiro brincando.</p>
+<div class="card">
+<div class="progress" aria-hidden="true"><i style="width:45%"></i></div>
+<div class="step-label">Etapa 2 de 3 · Cadastro</div>
+<form id="form" novalidate>
+<label class="field"><span class="label">Nome da criança</span><input class="input" name="nome" autocomplete="off" placeholder="Nome completo"/></label>
+<label class="field"><span class="label">Data de nascimento</span><input class="input" name="nascimento" type="date"/></label>
+<label class="field"><span class="label">Nome do responsável</span><input class="input" name="responsavel" autocomplete="name" placeholder="Nome completo"/></label>
+<label class="field"><span class="label">E-mail do responsável</span><input class="input" name="email" type="email" autocomplete="email" placeholder="voce@email.com"/></label>
+<label class="field"><span class="label">Perfil do Discord do responsável</span><input class="input" name="discord" placeholder="Usuário ou perfil"/></label>
+<label class="field"><span class="label">Perfil do Instagram do responsável</span><input class="input" name="instagram" placeholder="@seuusuario"/></label>
+<button class="primary" type="submit">Continuar</button>
+<p class="notice" id="note" aria-live="polite">A conta deve ser acompanhada por um responsável.</p>
+</form>
+</div>
+<div class="fict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>O nill bank é um banco <strong>fictício, feito pra roleplay no Roblox</strong>. Nenhum dinheiro real passa por aqui e ele não tem ligação com bancos de verdade.</span></div>
+</div>
+<div class="hero-wrap"><img class="hero-img" src="../../assets/nill-kids-divulgacao.png" alt="Criança conhecendo o cartão Nill Kids"/></div>
+</div>
+
+</main>
+</div>
+<script>
+
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim());
+function setError(input,message){
+  const field=input.closest('.field');
+  input.classList.toggle('invalid',!!message);
+  if(field){
+    let err=field.querySelector('.field-error');
+    if(!err){err=document.createElement('span');err.className='field-error';field.appendChild(err);}
+    err.textContent=message||'';
+    err.classList.toggle('show',!!message);
+  }
+  return !message;
+}
+function requireField(input,message){
+  return setError(input,String(input.value||'').trim()?'':message);
+}
+document.querySelectorAll('.input,.select').forEach(input=>{
+  input.addEventListener('input',()=>setError(input,''));
+});
+
+const form=document.querySelector('#form');
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  let ok=true;
+  ok=requireField(form.nome,'Coloca o nome da criança.')&&ok;
+  if(!form.nascimento.value){ok=setError(form.nascimento,'Escolhe a data de nascimento.')&&ok;}
+  else if(new Date(form.nascimento.value+'T00:00:00')>new Date()){ok=setError(form.nascimento,'Essa data ainda não chegou. Confere aí.')&&ok;}
+  else setError(form.nascimento,'');
+  ok=requireField(form.responsavel,'Coloca o nome do responsável.')&&ok;
+  if(!form.email.value.trim()){ok=setError(form.email,'Coloca o e-mail do responsável.')&&ok;}
+  else if(!emailOk(form.email.value)){ok=setError(form.email,'Esse e-mail parece incompleto. Confere aí.')&&ok;}
+  else setError(form.email,'');
+  ok=requireField(form.discord,'Coloca o Discord do responsável.')&&ok;
+  ok=requireField(form.instagram,'Coloca o Instagram do responsável.')&&ok;
+  if(!ok){const first=form.querySelector('.invalid');if(first)first.focus();return;}
+  const p=Object.fromEntries(new FormData(form));
+  p.kind='kids';
+  p.nome=p.nome.trim();p.responsavel=p.responsavel.trim();p.discord=p.discord.trim();p.instagram=p.instagram.trim();
+  p.email=p.email.trim().toLowerCase();
+  try{
+    sessionStorage.setItem('nill-pending-profile',JSON.stringify(p));
+    sessionStorage.removeItem('nill-pending-login');
+    location.href='../criarlogin/';
+  }catch(error){
+    const note=document.querySelector('#note');
+    note.textContent='Não foi possível continuar nesta janela do navegador.';
+    note.classList.add('error');
+  }
+});
+
+</script>
+</body>
+</html>

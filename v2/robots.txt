@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /conta/
+Disallow: /pix/
+Disallow: /pagar/
+Disallow: /cartoes/
+Disallow: /extrato/
+Disallow: /acesso/
+Disallow: /abrir-conta/
+
+Sitemap: https://nillbnk.site/sitemap.xml
