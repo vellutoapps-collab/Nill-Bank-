@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Nill Kids: o primeiro passo pra criança aprender a cuidar do dinheiro no roleplay, com um responsável acompanhando de perto."/>
+<link rel="icon" href="../../assets/favicon.ico" sizes="48x48"/>
+<title>Nill Kids | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--card:#1d1d1f;--muted:#8e8e93;--line:#2a2a2c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.page{position:relative;max-width:1180px;margin:0 auto;padding:0 20px}
+
+
+}
+.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.78);backdrop-filter:blur(14px);border-bottom:1px solid #1c1c1e}
+.top-in{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.logo{height:30px;width:auto;filter:brightness(0) invert(1);display:block}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 26px;border-radius:999px;background:#fff;color:#000;font-weight:600;font-size:.98rem;transition:transform .15s,background .2s}
+.btn:hover{background:#e8e8ea}.btn:active{transform:scale(.985)}
+.btn.ghost{background:#2c2c2e;color:#fff}.btn.ghost:hover{background:#3a3a3c}
+.btn.small{height:42px;padding:0 20px;font-size:.93rem}
+main{position:relative;z-index:1}
+.hero{position:relative;padding:52px 0 30px;display:grid;gap:34px;align-items:center}
+.hero 
+.hero 
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border:1px solid #333;border-radius:999px;color:#c7c7cc;font-size:.87rem;font-weight:500}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
+h1{font-size:clamp(2.5rem,6.4vw,4.2rem);font-weight:500;letter-spacing:-.04em;line-height:1.06;margin:22px 0 18px;text-wrap:balance}
+.lead{color:#c7c7cc;font-size:1.12rem;line-height:1.65;max-width:540px;margin:0 0 30px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.hero-actions .btn{height:56px;padding:0 32px;font-size:1.02rem}
+.hero-note{color:var(--muted);font-size:.9rem;margin-top:18px}
+.hero-media{position:relative}
+.hero-media img{width:100%;height:min(72vw,560px);object-fit:cover;object-position:center 38%;display:block;border-radius:28px}
+.hero-chip{position:absolute;left:18px;bottom:18px;padding:12px 18px;border-radius:999px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);font-weight:500;font-size:.92rem}
+section.block{padding:44px 0 6px;position:relative}
+.kicker{color:var(--muted);font-size:.95rem}
+h2{font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:500;letter-spacing:-.035em;line-height:1.12;margin:10px 0 12px;text-wrap:balance}
+.sub{color:var(--muted);line-height:1.65;max-width:620px;margin:0 0 28px;font-size:1.02rem}
+.grid{display:grid;gap:14px}
+.card{position:relative;overflow:hidden;border-radius:24px;padding:26px;background:rgba(29,29,31,.94)}
+.card-icon{width:50px;height:50px;border-radius:16px;background:#2c2c2e;display:grid;place-items:center;margin-bottom:18px}
+.card-icon svg{width:25px;height:25px}
+.card h3{font-size:1.18rem;font-weight:600;margin:0 0 8px}
+.card p{color:var(--muted);line-height:1.62;margin:0;font-size:.97rem}
+.step-num{width:44px;height:44px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:600;font-size:1.08rem;margin-bottom:18px}
+.faq{border-radius:24px;padding:8px 26px;background:rgba(29,29,31,.94)}
+.faq details{padding:18px 0;border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{font-weight:600;cursor:pointer;list-style:none;font-size:1.02rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq p{color:var(--muted);line-height:1.68;margin:11px 0 2px}
+.cta-band{position:relative;overflow:hidden;border-radius:28px;padding:44px 30px;margin:52px 0 8px;text-align:center;background:radial-gradient(520px 300px at 90% -40%,#5a5a5e,transparent 65%),linear-gradient(150deg,#2e2e30,#171719 62%)}
+.cta-band 
+.cta-band h2{position:relative;z-index:1;margin-top:0}
+.cta-band p{position:relative;z-index:1;color:#c7c7cc;line-height:1.65;max-width:520px;margin:0 auto 26px}
+.cta-band .hero-actions{position:relative;z-index:1;justify-content:center}
+footer{position:relative;z-index:1;border-top:1px solid #1c1c1e;margin-top:56px;padding:34px 0}
+.footer-in{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.footer-in img{height:28px;filter:brightness(0) invert(1)}
+.footer-in nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+.footer-in nav a{color:var(--muted);font-size:.93rem}
+.footer-in nav a:hover{color:#fff}
+.legal{margin-top:24px;color:#636366;font-size:.8rem;line-height:1.7}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+@media(min-width:900px){
+.page{padding:0 40px}.top-in{padding:16px 40px}
+.hero{grid-template-columns:1.05fr .95fr;padding:72px 0 44px;gap:54px}
+.grid.benefits{grid-template-columns:repeat(3,1fr)}
+.grid.steps{grid-template-columns:repeat(3,1fr)}
+.hero 
+}
+@media(max-width:560px){.hero{padding-top:36px}.hero-actions .btn{flex:1}.hero }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+<script src="../../assets/aparencia.js"></script></head>
+<body>
+<header class="top">
+<div class="top-in">
+<a href="../../" aria-label="nill bank, voltar pra home"><img class="logo" src="../../assets/nill-logo.png" alt="nill bank"/></a>
+<div class="top-actions">
+<a class="btn ghost small" href="../../">Voltar pra home</a>
+<a class="btn small" href="../../abrir-conta/conta-kids/">Abrir Nill Kids</a>
+</div>
+</div>
+</header>
+
+<main class="page">
+<section class="hero">
+<div style="position:relative;z-index:1">
+<span class="eyebrow"><i></i> Para pequenos grandes planos</span>
+<h1>O primeiro passo pra aprender a cuidar do dinheiro</h1>
+<p class="lead">Com o Nill Kids, a criança descobre o valor das escolhas no roleplay, guarda pros seus objetivos e você acompanha tudo de perto, com tranquilidade.</p>
+<div class="hero-actions">
+<a class="btn" href="../../abrir-conta/conta-kids/">Abrir Nill Kids</a>
+<a class="btn ghost" href="#beneficios">Ver benefícios</a>
+</div>
+<p class="hero-note">Conta fictícia, sempre com um responsável acompanhando</p>
+</div>
+<div class="hero-media">
+<img src="../../assets/nill-kids-divulgacao.png" alt="Criança com cartão Nill Kids"/>
+<span class="hero-chip">Nill Kids, aprender brincando</span>
+</div>
+</section>
+
+<section class="block" id="beneficios">
+<div class="kicker">Benefícios</div>
+<h2>Liberdade pra aprender, presença pra acompanhar</h2>
+<p class="sub">Pequenas decisões do dia a dia viram grandes aprendizados, no ritmo da sua família.</p>
+<div class="grid benefits">
+<div class="card reveal">
+<span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span>
+<h3>Objetivos que animam</h3>
+<p>Guardar pra algo especial ou planejar uma pequena compra: a criança escolhe a meta e acompanha o progresso.</p>
+</div>
+<div class="card reveal">
+<span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg></span>
+<h3>Cartão Kids</h3>
+<p>Um cartão feito pros pequenos se sentirem parte do roleplay, com limites combinados em família.</p>
+</div>
+<div class="card reveal">
+<span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 12C19.5 16.4 12 21 12 21Z"/></svg></span>
+<h3>Responsável junto</h3>
+<p>O adulto participa da jornada, define combinados e acompanha cada etapa de perto.</p>
+</div>
+<div class="card reveal">
+<span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+<h3>Aprender fazendo</h3>
+<p>Conversas sobre escolhas, prioridades e objetivos com exemplos que fazem sentido pra criança.</p>
+</div>
+<div class="card reveal">
+<span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.7 8l4.8 1.7-4.8 1.7L12 16l-1.7-4.6L5.5 9.7 10.3 8 12 3.5Z"/><path d="m18.5 14 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
+<h3>Conquistas celebradas</h3>
+<p>Cada meta alcançada merece ser vista: revisitem o objetivo e escolham juntos o próximo passo.</p>
+</div>
+<div class="card reveal">
+<span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.6 3 8.4 7 10 4-1.6 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>
+<h3>Seguro e fictício</h3>
+<p>Nenhum dinheiro de verdade: é tudo fictício, feito pro roleplay, sem risco pra família.</p>
+</div>
+</div>
+</section>
+
+<section class="block">
+<div class="kicker">Como funciona</div>
+<h2>Uma jornada pra aprender junto</h2>
+<div class="grid steps">
+<div class="card reveal"><div class="step-num">1</div><h3>Combinar objetivos</h3><p>Comecem com algo que anima a criança e definam juntos quanto guardar.</p></div>
+<div class="card reveal"><div class="step-num">2</div><h3>Explorar escolhas</h3><p>Conversem sobre possibilidades e prioridades, cada família no seu ritmo.</p></div>
+<div class="card reveal"><div class="step-num">3</div><h3>Celebrar conquistas</h3><p>Meta alcançada? Comemorem e escolham o próximo objetivo juntos.</p></div>
+</div>
+</section>
+
+<section class="block">
+<div class="kicker">Dúvidas</div>
+<h2>Perguntas frequentes</h2>
+<div class="faq">
+<details><summary>O que é o Nill Kids?</summary><p>É a conta fictícia do nill bank pra criança aprender sobre dinheiro no roleplay, sempre com o apoio de um adulto responsável.</p></details>
+<details><summary>Quem acompanha a criança?</summary><p>O responsável participa da jornada, ajuda a definir objetivos, combinados e limites, e acompanha as movimentações.</p></details>
+<details><summary>É dinheiro de verdade?</summary><p>Não. O nill bank é totalmente fictício, feito para roleplay no Roblox. Saldos e pagamentos são fictícios.</p></details>
+<details><summary>Como começo?</summary><p>O responsável faz o cadastro da conta Kids, cria o login e pronto: a criança já pode começar a guardar pros objetivos.</p></details>
+</div>
+</section>
+
+<section class="cta-band">
+<h2>Todo grande plano começa com uma primeira conversa</h2>
+<p>Abra o Nill Kids e descubram juntos o que a criança pode aprender cuidando do próprio dinheiro no roleplay.</p>
+<div class="hero-actions">
+<a class="btn" href="../../abrir-conta/conta-kids/">Abrir Nill Kids</a>
+<a class="btn ghost" href="../../">Voltar pra home</a>
+</div>
+</section>
+</main>
+</main>
+
+<footer>
+<div class="page" style="padding:0">
+<div class="footer-in">
+<img src="../../assets/nill-logo.png" alt="nill bank"/>
+<nav>
+<a href="../../">Home</a>
+<a href="../../saiba-mais/conta-pj/">Conta PJ</a>
+<a href="../../pix/">Pix</a>
+<a href="../../programa_de_parceiros/indique-e-ganhe/">Indique e ganhe</a>
+<a href="../../acesso/cliente/">Sou cliente</a>
+</nav>
+</div>
+<p class="legal">nill bank é um banco totalmente fictício, criado para roleplay no Roblox. O Nill Kids não é uma conta real, não movimenta dinheiro de verdade e todos os saldos e pagamentos são fictícios. Nunca informe dados bancários ou documentos reais neste site.</p>
+</div>
+</footer>
+
+<script>
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in');io.unobserve(entry.target);}});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

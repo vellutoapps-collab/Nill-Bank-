@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Acompanhe a aprovação da sua conta nill bank."/>
+<title>Análise de cadastro | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--card:#1d1d1f;--muted:#8e8e93;--line:#2a2a2c;--err:#ff6961}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{position:relative;max-width:1080px;margin:0 auto;padding:24px 20px 44px;min-height:100dvh}
+
+
+
+
+
+}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.back{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+main{position:relative;z-index:1}
+.layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.kicker{color:var(--muted);font-size:.95rem}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);font-weight:500;letter-spacing:-.04em;line-height:1.05;margin:10px 0 12px}
+.lead{color:#c7c7cc;line-height:1.6;margin:0 0 26px;max-width:520px}
+.card{border-radius:24px;padding:26px;background:rgba(29,29,31,.94);animation:rise .5s ease both}
+.progress{height:6px;border-radius:99px;background:#2c2c2e;overflow:hidden;margin:0 0 8px}
+.progress i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .5s ease}
+.step-label{color:var(--muted);font-size:.88rem;margin-bottom:22px}
+.field{display:block;margin:0 0 17px;border:0;padding:0}
+.label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.93rem;font-weight:500;margin-bottom:8px}
+.hint{color:var(--muted);font-weight:400;font-size:.82rem}
+.input,.select{width:100%;height:54px;padding:0 16px;border:1px solid #333;border-radius:14px;background:#111;color:#fff;font:1rem Outfit,sans-serif;color-scheme:dark}
+.input:focus,.select:focus{outline:0;border-color:#888}
+.input.invalid,.select.invalid{border-color:var(--err)}
+.field-error{display:none;color:var(--err);font-size:.86rem;margin-top:7px}
+.field-error.show{display:block}
+.pass-wrap{position:relative}
+.pass-wrap .input{padding-right:86px}
+.toggle-pass{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;border-radius:999px;background:#2c2c2e;color:#fff;padding:8px 14px;font-size:.85rem;font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:9px}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0}
+.pill span{display:block;padding:12px 17px;border:1px solid #333;border-radius:999px;color:#c7c7cc;cursor:pointer;transition:.15s}
+.pill input:checked+span{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.pill input:focus-visible+span{outline:3px solid #888;outline-offset:3px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0}
+.choice span{display:flex;align-items:center;min-height:60px;padding:13px 16px;border:1px solid #333;border-radius:16px;background:#161617;color:#e8e8ea;cursor:pointer;transition:.15s}
+.choice input:checked+span{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.choice input:focus-visible+span{outline:3px solid #888;outline-offset:3px}
+.primary{width:100%;height:56px;margin-top:8px;border:0;border-radius:999px;background:#fff;color:#000;font:600 1.02rem Outfit,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,opacity .2s}
+.primary:active{transform:scale(.985)}
+.primary:disabled{opacity:.55;cursor:default}
+.notice{min-height:22px;margin:15px 0 0;color:#c7c7cc;font-size:.9rem;line-height:1.5}
+.notice.error{color:var(--err)}
+.fict{display:flex;gap:11px;align-items:flex-start;border-radius:18px;padding:16px 18px;background:#161617;color:#c7c7cc;font-size:.9rem;line-height:1.55;margin-top:16px}
+.fict svg{width:20px;height:20px;flex:none;margin-top:1px;color:#fff}
+.alt-link{display:block;text-align:center;margin-top:20px;color:#c7c7cc;font-size:.95rem}
+.alt-link strong{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.hero-img{width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block}
+.spinner{width:19px;height:19px;border-radius:50%;border:2.5px solid #0003;border-top-color:#000;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+@media(min-width:900px){.page{padding:28px 40px 52px}.layout.split{grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr)}}
+@media(max-width:560px){.choices{grid-template-columns:1fr}.card{padding:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.approval{text-align:center;padding:40px 30px;position:relative;overflow:hidden}
+.approval-title{font-size:clamp(1.9rem,5vw,2.6rem)}
+.approval-copy{margin:0 auto 8px}
+.cards-anim{position:relative;height:120px;margin-bottom:10px}
+.mini-card{position:absolute;left:50%;top:14px;width:150px;height:92px;margin-left:-75px;border-radius:16px;display:grid;place-items:center;font-weight:600;letter-spacing:-.02em;box-shadow:0 18px 40px #000a;animation:shuffle 1.6s ease-in-out infinite}
+.mini-card.c1{background:linear-gradient(140deg,#3a3a3c,#171719);transform:rotate(-9deg) translateX(-34px)}
+.mini-card.c2{background:linear-gradient(140deg,#55555a,#232325);animation-delay:-.5s;z-index:2}
+.mini-card.c3{background:linear-gradient(140deg,#2c2c2e,#101012);transform:rotate(9deg) translateX(34px);animation-delay:-1s}
+@keyframes shuffle{0%,100%{translate:0 0}50%{translate:0 -12px}}
+.mark{display:none;width:76px;height:76px;margin:6px auto 20px;border-radius:50%;place-items:center}
+.mark svg{width:40px;height:40px}
+.card.done .cards-anim,.card.error .cards-anim{display:none}
+.card.done .mark{display:grid;background:#22c55e;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.card.error .mark{display:grid;background:#3a3a3c;color:var(--err);font-size:2rem;font-weight:600}
+.check-path{stroke-dasharray:30;stroke-dashoffset:30}
+.card.done .check-path{animation:draw .5s .15s ease forwards}
+@keyframes pop{0%{transform:scale(.35)}100%{transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.checks{list-style:none;margin:20px auto 6px;padding:0;max-width:300px;text-align:left;display:grid;gap:12px;color:var(--muted)}
+.checks li{display:flex;align-items:center;gap:11px;transition:color .3s}
+.checks .dot{width:20px;height:20px;border-radius:50%;border:2px solid #444;flex:none;display:grid;place-items:center;font-size:.7rem;color:#000}
+.checks li.active{color:#fff}
+.checks li.active .dot{border-color:#fff;border-top-color:transparent;animation:spin .7s linear infinite}
+.checks li.done{color:#c7c7cc}
+.checks li.done .dot{background:#22c55e;border-color:#22c55e;color:#fff}
+.card.done .checks,.card.error .checks{display:none}
+#detail{text-align:center}
+@media(prefers-reduced-motion:reduce){.check-path{stroke-dashoffset:0}}
+</style>
+<script src="../../assets/aparencia.js"></script></head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+</header>
+<main>
+
+<div class="layout">
+<div style="max-width:560px;margin:0 auto;width:100%">
+<div class="card approval" id="card">
+<div class="cards-anim" id="cards-anim" aria-hidden="true">
+<div class="mini-card c1"><span>nill</span></div>
+<div class="mini-card c2"><span>nill</span></div>
+<div class="mini-card c3"><span>nill</span></div>
+</div>
+<div class="mark" id="mark">
+<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="check-path" d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+<span class="error-icon" aria-hidden="true">!</span>
+</div>
+<h1 class="approval-title" id="title">Sua conta está em aprovação</h1>
+<p class="lead approval-copy" id="copy">Estamos conferindo se já existe um cadastro com os mesmos dados. Isso leva só um instante.</p>
+<ul class="checks" id="checks">
+<li data-check="0"><span class="dot"></span>Conferindo seus dados</li>
+<li data-check="1"><span class="dot"></span>Procurando cadastro repetido</li>
+<li data-check="2"><span class="dot"></span>Preparando sua conta</li>
+</ul>
+<p class="notice" id="detail" aria-live="polite">Verificando informações do cadastro…</p>
+<button class="primary" id="go" type="button" style="display:none">Continuar</button>
+</div>
+<div class="fict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>O nill bank é um banco <strong>fictício, feito pra roleplay no Roblox</strong>. Nenhum dinheiro real passa por aqui e ele não tem ligação com bancos de verdade.</span></div>
+</div>
+</div>
+
+</main>
+</div>
+<script>
+
+const card=document.querySelector('#card');
+const title=document.querySelector('#title');
+const copy=document.querySelector('#copy');
+const detail=document.querySelector('#detail');
+const go=document.querySelector('#go');
+const profile=(()=>{try{return JSON.parse(sessionStorage.getItem('nill-pending-profile')||'null')}catch(error){return null}})();
+const login=sessionStorage.getItem('nill-pending-login');
+const checkItems=[...document.querySelectorAll('#checks li')];
+let checkStep=0;
+checkItems[0].classList.add('active');
+const checkTimer=setInterval(()=>{
+  if(checkStep<checkItems.length){
+    checkItems[checkStep].classList.remove('active');
+    checkItems[checkStep].classList.add('done');
+    checkItems[checkStep].querySelector('.dot').textContent='✓';
+    checkStep++;
+    if(checkStep<checkItems.length)checkItems[checkStep].classList.add('active');
+  }
+},750);
+function finishError(message){
+  clearInterval(checkTimer);
+  card.classList.add('error');
+  title.textContent='Não foi possível aprovar o cadastro';
+  copy.textContent=message;
+  detail.textContent='Confere seus dados ou volta pro início.';
+  go.textContent='Voltar ao início';
+  go.style.display='flex';
+  go.onclick=()=>window.location.href='../../';
+  sessionStorage.removeItem('nill-pending-login');
+  sessionStorage.removeItem('nill-pending-profile');
+}
+setTimeout(()=>{
+  if(!profile||login!=='1'){
+    finishError('O cadastro temporário expirou. Começa de novo pra enviar seus dados.');
+    return;
+  }
+  let accounts=[];
+  try{accounts=JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]');}
+  catch(error){finishError('O navegador não permitiu a verificação local do cadastro.');return;}
+  if(!Array.isArray(accounts))accounts=[];
+  const normalize=value=>String(value||'').trim().toLocaleLowerCase();
+  const duplicate=accounts.find(account=>
+    normalize(account.email)===normalize(profile.email)||
+    (normalize(account.discord)&&normalize(account.discord)===normalize(profile.discord))||
+    (normalize(account.instagram)&&normalize(account.instagram)===normalize(profile.instagram))||
+    normalize(account.name)===normalize(profile.nome)||
+    normalize(account.contactName)===normalize(profile.nome)||
+    (profile.kind==='pj'&&(normalize(account.cnpj)===normalize(profile.cnpj)||normalize(account.businessName)===normalize(profile.empresa)))
+  );
+  if(duplicate){
+    finishError('Já existe uma conta usando um destes dados: nome, e-mail, Discord ou Instagram. Se a conta é sua, é só entrar nela.');
+    return;
+  }
+  const kind=profile.kind||'pessoal';
+  const displayName=kind==='pj'?profile.empresa:profile.nome;
+  const first=String(displayName||'Pessoa').trim().split(/\s+/)[0]||'Pessoa';
+  const account={
+    kind,
+    name:displayName,
+    contactName:profile.nome,
+    responsavel:profile.responsavel||'',
+    birthdate:profile.nascimento||'',
+    businessName:profile.empresa||'',
+    cnpj:profile.cnpj||'',
+    activity:profile.atividade||'',
+    email:normalize(profile.email),
+    discord:profile.discord||'',
+    instagram:profile.instagram||'',
+    income:profile.income||'',
+    passwordSalt:profile.passwordSalt||'',
+    passwordHash:profile.passwordHash||'',
+    balance:1678,
+    pixKeys:[],
+    transactions:[{type:'Saldo inicial',description:'Crédito fictício de boas-vindas',amount:1678,direction:'in',date:Date.now()}],
+    username:'@'+first.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),
+    photo:''
+  };
+  accounts.push(account);
+  try{
+    localStorage.setItem('nill-demo-accounts',JSON.stringify(accounts));
+    sessionStorage.setItem('nill-current-email',account.email);
+    sessionStorage.removeItem('nill-pending-profile');
+    sessionStorage.removeItem('nill-pending-login');
+    clearInterval(checkTimer);
+    card.classList.add('done');
+    title.textContent='Sua conta foi aprovada, '+first+'!';
+    copy.textContent='Pronto, seu espaço nill bank está preparado, com R$ 1.678,00 fictícios de boas-vindas.';
+    detail.textContent='Abrindo sua conta…';
+    go.textContent='Ir pra minha conta';
+    go.style.display='flex';
+    go.onclick=()=>window.location.href='../../conta/';
+    setTimeout(()=>window.location.href='../../conta/',2600);
+  }catch(error){
+    finishError('Não foi possível concluir o cadastro neste navegador.');
+  }
+},2400);
+
+</script>
+</body>
+</html>

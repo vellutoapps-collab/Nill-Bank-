@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Aparência do nill bank: escuro, claro ou Liquid Glass."/>
+<link rel="icon" href="../../assets/favicon.ico" sizes="48x48"/>
+<title>Aparência | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="../../assets/aparencia.js"></script>
+<style>
+:root{--card:#1d1d1f;--muted:#8e8e93}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{max-width:1080px;margin:0 auto;padding:24px 20px 44px;min-height:100dvh}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:34px}
+.back{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+.top-nav{display:none;gap:8px}
+.top-nav a{padding:10px 18px;border-radius:999px;background:var(--card);font-weight:500;font-size:.95rem}
+.kicker{color:var(--muted);font-size:.95rem}
+h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:500;letter-spacing:-.04em;line-height:1.04;margin:10px 0 14px}
+.lead{color:#c7c7cc;font-size:1.08rem;line-height:1.6;max-width:560px;margin:0 0 30px}
+.options{display:grid;gap:14px}
+.option{position:relative;text-align:left;border:2px solid transparent;border-radius:26px;padding:18px;background:var(--card);color:#fff;width:100%}
+.option[aria-checked="true"]{border-color:#fff}
+.option-name{font-size:1.15rem;font-weight:600;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.option-desc{color:var(--muted);line-height:1.55;margin-top:6px;font-size:.96rem}
+.check{width:28px;height:28px;border-radius:50%;background:#22c55e;display:none;place-items:center;flex:none}
+.check svg{width:16px;height:16px}
+.option[aria-checked="true"] .check{display:grid}
+.preview{border-radius:20px;padding:18px;min-height:168px;overflow:hidden}
+.preview .pv-title{font-size:.9rem;font-weight:600}
+.preview .pv-name{margin-top:14px;font-size:1.05rem;opacity:.72}
+.preview .pv-amount{font-size:1.9rem;font-weight:600;letter-spacing:-.03em;margin-top:4px}
+.preview .pv-row{display:flex;gap:8px;margin-top:18px}
+.preview .pv-pill{height:34px;flex:1;border-radius:999px}
+.pv-escuro{background:linear-gradient(150deg,#2e2e30,#171719);color:#fff}
+.pv-escuro .pv-pill{background:#2c2c2e}
+.pv-escuro .pv-pill:first-child{background:#fff}
+.pv-claro{background:linear-gradient(150deg,#fff,#ececf1);color:#111}
+.pv-claro .pv-pill{background:#e9e9ee}
+.pv-claro .pv-pill:first-child{background:#111}
+.pv-liquid{color:#fff;background:linear-gradient(150deg,#2e2e30,#171719)}
+.pv-liquid .pv-glass{border-radius:18px;padding:14px;background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.75);backdrop-filter:blur(14px) saturate(190%)}
+.pv-liquid .pv-pill{background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.5)}
+.pv-liquid .pv-pill:first-child{background:rgba(255,255,255,.92)}
+.note{margin-top:22px;border-radius:24px;padding:22px;background:var(--card);color:#c7c7cc;line-height:1.65}
+.note strong{color:#fff}
+.cta{display:block;text-align:center;margin-top:22px;height:56px;line-height:56px;border-radius:999px;background:#fff;color:#000;font-weight:600;font-size:1.02rem}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,10px);padding:12px 17px;border-radius:99px;background:#2c2c2e;color:#fff;font-size:.88rem;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){.page{padding:28px 40px 52px}.top-nav{display:flex}.options{grid-template-columns:repeat(3,1fr)}}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../../conta/" aria-label="Voltar pra conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+<nav class="top-nav"><a href="../../pix/">Pix</a><a href="../../pagar/">Pagar</a><a href="../../cartoes/">Cartões</a><a href="../../extrato/">Extrato</a></nav>
+</header>
+
+<main>
+<div class="kicker">Personalização</div>
+<h1>Aparência</h1>
+<p class="lead">Escolhe como o nill bank fica na sua tela. Muda na hora e fica salvo neste navegador.</p>
+
+<div class="options" role="radiogroup" aria-label="Aparência">
+<button class="option" type="button" role="radio" aria-checked="false" data-theme="escuro">
+<div class="preview pv-escuro"><div class="pv-title">Carteira</div><div class="pv-name">Miguel</div><div class="pv-amount">R$ 1.678,00</div><div class="pv-row"><span class="pv-pill"></span><span class="pv-pill"></span><span class="pv-pill"></span></div></div>
+<div class="option-name">Escuro <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+<div class="option-desc">O visual atual do nill bank, preto e direto.</div>
+</button>
+
+<button class="option" type="button" role="radio" aria-checked="false" data-theme="claro">
+<div class="preview pv-claro"><div class="pv-title">Carteira</div><div class="pv-name">Miguel</div><div class="pv-amount">R$ 1.678,00</div><div class="pv-row"><span class="pv-pill"></span><span class="pv-pill"></span><span class="pv-pill"></span></div></div>
+<div class="option-name">Claro <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+<div class="option-desc">Fundo clarinho, cards brancos e texto escuro.</div>
+</button>
+
+<button class="option" type="button" role="radio" aria-checked="false" data-theme="liquid">
+<div class="preview pv-liquid"><div class="pv-glass"><div class="pv-title">Carteira</div><div class="pv-name">Miguel</div><div class="pv-amount">R$ 1.678,00</div><div class="pv-row"><span class="pv-pill"></span><span class="pv-pill"></span><span class="pv-pill"></span></div></div></div>
+<div class="option-name">Liquid Glass <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+<div class="option-desc">Só os botões e menus de vidro translúcido com brilho nas bordas, inspirado no Liquid Glass da Apple. O resto continua igual.</div>
+</button>
+</div>
+
+<div class="note"><strong>Vale pro site todo.</strong> Conta, Pix, pagar, cartões, extrato e o resto mudam junto. A página inicial continua como está.</div>
+<a class="cta" href="../../conta/">Voltar pra minha conta</a>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const KEY='nill-aparencia';
+const current=()=>{try{return localStorage.getItem(KEY)||'escuro'}catch(e){return 'escuro'}};
+const names={escuro:'Escuro',claro:'Claro',liquid:'Liquid Glass'};
+const mark=()=>{
+  document.querySelectorAll('.option').forEach(el=>{
+    el.setAttribute('aria-checked',String(el.dataset.theme===current()));
+  });
+};
+mark();
+let toastTimer;
+document.querySelectorAll('.option').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const theme=el.dataset.theme;
+    try{localStorage.setItem(KEY,theme);}catch(e){}
+    mark();
+    const toast=document.querySelector('#toast');
+    toast.textContent='Aparência '+names[theme]+' aplicada.';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    setTimeout(()=>location.reload(),650);
+  });
+});
+</script>
+</body>
+</html>

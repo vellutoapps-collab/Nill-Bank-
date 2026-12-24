@@ -1,0 +1,178 @@
+/* nill bank — backup + Supabase
+   Sem configurar nada, o backup local funciona (exportar/importar arquivo
+   e cópias automáticas neste navegador). Com a URL e a chave pública
+   (anon) do Supabase salvas na página /backup/, dá pra entrar com
+   e-mail e senha do Supabase Auth e guardar/restaurar o backup na nuvem,
+   protegido por RLS (cada pessoa só vê o próprio backup). */
+(function () {
+  var CONFIG_KEY = 'nill-supabase-config';
+  var SESSION_KEY = 'nill-supabase-session';
+  var SNAP_KEY = 'nill-backup-snapshots';
+  var DATA_KEYS = ['nill-demo-accounts', 'nill-aparencia'];
+
+  function readJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; }
+    catch (e) { return fallback; }
+  }
+
+  var NillDB = {
+    /* ---------- configuração do Supabase ---------- */
+    config: function () {
+      var saved = readJSON(CONFIG_KEY, {});
+      var preset = window.NILL_SUPABASE || {};
+      return {
+        url: String(saved.url || preset.url || '').replace(/\/+$/, ''),
+        anonKey: String(saved.anonKey || preset.anonKey || '')
+      };
+    },
+    saveConfig: function (url, anonKey) {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify({
+        url: String(url || '').trim().replace(/\/+$/, ''),
+        anonKey: String(anonKey || '').trim()
+      }));
+    },
+    loadRemoteConfig: async function () {
+      if (this.configured()) return this.config();
+      try {
+        var res = await fetch('/api/config');
+        if (!res.ok) return this.config();
+        var body = await res.json();
+        if (body && body.configured) {
+          this.saveConfig(body.supabaseUrl, body.supabaseAnonKey);
+        }
+      } catch (e) { /* fora da Vercel, segue com a config salva */ }
+      return this.config();
+    },
+    configured: function () {
+      var c = this.config();
+      return /^https:\/\/.+\.supabase\.co$/.test(c.url) && c.anonKey.length > 20;
+    },
+
+    /* ---------- backup local ---------- */
+    collect: function () {
+      var data = {};
+      DATA_KEYS.forEach(function (key) {
+        var value = localStorage.getItem(key);
+        if (value !== null) data[key] = value;
+      });
+      var accounts = readJSON('nill-demo-accounts', []);
+      return {
+        app: 'nill-bank',
+        version: 1,
+        createdAt: new Date().toISOString(),
+        accounts: Array.isArray(accounts) ? accounts.length : 0,
+        data: data
+      };
+    },
+    validate: function (backup) {
+      if (!backup || backup.app !== 'nill-bank' || !backup.data || typeof backup.data !== 'object') {
+        throw new Error('Esse arquivo não é um backup do nill bank.');
+      }
+      if (backup.data['nill-demo-accounts']) {
+        var parsed = JSON.parse(backup.data['nill-demo-accounts']);
+        if (!Array.isArray(parsed)) throw new Error('As contas do backup estão quebradas.');
+      }
+      return backup;
+    },
+    snapshot: function (label) {
+      var snaps = readJSON(SNAP_KEY, []);
+      snaps.unshift({ label: label || 'Cópia automática', backup: this.collect() });
+      snaps = snaps.slice(0, 5);
+      localStorage.setItem(SNAP_KEY, JSON.stringify(snaps));
+      return snaps;
+    },
+    snapshots: function () { return readJSON(SNAP_KEY, []); },
+    restore: function (backup) {
+      this.validate(backup);
+      this.snapshot('Antes de restaurar');
+      Object.keys(backup.data).forEach(function (key) {
+        if (DATA_KEYS.indexOf(key) >= 0) localStorage.setItem(key, backup.data[key]);
+      });
+      sessionStorage.removeItem('nill-current-email');
+    },
+    download: function () {
+      var backup = this.collect();
+      var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'nill-bank-backup-' + backup.createdAt.slice(0, 10) + '.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      return backup;
+    },
+
+    /* ---------- Supabase (REST, sem biblioteca) ---------- */
+    _fetch: async function (path, options) {
+      var c = this.config();
+      if (!this.configured()) throw new Error('Configura a URL e a chave pública do Supabase primeiro.');
+      options = options || {};
+      var session = readJSON(SESSION_KEY, null);
+      var headers = Object.assign({
+        apikey: c.anonKey,
+        'Content-Type': 'application/json'
+      }, options.headers || {});
+      if (session && session.access_token && !options.anon) {
+        headers.Authorization = 'Bearer ' + session.access_token;
+      }
+      var res = await fetch(c.url + path, Object.assign({}, options, { headers: headers }));
+      var text = await res.text();
+      var body = null;
+      try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+      if (!res.ok) {
+        var msg = (body && (body.message || body.msg || body.error_description || body.error)) || ('Erro ' + res.status);
+        throw new Error(msg);
+      }
+      return body;
+    },
+    testConnection: async function () {
+      await this._fetch('/auth/v1/health', { anon: true });
+      return true;
+    },
+    signUp: async function (email, password) {
+      var body = await this._fetch('/auth/v1/signup', {
+        method: 'POST', anon: true,
+        body: JSON.stringify({ email: email, password: password })
+      });
+      if (body && body.access_token) localStorage.setItem(SESSION_KEY, JSON.stringify(body));
+      return body;
+    },
+    signIn: async function (email, password) {
+      var body = await this._fetch('/auth/v1/token?grant_type=password', {
+        method: 'POST', anon: true,
+        body: JSON.stringify({ email: email, password: password })
+      });
+      localStorage.setItem(SESSION_KEY, JSON.stringify(body));
+      return body;
+    },
+    signOut: function () { localStorage.removeItem(SESSION_KEY); },
+    session: function () { return readJSON(SESSION_KEY, null); },
+    userEmail: function () {
+      var s = this.session();
+      return (s && s.user && s.user.email) || '';
+    },
+    uploadBackup: async function () {
+      var s = this.session();
+      if (!s || !s.user) throw new Error('Entra na sua conta do Supabase primeiro.');
+      var backup = this.collect();
+      await this._fetch('/rest/v1/backups', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ owner_id: s.user.id, email: s.user.email, payload: backup })
+      });
+      return backup;
+    },
+    listCloudBackups: async function () {
+      var s = this.session();
+      if (!s || !s.user) throw new Error('Entra na sua conta do Supabase primeiro.');
+      return this._fetch('/rest/v1/backups?select=id,created_at,payload&order=created_at.desc&limit=10');
+    },
+    pixTransfer: async function (key, amountCents, description) {
+      return this._fetch('/rest/v1/rpc/pix_transfer', {
+        method: 'POST',
+        body: JSON.stringify({ p_key: key, p_amount_cents: amountCents, p_description: description || '' })
+      });
+    }
+  };
+
+  window.NillDB = NillDB;
+})();
