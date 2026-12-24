@@ -147,6 +147,14 @@
       localStorage.setItem(SESSION_KEY, JSON.stringify(body));
       return body;
     },
+    verifyCode: async function (email, token) {
+      var body = await this._fetch('/auth/v1/verify', {
+        method: 'POST', anon: true,
+        body: JSON.stringify({ type: 'signup', email: email, token: String(token || '').trim() })
+      });
+      if (body && body.access_token) localStorage.setItem(SESSION_KEY, JSON.stringify(body));
+      return body;
+    },
     signOut: function () { localStorage.removeItem(SESSION_KEY); },
     ensureSession: async function () {
       var s = this.session();
