@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Crie seu login para concluir a abertura da conta nill bank."/>
+<link rel="icon" href="../../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../../assets/favicon.png"/>
+<title>Criar acesso | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--card:#1d1d1f;--muted:#8e8e93;--line:#2a2a2c;--err:#ff6961}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{position:relative;max-width:1080px;margin:0 auto;padding:24px 20px 44px;min-height:100dvh}
+
+
+
+
+
+}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.back{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+main{position:relative;z-index:1}
+.layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.kicker{color:var(--muted);font-size:.95rem}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);font-weight:500;letter-spacing:-.04em;line-height:1.05;margin:10px 0 12px}
+.lead{color:#c7c7cc;line-height:1.6;margin:0 0 26px;max-width:520px}
+.card{border-radius:24px;padding:26px;background:rgba(29,29,31,.94);animation:rise .5s ease both}
+.progress{height:6px;border-radius:99px;background:#2c2c2e;overflow:hidden;margin:0 0 8px}
+.progress i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .5s ease}
+.step-label{color:var(--muted);font-size:.88rem;margin-bottom:22px}
+.field{display:block;margin:0 0 17px;border:0;padding:0}
+.label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.93rem;font-weight:500;margin-bottom:8px}
+.hint{color:var(--muted);font-weight:400;font-size:.82rem}
+.input,.select{width:100%;height:54px;padding:0 16px;border:1px solid #333;border-radius:14px;background:#111;color:#fff;font:1rem Outfit,sans-serif;color-scheme:dark}
+.input:focus,.select:focus{outline:0;border-color:#888}
+.input.invalid,.select.invalid{border-color:var(--err)}
+.field-error{display:none;color:var(--err);font-size:.86rem;margin-top:7px}
+.field-error.show{display:block}
+.pass-wrap{position:relative}
+.pass-wrap .input{padding-right:86px}
+.toggle-pass{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;border-radius:999px;background:#2c2c2e;color:#fff;padding:8px 14px;font-size:.85rem;font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:9px}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0}
+.pill span{display:block;padding:12px 17px;border:1px solid #333;border-radius:999px;color:#c7c7cc;cursor:pointer;transition:.15s}
+.pill input:checked+span{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.pill input:focus-visible+span{outline:3px solid #888;outline-offset:3px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0}
+.choice span{display:flex;align-items:center;min-height:60px;padding:13px 16px;border:1px solid #333;border-radius:16px;background:#161617;color:#e8e8ea;cursor:pointer;transition:.15s}
+.choice input:checked+span{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.choice input:focus-visible+span{outline:3px solid #888;outline-offset:3px}
+.primary{width:100%;height:56px;margin-top:8px;border:0;border-radius:999px;background:#fff;color:#000;font:600 1.02rem Outfit,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,opacity .2s}
+.primary:active{transform:scale(.985)}
+.primary:disabled{opacity:.55;cursor:default}
+.notice{min-height:22px;margin:15px 0 0;color:#c7c7cc;font-size:.9rem;line-height:1.5}
+.notice.error{color:var(--err)}
+.fict{display:flex;gap:11px;align-items:flex-start;border-radius:18px;padding:16px 18px;background:#161617;color:#c7c7cc;font-size:.9rem;line-height:1.55;margin-top:16px}
+.fict svg{width:20px;height:20px;flex:none;margin-top:1px;color:#fff}
+.alt-link{display:block;text-align:center;margin-top:20px;color:#c7c7cc;font-size:.95rem}
+.alt-link strong{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.hero-img{width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block}
+.spinner{width:19px;height:19px;border-radius:50%;border:2.5px solid #0003;border-top-color:#000;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+@media(min-width:900px){.page{padding:28px 40px 52px}.layout.split{grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr)}}
+@media(max-width:560px){.choices{grid-template-columns:1fr}.card{padding:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../../assets/aparencia.js"></script></head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../conta-pessoal/renda/" aria-label="Voltar para a etapa anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+</header>
+<main>
+
+<div class="layout">
+<div style="max-width:560px">
+<div class="kicker" id="kicker">Conta Pessoal</div>
+<h1>Crie seu login</h1>
+<p class="lead" id="lead">Confirme o e-mail do cadastro e escolha uma senha. Depois é só aguardar a aprovação.</p>
+<div class="card">
+<div class="progress" aria-hidden="true"><i id="progress-bar" style="width:85%"></i></div>
+<div class="step-label" id="step">Etapa 4 de 4 · Criar acesso</div>
+<form id="login-form" novalidate>
+<label class="field"><span class="label">E-mail</span><input class="input" name="email" type="email" autocomplete="email" placeholder="voce@email.com"/></label>
+<label class="field"><span class="label">Senha <span class="hint">pelo menos 8 caracteres</span></span>
+<span class="pass-wrap"><input class="input" name="password" type="password" autocomplete="new-password" placeholder="Crie uma senha"/><button class="toggle-pass" type="button" data-toggle="password">Mostrar</button></span></label>
+<label class="field"><span class="label">Confirmar senha</span>
+<span class="pass-wrap"><input class="input" name="confirm" type="password" autocomplete="new-password" placeholder="Repita a senha"/><button class="toggle-pass" type="button" data-toggle="confirm">Mostrar</button></span></label>
+<button class="primary" id="submit" type="submit">Enviar para aprovação</button>
+<p class="notice" id="notice" aria-live="polite">A senha fica guardada só neste navegador, de forma embaralhada.</p>
+</form>
+</div>
+<div class="fict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>O nill bank é um banco <strong>fictício, feito pra roleplay no Roblox</strong>. Nenhum dinheiro real passa por aqui e ele não tem ligação com bancos de verdade.</span></div>
+</div>
+</div>
+
+</main>
+</div>
+<script>
+
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim());
+function setError(input,message){
+  const field=input.closest('.field');
+  input.classList.toggle('invalid',!!message);
+  if(field){
+    let err=field.querySelector('.field-error');
+    if(!err){err=document.createElement('span');err.className='field-error';field.appendChild(err);}
+    err.textContent=message||'';
+    err.classList.toggle('show',!!message);
+  }
+  return !message;
+}
+function requireField(input,message){
+  return setError(input,String(input.value||'').trim()?'':message);
+}
+document.querySelectorAll('.input,.select').forEach(input=>{
+  input.addEventListener('input',()=>setError(input,''));
+});
+
+const pending=(()=>{try{return JSON.parse(sessionStorage.getItem('nill-pending-profile')||'null')}catch(error){return null}})();
+const kind=pending?.kind||'pessoal';
+const labels={pessoal:'Conta Pessoal',pj:'Conta PJ',kids:'Conta Nill Kids'};
+document.querySelector('#kicker').textContent=labels[kind]||labels.pessoal;
+document.querySelector('#step').textContent=kind==='pessoal'?'Etapa 4 de 4 · Criar acesso':'Etapa 3 de 3 · Criar acesso';
+document.querySelector('.back').href=kind==='pj'?'../conta-pj/':kind==='kids'?'../conta-kids/':'../conta-pessoal/renda/';
+if(kind==='kids')document.querySelector('#lead').textContent='Crie o acesso do responsável para acompanhar a conta da criança.';
+const form=document.querySelector('#login-form');
+if(pending&&pending.email)form.email.value=pending.email;
+document.querySelectorAll('[data-toggle]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const input=form[button.dataset.toggle];
+    const show=input.type==='password';
+    input.type=show?'text':'password';
+    button.textContent=show?'Ocultar':'Mostrar';
+    input.focus();
+  });
+});
+const toHex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+const digest=async(value,salt)=>toHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+value)));
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const notice=document.querySelector('#notice');
+  const profile=(()=>{try{return JSON.parse(sessionStorage.getItem('nill-pending-profile')||'null')}catch(error){return null}})();
+  if(!profile){
+    notice.textContent='Seu cadastro temporário expirou. Volta pro início e começa de novo, rapidinho.';
+    notice.classList.add('error');
+    return;
+  }
+  const email=form.email.value.trim().toLowerCase();
+  const password=form.password.value;
+  let ok=true;
+  if(!email){ok=setError(form.email,'Coloca o e-mail do cadastro.')&&ok;}
+  else if(email!==String(profile.email||'').trim().toLowerCase()){ok=setError(form.email,'Usa o mesmo e-mail que você colocou nos dados.')&&ok;}
+  else setError(form.email,'');
+  if(password.length<8){ok=setError(form.password,'Sua senha precisa ter pelo menos 8 caracteres.')&&ok;}
+  else setError(form.password,'');
+  if(form.confirm.value!==password){ok=setError(form.confirm,'As senhas não são iguais. Confere aí.')&&ok;}
+  else setError(form.confirm,'');
+  if(!ok){const first=form.querySelector('.invalid');if(first)first.focus();return;}
+  const submit=document.querySelector('#submit');
+  submit.disabled=true;
+  submit.innerHTML='<span class="spinner" aria-hidden="true"></span>Preparando…';
+  try{
+    const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
+    profile.passwordSalt=salt;
+    profile.passwordHash=await digest(password,salt);
+    sessionStorage.setItem('nill-pending-profile',JSON.stringify(profile));
+    sessionStorage.setItem('nill-pending-login','1');
+    if(window.NillDB){try{await Promise.race([(async()=>{await NillDB.loadRemoteConfig();if(NillDB.configured()){try{await NillDB.signIn(email,password);}catch(e){await NillDB.signUp(email,password);}}})(),new Promise(r=>setTimeout(r,4000))]);}catch(e){}}
+    window.location.href='../aprovando/';
+  }catch(error){
+    submit.disabled=false;
+    submit.textContent='Enviar para aprovação';
+    notice.textContent='Não foi possível preparar a confirmação de senha neste navegador.';
+    notice.classList.add('error');
+  }
+});
+
+</script>
+<script src="../../assets/nill-db.js"></script>
+<script src="../../assets/nill-auto-backup.js"></script>
+</body>
+</html>
