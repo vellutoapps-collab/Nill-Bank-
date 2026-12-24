@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Confirme seu e-mail com o código que enviamos para concluir a abertura da conta nill bank."/>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../../../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../../../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../../../assets/favicon.png"/>
+<title>Autenticação | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="../../../assets/aparencia.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{max-width:1080px;margin:0 auto;padding:24px 20px 44px;min-height:100dvh}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.back{width:42px;height:42px;border-radius:50%;background:#1d1d1f;display:grid;place-items:center}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em}
+.kicker{color:#8e8e93;font-size:.95rem}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);font-weight:500;letter-spacing:-.04em;line-height:1.05;margin:10px 0 12px}
+.lead{color:#c7c7cc;line-height:1.6;margin:0 0 26px;max-width:520px}
+.card{max-width:560px;border-radius:24px;padding:26px;background:#1d1d1f;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+.progress{height:6px;border-radius:99px;background:#2c2c2e;overflow:hidden;margin:0 0 8px}
+.progress i{display:block;height:100%;width:92%;border-radius:99px;background:#fff}
+.step-label{color:#8e8e93;font-size:.88rem;margin-bottom:22px}
+.label{display:block;font-size:.93rem;font-weight:500;margin-bottom:8px}
+.code-boxes{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.code-boxes input{width:100%;height:64px;text-align:center;font:600 1.6rem Outfit,sans-serif;color:#fff;background:#111;border:1px solid #333;border-radius:16px;outline:0}
+.code-boxes input:focus{border-color:#fff}
+.primary{width:100%;height:56px;margin-top:20px;border:0;border-radius:999px;background:#fff;color:#000;font:600 1.02rem Outfit,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.notice{color:#8e8e93;font-size:.92rem;line-height:1.55;margin:16px 0 0}
+.notice.error{color:#ff6961}
+.resend{border:0;background:transparent;color:#fff;font:600 .95rem Outfit,sans-serif;text-decoration:underline;padding:0}
+.resend:disabled{opacity:.45}
+.spinner{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.25);border-top-color:#000;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fict{display:flex;gap:10px;max-width:560px;margin-top:18px;color:#8e8e93;font-size:.88rem;line-height:1.55}
+.fict svg{width:20px;height:20px;flex:none;margin-top:1px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../../../abrir-conta/criarlogin/" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+</header>
+<main>
+<div class="kicker">Segurança</div>
+<h1>Confirme seu e-mail</h1>
+<p class="lead" id="lead">Enviamos um código pro seu e-mail. Coloca ele aqui pra confirmar que é você.</p>
+<div class="card">
+<div class="progress" aria-hidden="true"><i></i></div>
+<div class="step-label">Autenticação · código do e-mail</div>
+<form id="code-form" novalidate>
+<span class="label">Código de 6 dígitos</span>
+<div class="code-boxes" id="code-boxes">
+<input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Dígito 1"/>
+<input inputmode="numeric" maxlength="1" aria-label="Dígito 2"/>
+<input inputmode="numeric" maxlength="1" aria-label="Dígito 3"/>
+<input inputmode="numeric" maxlength="1" aria-label="Dígito 4"/>
+<input inputmode="numeric" maxlength="1" aria-label="Dígito 5"/>
+<input inputmode="numeric" maxlength="1" aria-label="Dígito 6"/>
+</div>
+<button class="primary" id="submit" type="submit">Confirmar código</button>
+<p class="notice" id="notice" aria-live="polite">Não chegou? Confere o spam também. <button class="resend" id="resend" type="button">Reenviar código</button> <span id="timer"></span></p>
+</form>
+</div>
+<div class="fict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>O nill bank é um banco <strong>fictício, feito pra roleplay no Roblox</strong>. Nenhum dinheiro real passa por aqui.</span></div>
+</main>
+</div>
+<script src="../../../assets/nill-db.js"></script>
+<script>
+const profile=(()=>{try{return JSON.parse(sessionStorage.getItem('nill-pending-profile')||'null')}catch(e){return null}})();
+const email=String(sessionStorage.getItem('nill-pending-email')||profile?.email||'').trim().toLowerCase();
+if(email)document.querySelector('#lead').textContent='Enviamos um código pro e-mail '+email+'. Coloca ele aqui pra confirmar que é você.';
+const boxes=[...document.querySelectorAll('#code-boxes input')];
+const notice=document.querySelector('#notice');
+boxes[0].focus();
+boxes.forEach((box,i)=>{
+  box.addEventListener('input',()=>{
+    box.value=box.value.replace(/\D/g,'').slice(-1);
+    if(box.value&&i<5)boxes[i+1].focus();
+  });
+  box.addEventListener('keydown',event=>{
+    if(event.key==='Backspace'&&!box.value&&i>0)boxes[i-1].focus();
+  });
+  box.addEventListener('paste',event=>{
+    event.preventDefault();
+    const text=(event.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);
+    text.split('').forEach((digit,j)=>{boxes[j].value=digit;});
+    boxes[Math.min(text.length,5)].focus();
+  });
+});
+let wait=0,interval=null;
+function startTimer(){
+  wait=60;
+  const button=document.querySelector('#resend');
+  const timer=document.querySelector('#timer');
+  button.disabled=true;
+  clearInterval(interval);
+  const tick=()=>{
+    timer.textContent=wait>0?'('+wait+'s)':'';
+    if(wait<=0){clearInterval(interval);button.disabled=false;}
+    wait--;
+  };
+  tick();interval=setInterval(tick,1000);
+}
+startTimer();
+document.querySelector('#resend').addEventListener('click',async()=>{
+  try{
+    await NillDB.resendCode(email);
+    notice.classList.remove('error');
+    notice.firstChild.textContent='Enviamos um código novo. Confere a caixa de entrada e o spam. ';
+    startTimer();
+  }catch(e){
+    notice.classList.add('error');
+    notice.firstChild.textContent='Não deu pra reenviar agora: '+(e.message||'tenta de novo')+'. ';
+  }
+});
+document.querySelector('#code-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const code=boxes.map(box=>box.value).join('');
+  const submit=document.querySelector('#submit');
+  if(code.length<6){
+    notice.classList.add('error');
+    notice.firstChild.textContent='Coloca os 6 dígitos do código. ';
+    return;
+  }
+  submit.disabled=true;
+  submit.innerHTML='<span class="spinner" aria-hidden="true"></span>Confirmando…';
+  try{
+    await NillDB.verifyCode(email,code);
+    window.location.href='../../../abrir-conta/aprovando/';
+  }catch(e){
+    submit.disabled=false;
+    submit.textContent='Confirmar código';
+    notice.classList.add('error');
+    notice.firstChild.textContent=/expired|invalid/i.test(String(e.message||''))?'Código errado ou vencido. Confere o e-mail e tenta de novo. ':'Não deu pra confirmar: '+(e.message||'tenta de novo')+'. ';
+  }
+});
+</script>
+</body>
+</html>

@@ -101,8 +101,6 @@ h1{font-size:clamp(2.2rem,5.5vw,3.6rem);font-weight:500;letter-spacing:-.04em;li
 <span class="pass-wrap"><input class="input" name="password" type="password" autocomplete="new-password" placeholder="Crie uma senha"/><button class="toggle-pass" type="button" data-toggle="password">Mostrar</button></span></label>
 <label class="field"><span class="label">Confirmar senha</span>
 <span class="pass-wrap"><input class="input" name="confirm" type="password" autocomplete="new-password" placeholder="Repita a senha"/><button class="toggle-pass" type="button" data-toggle="confirm">Mostrar</button></span></label>
-<label class="field" id="code-field" hidden><span class="label">Código do e-mail</span><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"/></label>
-<p class="notice" id="resend-row" hidden>Não chegou? <button type="button" id="resend-code" style="border:0;background:transparent;color:#fff;font:600 .95rem Outfit,sans-serif;text-decoration:underline;padding:0">Reenviar código</button> <span id="resend-timer"></span></p>
 <button class="primary" id="submit" type="submit">Enviar para aprovação</button>
 <p class="notice" id="notice" aria-live="polite">A senha fica guardada só neste navegador, de forma embaralhada.</p>
 </form>
@@ -210,22 +208,12 @@ form.addEventListener('submit',async event=>{
     sessionStorage.setItem('nill-pending-profile',JSON.stringify(profile));
     sessionStorage.setItem('nill-pending-login','1');
     if(window.NillDB&&NillDB.configured()){
-      if(document.querySelector('#code-field').hidden){
-        try{await NillDB.signIn(email,password);}
-        catch(e){await NillDB.signUp(email,password);}
-        if(!NillDB.session()||!NillDB.session().user){
-          document.querySelector('#code-field').hidden=false;
-          form.code.focus();
-          submit.disabled=false;
-          submit.textContent='Confirmar código';
-          notice.classList.remove('error');
-          notice.textContent='Enviamos um código pro e-mail '+email+'. Coloca ele aqui pra confirmar.';
-          document.querySelector('#resend-row').hidden=false;
-          startResendTimer();
-          return;
-        }
-      }else{
-        await NillDB.verifyCode(email,form.code.value);
+      try{await NillDB.signIn(email,password);}
+      catch(e){await NillDB.signUp(email,password);}
+      if(!NillDB.session()||!NillDB.session().user){
+        sessionStorage.setItem('nill-pending-email',email);
+        window.location.href='../../criar-conta/seguranca/autenticacao/';
+        return;
       }
     }
     window.location.href='../aprovando/';
