@@ -97,7 +97,8 @@ h1{font-size:clamp(2.2rem,5.5vw,3.6rem);font-weight:500;letter-spacing:-.04em;li
 <p class="lead">Bom ter você por aqui. Usa o e-mail e a senha que você cadastrou.</p>
 <div class="card">
 <form id="login-form" novalidate>
-<label class="field"><span class="label">E-mail</span><input class="input" type="email" name="email" autocomplete="username" placeholder="voce@email.com"/></label>
+<div id="remembered" hidden style="display:flex;align-items:center;gap:13px;margin-bottom:18px"><div id="remembered-avatar" style="width:52px;height:52px;border-radius:50%;background:#2c2c2e;display:grid;place-items:center;font-size:1.25rem;font-weight:600;overflow:hidden;flex:none"></div><div style="flex:1;min-width:0"><div id="remembered-name" style="font-weight:600;font-size:1.05rem"></div><div id="remembered-email" style="color:#8e8e93;font-size:.88rem;overflow:hidden;text-overflow:ellipsis"></div></div><button type="button" id="switch-account" style="border:0;background:transparent;color:#fff;font:500 .9rem Outfit,sans-serif;text-decoration:underline">Trocar conta</button></div>
+<label class="field" id="email-field"><span class="label">E-mail</span><input class="input" type="email" name="email" autocomplete="username" placeholder="voce@email.com"/></label>
 <label class="field"><span class="label">Senha</span>
 <span class="pass-wrap"><input class="input" id="password" type="password" name="password" autocomplete="current-password" placeholder="Digite sua senha"/><button class="toggle-pass" type="button" id="toggle-pass">Mostrar</button></span></label>
 <button class="primary" id="submit" type="submit">Entrar</button>
@@ -135,6 +136,30 @@ document.querySelectorAll('.input,.select').forEach(input=>{
 
 const form=document.querySelector('#login-form');
 const hint=document.querySelector('#form-hint');
+/* lembra a conta neste aparelho: so pede a senha */
+try{
+  const remembered=JSON.parse(localStorage.getItem('nill-remembered')||'null');
+  if(remembered&&remembered.email){
+    form.email.value=remembered.email;
+    document.querySelector('#email-field').hidden=true;
+    const box=document.querySelector('#remembered');
+    box.hidden=false;
+    document.querySelector('#remembered-name').textContent='Olá, '+String(remembered.name||'').split(' ')[0];
+    document.querySelector('#remembered-email').textContent=remembered.email;
+    const avatar=document.querySelector('#remembered-avatar');
+    if(remembered.photo){avatar.innerHTML='<img src="'+remembered.photo+'" alt="" style="width:100%;height:100%;object-fit:cover"/>';}
+    else avatar.textContent=String(remembered.name||'?').trim().charAt(0).toUpperCase();
+    document.querySelector('h1').textContent='Que bom te ver de novo';
+    document.querySelector('.lead').textContent='É só colocar sua senha pra entrar.';
+    setTimeout(()=>form.password.focus(),350);
+  }
+}catch(e){}
+document.querySelector('#switch-account').addEventListener('click',()=>{
+  localStorage.removeItem('nill-remembered');
+  document.querySelector('#remembered').hidden=true;
+  document.querySelector('#email-field').hidden=false;
+  form.email.value='';form.email.focus();
+});
 document.querySelector('#toggle-pass').addEventListener('click',event=>{
   const input=form.password;
   const show=input.type==='password';
@@ -205,6 +230,7 @@ form.addEventListener('submit',async event=>{
     return;
   }
   sessionStorage.setItem('nill-current-email',account.email);
+  try{localStorage.setItem('nill-remembered',JSON.stringify({email:account.email,name:account.name||'',photo:account.photo||''}));}catch(e){}
   hint.classList.remove('error');
   hint.textContent='Pronto! Abrindo sua conta…';
   if(window.NillDB){try{await Promise.race([NillDB.autoSync(account.email,password),new Promise(r=>setTimeout(r,4000))]);}catch(e){}}
