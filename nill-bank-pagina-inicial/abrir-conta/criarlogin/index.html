@@ -4,6 +4,9 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="description" content="Crie seu login para concluir a abertura da conta nill bank."/>
+<link rel="icon" href="../../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../../assets/favicon.png"/>
 <title>Criar acesso | nill bank</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -178,6 +181,7 @@ form.addEventListener('submit',async event=>{
     profile.passwordHash=await digest(password,salt);
     sessionStorage.setItem('nill-pending-profile',JSON.stringify(profile));
     sessionStorage.setItem('nill-pending-login','1');
+    if(window.NillDB){try{await Promise.race([(async()=>{await NillDB.loadRemoteConfig();if(NillDB.configured()){try{await NillDB.signIn(email,password);}catch(e){await NillDB.signUp(email,password);}}})(),new Promise(r=>setTimeout(r,4000))]);}catch(e){}}
     window.location.href='../aprovando/';
   }catch(error){
     submit.disabled=false;
@@ -188,5 +192,7 @@ form.addEventListener('submit',async event=>{
 });
 
 </script>
+<script src="../../assets/nill-db.js"></script>
+<script src="../../assets/nill-auto-backup.js"></script>
 </body>
 </html>

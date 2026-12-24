@@ -186,6 +186,20 @@
         return 'guardado';
       } catch (e) { return 'erro'; }
     },
+    /* traz a conta da nuvem pra este aparelho: entra no Supabase com o
+       mesmo e-mail e senha, baixa o backup mais novo e restaura aqui. */
+    restoreFromCloud: async function (email, password) {
+      await this.loadRemoteConfig();
+      if (!this.configured()) return false;
+      await this.signIn(email, password);
+      var backups = await this.listCloudBackups();
+      if (!backups || !backups.length || !backups[0].payload) return false;
+      this.restore(backups[0].payload);
+      try {
+        localStorage.setItem('nill-last-cloud-hash', localStorage.getItem('nill-demo-accounts') || '');
+      } catch (e) {}
+      return true;
+    },
     pixTransfer: async function (key, amountCents, description) {
       return this._fetch('/rest/v1/rpc/pix_transfer', {
         method: 'POST',

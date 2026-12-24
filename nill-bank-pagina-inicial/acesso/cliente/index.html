@@ -4,6 +4,9 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="description" content="Entre na sua conta nill bank."/>
+<link rel="icon" href="../../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../../assets/favicon.png"/>
 <title>Acesso do cliente | nill bank</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -91,14 +94,14 @@ h1{font-size:clamp(2.2rem,5.5vw,3.6rem);font-weight:500;letter-spacing:-.04em;li
 <div>
 <div class="kicker">Acesso do cliente</div>
 <h1>Entre na sua conta</h1>
-<p class="lead">Bom ter você por aqui. Usa o e-mail e a senha que você cadastrou neste navegador.</p>
+<p class="lead">Bom ter você por aqui. Usa o e-mail e a senha que você cadastrou.</p>
 <div class="card">
 <form id="login-form" novalidate>
 <label class="field"><span class="label">E-mail</span><input class="input" type="email" name="email" autocomplete="username" placeholder="voce@email.com"/></label>
 <label class="field"><span class="label">Senha</span>
 <span class="pass-wrap"><input class="input" id="password" type="password" name="password" autocomplete="current-password" placeholder="Digite sua senha"/><button class="toggle-pass" type="button" id="toggle-pass">Mostrar</button></span></label>
 <button class="primary" id="submit" type="submit">Entrar</button>
-<p class="notice" id="form-hint" aria-live="polite">Sua conta fica salva neste navegador.</p>
+<p class="notice" id="form-hint" aria-live="polite">Sua conta fica guardada e você entra de qualquer aparelho.</p>
 </form>
 <a class="alt-link" href="../../abrir-conta/">Ainda não tem conta? <strong>Abrir conta</strong></a>
 </div>
@@ -165,9 +168,20 @@ form.addEventListener('submit',async event=>{
   try{accounts=JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]');}
   catch(error){fail('Não deu pra ler as contas salvas neste navegador.');return;}
   if(!Array.isArray(accounts))accounts=[];
-  const account=accounts.find(item=>String(item.email||'').trim().toLowerCase()===email);
+  let account=accounts.find(item=>String(item.email||'').trim().toLowerCase()===email);
+  if(!account&&window.NillDB){
+    hint.classList.remove('error');
+    hint.textContent='Procurando sua conta na nuvem…';
+    try{
+      const restored=await Promise.race([NillDB.restoreFromCloud(email,password),new Promise(r=>setTimeout(()=>r(false),8000))]);
+      if(restored){
+        accounts=JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]');
+        account=accounts.find(item=>String(item.email||'').trim().toLowerCase()===email);
+      }
+    }catch(e){}
+  }
   if(!account){
-    fail('Não achei uma conta com esse e-mail neste navegador. Confere o e-mail ou abre uma conta nova.');
+    fail('Não achei uma conta com esse e-mail. Confere o e-mail e a senha ou abre uma conta nova.');
     return;
   }
   if(!account.passwordHash||!account.passwordSalt){
@@ -188,9 +202,12 @@ form.addEventListener('submit',async event=>{
   sessionStorage.setItem('nill-current-email',account.email);
   hint.classList.remove('error');
   hint.textContent='Pronto! Abrindo sua conta…';
+  if(window.NillDB){try{await Promise.race([NillDB.autoSync(account.email,password),new Promise(r=>setTimeout(r,4000))]);}catch(e){}}
   window.location.href='../../conta/';
 });
 
 </script>
+<script src="../../assets/nill-db.js"></script>
+<script src="../../assets/nill-auto-backup.js"></script>
 </body>
 </html>
