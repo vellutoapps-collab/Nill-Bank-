@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Pague contas fictícias no nill bank, banco de roleplay no Roblox."/>
+<link rel="icon" href="../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../assets/favicon.png"/>
+<title>Pagar | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--card:#1d1d1f;--muted:#8e8e93;--line:#2a2a2c}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{position:relative;max-width:1180px;margin:0 auto;padding:24px 20px 44px;min-height:100dvh}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.back{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+.top-nav{display:none;gap:8px}
+.top-nav a{padding:10px 18px;border-radius:999px;background:var(--card);font-weight:500;font-size:.95rem}
+.top-nav a.active{background:#fff;color:#000}
+main{position:relative;z-index:1}
+.kicker{color:var(--muted);font-size:.95rem}
+h1{font-size:clamp(2.3rem,5vw,3.6rem);font-weight:500;letter-spacing:-.04em;line-height:1.04;margin:9px 0 12px}
+.lead{color:#c7c7cc;line-height:1.6;margin:0 0 28px;max-width:560px}
+.panel{border-radius:24px;padding:24px;background:rgba(29,29,31,.94);animation:rise .5s ease both}
+.panel h2{font-size:1.13rem;font-weight:600;margin:0 0 6px}
+.panel-copy{color:var(--muted);font-size:.93rem;line-height:1.55;margin:0 0 18px}
+.disclaimer{margin-top:24px;color:#636366;font-size:.78rem;text-align:center;line-height:1.5;position:relative;z-index:1}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,10px);padding:12px 17px;border-radius:99px;background:#2c2c2e;color:#fff;font-size:.88rem;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+@media(min-width:900px){.page{padding:28px 40px 52px}.top-nav{display:flex}}
+@media(max-width:560px){}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+
+
+
+
+}
+
+.layout{display:grid;grid-template-columns:1fr;gap:14px}
+.balance{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:26px;border-radius:26px;background:radial-gradient(460px 260px at 95% -30%,#5a5a5e,transparent 65%),linear-gradient(150deg,#2e2e30,#1b1b1d 60%);margin-bottom:14px;animation:rise .5s ease both}
+.balance-label{color:#a7a7ad;font-size:.92rem}
+.balance-value{font-size:2.1rem;font-weight:600;letter-spacing:-.03em;margin-top:5px}
+.balance-tag{font-weight:600;letter-spacing:.1em;color:#a7a7ad}
+.field{display:block;margin:0 0 15px}
+.label{display:block;margin-bottom:7px;font-size:.9rem;font-weight:500}
+.control{width:100%;height:52px;padding:0 15px;border:1px solid #333;border-radius:14px;background:#111;color:#fff;font:1rem Outfit,sans-serif}
+.control:focus{outline:0;border-color:#777}
+textarea.control{height:auto;padding:14px 15px;resize:vertical}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}
+.quick button{padding:9px 16px;border:0;border-radius:999px;background:#2c2c2e;color:#fff;font:500 .9rem Outfit,sans-serif}
+.button{width:100%;height:54px;border:0;border-radius:999px;background:#fff;color:#000;font:600 1rem Outfit,sans-serif}
+.status{min-height:20px;margin:14px 0 0;font-size:.9rem;color:#c7c7cc;text-align:center}
+.hist-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+.hist-row:last-child{border-bottom:0}
+.hist-row small{display:block;color:var(--muted);margin-top:3px}
+.empty{color:var(--muted);padding:12px 0 2px;font-size:.93rem}
+.overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.74);backdrop-filter:blur(10px)}
+.overlay.show{display:flex}
+.confirm-card{position:relative;width:min(430px,100%);border-radius:28px;padding:28px;background:radial-gradient(380px 220px at 95% -30%,#55555a,transparent 65%),linear-gradient(150deg,#2c2c2e,#171719 60%);animation:card-in .38s cubic-bezier(.2,.9,.25,1.15) both;box-shadow:0 30px 80px #000c;overflow:hidden}
+.confirm-card 
+@keyframes card-in{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.confirm-avatar{position:relative;z-index:1;width:60px;height:60px;border-radius:50%;background:#3a3a3c;display:grid;place-items:center;margin-bottom:18px}
+.confirm-avatar svg{width:30px;height:30px}
+.confirm-avatar.sending{animation:pulse 1s ease-in-out infinite}
+.confirm-avatar.done{background:#22c55e;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.confirm-avatar .check-path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .15s ease forwards}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes pop{0%{transform:scale(.35)}100%{transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.confirm-title{position:relative;z-index:1;color:#a7a7ad;font-size:1.08rem;overflow-wrap:anywhere}
+.confirm-amount{position:relative;z-index:1;font-size:2.5rem;font-weight:600;letter-spacing:-.035em;margin:5px 0 20px}
+.confirm-details{position:relative;z-index:1;border-radius:18px;background:#ffffff10;padding:6px 17px;margin-bottom:22px}
+.confirm-row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #ffffff14;font-size:.94rem}
+.confirm-row:last-child{border-bottom:0}
+.confirm-row span:first-child{color:#a7a7ad;flex:none}
+.confirm-row span:last-child{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.confirm-actions{position:relative;z-index:1;display:flex;gap:9px}
+.confirm-main{flex:1;height:54px;border:0;border-radius:999px;background:#fff;color:#000;font:600 1rem Outfit,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px}
+.confirm-back{height:54px;padding:0 22px;border:1px solid #ffffff33;border-radius:999px;background:transparent;color:#fff;font:500 .96rem Outfit,sans-serif}
+.spinner{width:19px;height:19px;border-radius:50%;border:2.5px solid #0003;border-top-color:#000;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(min-width:900px){.layout{grid-template-columns:1.15fr .85fr;align-items:start}}
+</style>
+<script src="../assets/aparencia.js"></script></head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../conta/" aria-label="Voltar pra conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+<nav class="top-nav"><a class="" href="../pix/">Pix</a><a class="active" href="../pagar/">Pagar</a><a class="" href="../cartoes/">Cartões</a><a class="" href="../extrato/">Extrato</a></nav>
+</header>
+
+<main>
+<div class="kicker">Pagamentos</div>
+<h1>Pagar conta</h1>
+<p class="lead">Cole o código, confira os dados e pague com seu saldo fictício. Nenhum valor real é movimentado.</p>
+<section class="balance"><div><div class="balance-label">Saldo disponível</div><div class="balance-value" id="balance">R$ 1.678,00</div></div><span class="balance-tag">NILL</span></section>
+<div class="layout">
+<section class="panel">
+<h2>Dados do pagamento</h2>
+<p class="panel-copy">Boleto, conta de luz, internet ou qualquer cobrança do roleplay</p>
+<form id="form">
+<label class="field"><span class="label">Código de barras ou identificador</span><textarea class="control" name="code" rows="2" placeholder="Cole o código da conta" required></textarea></label>
+<label class="field"><span class="label">Nome da conta</span><input class="control" name="name" maxlength="60" placeholder="Ex: Conta de luz" required/></label>
+<label class="field"><span class="label">Valor</span><input class="control" name="amount" inputmode="decimal" placeholder="R$ 0,00" required/></label>
+<div class="quick" aria-label="Valores rápidos">
+<button type="button" data-value="50">R$ 50</button><button type="button" data-value="100">R$ 100</button><button type="button" data-value="200">R$ 200</button><button type="button" data-value="500">R$ 500</button>
+</div>
+<label class="field"><span class="label">Vencimento (opcional)</span><input class="control" name="due" type="date"/></label>
+<button class="button" type="submit">Revisar pagamento</button>
+<p class="status" id="status" aria-live="polite"></p>
+</form>
+</section>
+<section class="panel">
+<h2>Pagamentos recentes</h2>
+<p class="panel-copy">Suas últimas contas pagas por aqui</p>
+<div id="history"></div>
+</section>
+</div>
+<p class="disclaimer">nill bank, banco fictício para roleplay no Roblox.</p>
+</main>
+</div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+<div class="confirm-card">
+<div class="confirm-avatar" id="confirm-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg></div>
+<div class="confirm-title" id="confirm-title">Pagar</div>
+<div class="confirm-amount" id="confirm-amount">R$ 0,00</div>
+<div class="confirm-details">
+<div class="confirm-row"><span>De</span><span>Conta nill</span></div>
+<div class="confirm-row"><span>Código</span><span id="confirm-code"></span></div>
+<div class="confirm-row" id="confirm-due-row"><span>Vencimento</span><span id="confirm-due"></span></div>
+<div class="confirm-row"><span>Saldo depois</span><span id="confirm-after"></span></div>
+</div>
+<div class="confirm-actions"><button class="confirm-back" id="cancel" type="button">Voltar</button><button class="confirm-main" id="confirm" type="button">Confirmar</button></div>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const loadAccounts=()=>{try{return JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]')}catch(e){return []}};
+let accounts=loadAccounts();
+const email=sessionStorage.getItem('nill-current-email');
+let index=accounts.findIndex(a=>String(a.email||'').toLowerCase()===String(email||'').toLowerCase());
+const demo=index<0;
+let account=demo?{name:'Miguel Fracassi',email:'visualizacao@nillbank.demo',username:'@miguel',income:'3001-5000',balance:1678,pixKeys:[],transactions:[{type:'Saldo inicial',description:'Crédito fictício de boas-vindas',amount:1678,direction:'in',date:Date.now()}]}:accounts[index];
+account.balance=Number(account.balance??1678);
+account.transactions=account.transactions||[];
+const $=s=>document.querySelector(s);
+const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastTimer;
+const toast=m=>{const el=$('#toast');if(!el)return;el.textContent=m;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300);};
+const freshAccount=()=>{
+  if(demo)return account;
+  accounts=loadAccounts();
+  index=accounts.findIndex(a=>String(a.email||'').toLowerCase()===String(email||'').toLowerCase());
+  if(index>=0)account=accounts[index];
+  account.balance=Number(account.balance??1678);
+  account.transactions=account.transactions||[];
+  return account;
+};
+const persist=()=>{
+  if(demo)return;
+  accounts[index]=account;
+  localStorage.setItem('nill-demo-accounts',JSON.stringify(accounts));
+};
+
+const parseAmount=v=>{
+  let s=String(v||'').replace(/[^0-9.,]/g,'');
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  const n=Number(s);
+  return Number.isFinite(n)?Math.round(n*100)/100:NaN;
+};
+const renderBalance=()=>{$('#balance').textContent=money(account.balance);};
+const renderHistory=()=>{
+  const rows=account.transactions.filter(t=>t.type==='Conta paga').slice(-6).reverse();
+  $('#history').innerHTML=rows.length?rows.map(t=>`<div class="hist-row"><span>${esc(t.description||'Conta paga')}<small>${new Date(t.date||Date.now()).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</small></span><strong>− ${money(t.amount)}</strong></div>`).join(''):'<div class="empty">Nenhuma conta paga ainda. A primeira aparece aqui.</div>';
+};
+renderBalance();renderHistory();
+document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelector('[name=amount]').value=Number(b.dataset.value).toLocaleString('pt-BR',{minimumFractionDigits:2});
+}));
+let pending=null,state='idle';
+const closeConfirm=()=>{$('#overlay').classList.remove('show');pending=null;state='idle';};
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  freshAccount();renderBalance();
+  const d=new FormData(e.currentTarget);
+  const code=String(d.get('code')||'').trim();
+  const name=String(d.get('name')||'').trim();
+  const amount=parseAmount(d.get('amount'));
+  const due=String(d.get('due')||'');
+  if(code.replace(/\D/g,'').length<4){$('#status').textContent='Confere o código da conta, ele parece incompleto';return;}
+  if(!name){$('#status').textContent='Coloca o nome da conta';return;}
+  if(!Number.isFinite(amount)||amount<=0){$('#status').textContent='Informe um valor válido';return;}
+  if(amount>account.balance){$('#status').textContent='O valor ultrapassa seu saldo de '+money(account.balance);return;}
+  pending={code,name,amount,due};
+  state='confirm';
+  const avatar=$('#confirm-avatar');
+  avatar.className='confirm-avatar';
+  avatar.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg>';
+  $('#confirm-title').textContent='Pagar '+name;
+  $('#confirm-amount').textContent=money(amount);
+  $('#confirm-code').textContent=code.length>26?code.slice(0,26)+'…':code;
+  $('#confirm-due-row').style.display=due?'flex':'none';
+  $('#confirm-due').textContent=due?new Date(due+'T12:00:00').toLocaleDateString('pt-BR'):'';
+  $('#confirm-after').textContent=money(account.balance-amount);
+  const main=$('#confirm');main.disabled=false;main.textContent='Confirmar';
+  $('#cancel').style.display='';
+  $('#overlay').classList.add('show');
+  $('#status').textContent='';
+  main.focus();
+});
+$('#cancel').addEventListener('click',()=>{if(state!=='sending')closeConfirm();});
+$('#overlay').addEventListener('click',e=>{if(e.target===e.currentTarget&&state!=='sending')closeConfirm();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='sending')closeConfirm();});
+$('#confirm').addEventListener('click',()=>{
+  if(state==='done'){closeConfirm();$('#form').reset();return;}
+  if(!pending||state!=='confirm')return;
+  state='sending';
+  const avatar=$('#confirm-avatar');
+  avatar.classList.add('sending');
+  $('#confirm-title').textContent='Pagando '+pending.name;
+  const main=$('#confirm');
+  main.disabled=true;
+  main.innerHTML='<span class="spinner" aria-hidden="true"></span>Pagando';
+  $('#cancel').style.display='none';
+  setTimeout(()=>{
+    freshAccount();
+    if(pending.amount>account.balance){
+      state='confirm';
+      avatar.className='confirm-avatar';
+      $('#confirm-title').textContent='Pagar '+pending.name;
+      main.disabled=false;main.textContent='Confirmar';
+      $('#cancel').style.display='';
+      $('#status').textContent='Seu saldo mudou e não cobre mais esse valor';
+      closeConfirm();
+      renderBalance();
+      return;
+    }
+    account.balance=Math.round((account.balance-pending.amount)*100)/100;
+    account.transactions.push({type:'Conta paga',description:pending.name,code:pending.code,amount:pending.amount,direction:'out',date:Date.now()});
+    persist();
+    renderBalance();renderHistory();
+    state='done';
+    avatar.className='confirm-avatar done';
+    avatar.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="check-path" d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    $('#confirm-title').textContent=pending.name+' paga';
+    $('#confirm-after').textContent=money(account.balance);
+    main.disabled=false;main.textContent='Pronto';
+    $('#status').textContent='Pagamento concluído';
+    toast('Conta paga');
+  },1400);
+});
+</script>
+</body>
+</html>

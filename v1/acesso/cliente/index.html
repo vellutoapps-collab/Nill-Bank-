@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Entre na sua conta nill bank."/>
+<link rel="icon" href="../../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../../assets/favicon.png"/>
+<title>Acesso do cliente | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--card:#1d1d1f;--muted:#8e8e93;--line:#2a2a2c;--err:#ff6961}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{position:relative;max-width:1080px;margin:0 auto;padding:24px 20px 44px;min-height:100dvh}
+
+
+
+
+
+}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.back{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+main{position:relative;z-index:1}
+.layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.kicker{color:var(--muted);font-size:.95rem}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);font-weight:500;letter-spacing:-.04em;line-height:1.05;margin:10px 0 12px}
+.lead{color:#c7c7cc;line-height:1.6;margin:0 0 26px;max-width:520px}
+.card{border-radius:24px;padding:26px;background:rgba(29,29,31,.94);animation:rise .5s ease both}
+.progress{height:6px;border-radius:99px;background:#2c2c2e;overflow:hidden;margin:0 0 8px}
+.progress i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .5s ease}
+.step-label{color:var(--muted);font-size:.88rem;margin-bottom:22px}
+.field{display:block;margin:0 0 17px;border:0;padding:0}
+.label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.93rem;font-weight:500;margin-bottom:8px}
+.hint{color:var(--muted);font-weight:400;font-size:.82rem}
+.input,.select{width:100%;height:54px;padding:0 16px;border:1px solid #333;border-radius:14px;background:#111;color:#fff;font:1rem Outfit,sans-serif;color-scheme:dark}
+.input:focus,.select:focus{outline:0;border-color:#888}
+.input.invalid,.select.invalid{border-color:var(--err)}
+.field-error{display:none;color:var(--err);font-size:.86rem;margin-top:7px}
+.field-error.show{display:block}
+.pass-wrap{position:relative}
+.pass-wrap .input{padding-right:86px}
+.toggle-pass{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;border-radius:999px;background:#2c2c2e;color:#fff;padding:8px 14px;font-size:.85rem;font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:9px}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0}
+.pill span{display:block;padding:12px 17px;border:1px solid #333;border-radius:999px;color:#c7c7cc;cursor:pointer;transition:.15s}
+.pill input:checked+span{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.pill input:focus-visible+span{outline:3px solid #888;outline-offset:3px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0}
+.choice span{display:flex;align-items:center;min-height:60px;padding:13px 16px;border:1px solid #333;border-radius:16px;background:#161617;color:#e8e8ea;cursor:pointer;transition:.15s}
+.choice input:checked+span{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.choice input:focus-visible+span{outline:3px solid #888;outline-offset:3px}
+.primary{width:100%;height:56px;margin-top:8px;border:0;border-radius:999px;background:#fff;color:#000;font:600 1.02rem Outfit,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,opacity .2s}
+.primary:active{transform:scale(.985)}
+.primary:disabled{opacity:.55;cursor:default}
+.notice{min-height:22px;margin:15px 0 0;color:#c7c7cc;font-size:.9rem;line-height:1.5}
+.notice.error{color:var(--err)}
+.fict{display:flex;gap:11px;align-items:flex-start;border-radius:18px;padding:16px 18px;background:#161617;color:#c7c7cc;font-size:.9rem;line-height:1.55;margin-top:16px}
+.fict svg{width:20px;height:20px;flex:none;margin-top:1px;color:#fff}
+.alt-link{display:block;text-align:center;margin-top:20px;color:#c7c7cc;font-size:.95rem}
+.alt-link strong{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.hero-img{width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:24px;display:block}
+.spinner{width:19px;height:19px;border-radius:50%;border:2.5px solid #0003;border-top-color:#000;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+@media(min-width:900px){.page{padding:28px 40px 52px}.layout.split{grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr)}}
+@media(max-width:560px){.choices{grid-template-columns:1fr}.card{padding:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero-wrap{display:none}
+@media(min-width:900px){.hero-wrap{display:block;position:sticky;top:28px}.hero-img{height:calc(100dvh - 150px)}}
+</style>
+<script src="../../assets/aparencia.js"></script></head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../../" aria-label="Voltar para a página inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+</header>
+<main>
+
+<div class="layout split">
+<div>
+<div class="kicker">Acesso do cliente</div>
+<h1>Entre na sua conta</h1>
+<p class="lead">Bom ter você por aqui. Usa o e-mail e a senha que você cadastrou neste navegador.</p>
+<div class="card">
+<form id="login-form" novalidate>
+<label class="field"><span class="label">E-mail</span><input class="input" type="email" name="email" autocomplete="username" placeholder="voce@email.com"/></label>
+<label class="field"><span class="label">Senha</span>
+<span class="pass-wrap"><input class="input" id="password" type="password" name="password" autocomplete="current-password" placeholder="Digite sua senha"/><button class="toggle-pass" type="button" id="toggle-pass">Mostrar</button></span></label>
+<button class="primary" id="submit" type="submit">Entrar</button>
+<p class="notice" id="form-hint" aria-live="polite">Sua conta fica salva neste navegador.</p>
+</form>
+<a class="alt-link" href="../../abrir-conta/">Ainda não tem conta? <strong>Abrir conta</strong></a>
+</div>
+<div class="fict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>O nill bank é um banco <strong>fictício, feito pra roleplay no Roblox</strong>. Nenhum dinheiro real passa por aqui e ele não tem ligação com bancos de verdade.</span></div>
+</div>
+<div class="hero-wrap"><img class="hero-img" src="../../assets/nill-acesso-cliente.jpg" alt="Cliente sorrindo enquanto usa o celular"/></div>
+</div>
+
+</main>
+</div>
+<script>
+
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim());
+function setError(input,message){
+  const field=input.closest('.field');
+  input.classList.toggle('invalid',!!message);
+  if(field){
+    let err=field.querySelector('.field-error');
+    if(!err){err=document.createElement('span');err.className='field-error';field.appendChild(err);}
+    err.textContent=message||'';
+    err.classList.toggle('show',!!message);
+  }
+  return !message;
+}
+function requireField(input,message){
+  return setError(input,String(input.value||'').trim()?'':message);
+}
+document.querySelectorAll('.input,.select').forEach(input=>{
+  input.addEventListener('input',()=>setError(input,''));
+});
+
+const form=document.querySelector('#login-form');
+const hint=document.querySelector('#form-hint');
+document.querySelector('#toggle-pass').addEventListener('click',event=>{
+  const input=form.password;
+  const show=input.type==='password';
+  input.type=show?'text':'password';
+  event.currentTarget.textContent=show?'Ocultar':'Mostrar';
+  input.focus();
+});
+const toHex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+const digest=async(value,salt)=>toHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+value)));
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const email=form.email.value.trim().toLowerCase();
+  const password=form.password.value;
+  let ok=true;
+  if(!email){ok=setError(form.email,'Coloca seu e-mail.')&&ok;}
+  else if(!emailOk(email)){ok=setError(form.email,'Esse e-mail parece incompleto. Confere aí.')&&ok;}
+  else setError(form.email,'');
+  if(!password){ok=setError(form.password,'Coloca sua senha.')&&ok;}
+  else setError(form.password,'');
+  if(!ok){const first=form.querySelector('.invalid');if(first)first.focus();return;}
+  const submit=document.querySelector('#submit');
+  submit.disabled=true;
+  submit.innerHTML='<span class="spinner" aria-hidden="true"></span>Entrando…';
+  const fail=message=>{
+    submit.disabled=false;
+    submit.textContent='Entrar';
+    hint.textContent=message;
+    hint.classList.add('error');
+  };
+  let accounts=[];
+  try{accounts=JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]');}
+  catch(error){fail('Não deu pra ler as contas salvas neste navegador.');return;}
+  if(!Array.isArray(accounts))accounts=[];
+  const account=accounts.find(item=>String(item.email||'').trim().toLowerCase()===email);
+  if(!account){
+    fail('Não achei uma conta com esse e-mail neste navegador. Confere o e-mail ou abre uma conta nova.');
+    return;
+  }
+  if(!account.passwordHash||!account.passwordSalt){
+    fail('Essa conta foi criada antes da senha existir. Abre uma conta nova pra entrar com senha.');
+    return;
+  }
+  try{
+    const hash=await digest(password,account.passwordSalt);
+    if(hash!==account.passwordHash){
+      fail('Senha incorreta. Tenta de novo com calma.');
+      form.password.select();
+      return;
+    }
+  }catch(error){
+    fail('Não foi possível conferir a senha neste navegador.');
+    return;
+  }
+  sessionStorage.setItem('nill-current-email',account.email);
+  hint.classList.remove('error');
+  hint.textContent='Pronto! Abrindo sua conta…';
+  window.location.href='../../conta/';
+});
+
+</script>
+</body>
+</html>

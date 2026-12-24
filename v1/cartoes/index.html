@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Seu cartão fictício do nill bank, banco de roleplay no Roblox."/>
+<link rel="icon" href="../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../assets/favicon.png"/>
+<title>Cartões | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--card:#1d1d1f;--muted:#8e8e93;--line:#2a2a2c}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{position:relative;max-width:1180px;margin:0 auto;padding:24px 20px 44px;min-height:100dvh}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.back{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+.top-nav{display:none;gap:8px}
+.top-nav a{padding:10px 18px;border-radius:999px;background:var(--card);font-weight:500;font-size:.95rem}
+.top-nav a.active{background:#fff;color:#000}
+main{position:relative;z-index:1}
+.kicker{color:var(--muted);font-size:.95rem}
+h1{font-size:clamp(2.3rem,5vw,3.6rem);font-weight:500;letter-spacing:-.04em;line-height:1.04;margin:9px 0 12px}
+.lead{color:#c7c7cc;line-height:1.6;margin:0 0 28px;max-width:560px}
+.panel{border-radius:24px;padding:24px;background:rgba(29,29,31,.94);animation:rise .5s ease both}
+.panel h2{font-size:1.13rem;font-weight:600;margin:0 0 6px}
+.panel-copy{color:var(--muted);font-size:.93rem;line-height:1.55;margin:0 0 18px}
+.disclaimer{margin-top:24px;color:#636366;font-size:.78rem;text-align:center;line-height:1.5;position:relative;z-index:1}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,10px);padding:12px 17px;border-radius:99px;background:#2c2c2e;color:#fff;font-size:.88rem;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+@media(min-width:900px){.page{padding:28px 40px 52px}.top-nav{display:flex}}
+@media(max-width:560px){}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+
+
+
+
+}
+
+.hero{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
+.card-stage{position:relative;border-radius:26px;padding:30px;background:radial-gradient(460px 300px at 90% -20%,#55555a,transparent 65%),linear-gradient(150deg,#2c2c2e,#171719 60%);display:grid;place-items:center;overflow:hidden;animation:rise .5s ease both}
+.card-stage img{width:min(300px,78%);border-radius:18px;box-shadow:0 30px 60px #000a;transition:transform .35s ease,filter .35s ease}
+.card-stage img:hover{transform:translateY(-6px) rotate(1deg)}
+.card-stage.blocked img{filter:grayscale(1) brightness(.65)}
+.blocked-tag{position:absolute;top:20px;left:20px;padding:8px 14px;border-radius:999px;background:#ef4444;color:#fff;font-weight:600;font-size:.85rem;display:none}
+.card-stage.blocked .blocked-tag{display:block}
+.detail-row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.detail-row:last-of-type{border-bottom:0}
+.detail-row span:first-child{color:var(--muted)}
+.detail-row span:last-child{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.btn{height:50px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#000;font:600 .96rem Outfit,sans-serif}
+.btn.secondary{background:#2c2c2e;color:#fff}
+.btn.danger{background:#ef4444;color:#fff}
+.limit-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.limit-value{font-size:1.5rem;font-weight:600;letter-spacing:-.02em}
+input[type=range]{width:100%;accent-color:#fff;height:36px}
+.meter{height:10px;border-radius:99px;background:#2c2c2e;overflow:hidden;margin:8px 0 6px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#64e0ff,#a78bfa,#ff69dc);transition:width .4s ease}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{border:1px solid #262628;border-radius:20px;padding:14px;background:rgba(29,29,31,.94);text-align:left;color:#fff;transition:transform .2s,border-color .2s}
+.tile:hover{transform:translateY(-3px)}
+.tile.selected{border-color:#fff}
+.tile img{width:100%;border-radius:12px;display:block}
+.tile-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px;font-weight:500}
+.tag{font-size:.72rem;background:#fff;color:#000;padding:5px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+@media(min-width:900px){.hero{grid-template-columns:1.05fr .95fr;align-items:stretch}.gallery{grid-template-columns:repeat(4,1fr)}}
+</style>
+<script src="../assets/aparencia.js"></script></head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../conta/" aria-label="Voltar pra conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+<nav class="top-nav"><a class="" href="../pix/">Pix</a><a class="" href="../pagar/">Pagar</a><a class="active" href="../cartoes/">Cartões</a><a class="" href="../extrato/">Extrato</a></nav>
+</header>
+
+<main>
+<div class="kicker">Cartões</div>
+<h1>Seu cartão nill</h1>
+<p class="lead">Visual escolhido pela sua faixa de renda, limite que você controla e bloqueio num toque. Tudo fictício, pro roleplay.</p>
+<div class="hero">
+<section class="card-stage" id="stage">
+<span class="blocked-tag">Bloqueado</span>
+<img id="card-image" src="../assets/card-nill-lilas.jpg" alt="Seu cartão nill bank"/>
+</section>
+<div style="display:grid;gap:14px;align-content:start">
+<section class="panel">
+<h2 id="card-name">Nill Lilás</h2>
+<p class="panel-copy" id="income-note">Faixa de renda do cadastro</p>
+<div class="detail-row"><span>Titular</span><span id="holder">Miguel Fracassi</span></div>
+<div class="detail-row"><span>Número</span><span id="number">•••• •••• •••• 0000</span></div>
+<div class="detail-row"><span>Validade</span><span id="expiry">12/30</span></div>
+<div class="detail-row"><span>CVV</span><span id="cvv">•••</span></div>
+<div class="detail-row"><span>Status</span><span id="status-text">Ativo</span></div>
+<div class="actions">
+<button class="btn" id="toggle-data" type="button">Ver dados</button>
+<button class="btn danger" id="toggle-block" type="button">Bloquear cartão</button>
+</div>
+</section>
+<section class="panel">
+<div class="limit-head"><h2 style="margin:0">Limite do cartão</h2><span class="limit-value" id="limit-value">R$ 1.000,00</span></div>
+<p class="panel-copy" style="margin-bottom:4px">Arraste pra ajustar o limite do cartão.</p>
+<input type="range" id="limit" min="0" max="5000" step="50" value="1000" aria-label="Limite do cartão"/>
+<div class="meter" aria-hidden="true"><i id="meter-fill" style="width:20%"></i></div>
+<p class="panel-copy" id="used-text" style="margin:0">Usado no roleplay: R$ 0,00</p>
+</section>
+</div>
+</div>
+<section class="panel">
+<h2>Trocar o design</h2>
+<p class="panel-copy">Toque num design pra usar no seu cartão</p>
+<div class="gallery" id="gallery"></div>
+</section>
+<p class="disclaimer">Cartão fictício do nill bank, banco de roleplay no Roblox. Nenhum cartão real foi emitido.</p>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const loadAccounts=()=>{try{return JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]')}catch(e){return []}};
+let accounts=loadAccounts();
+const email=sessionStorage.getItem('nill-current-email');
+let index=accounts.findIndex(a=>String(a.email||'').toLowerCase()===String(email||'').toLowerCase());
+const demo=index<0;
+let account=demo?{name:'Miguel Fracassi',email:'visualizacao@nillbank.demo',username:'@miguel',income:'3001-5000',balance:1678,pixKeys:[],transactions:[{type:'Saldo inicial',description:'Crédito fictício de boas-vindas',amount:1678,direction:'in',date:Date.now()}]}:accounts[index];
+account.balance=Number(account.balance??1678);
+account.transactions=account.transactions||[];
+const $=s=>document.querySelector(s);
+const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastTimer;
+const toast=m=>{const el=$('#toast');if(!el)return;el.textContent=m;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300);};
+const freshAccount=()=>{
+  if(demo)return account;
+  accounts=loadAccounts();
+  index=accounts.findIndex(a=>String(a.email||'').toLowerCase()===String(email||'').toLowerCase());
+  if(index>=0)account=accounts[index];
+  account.balance=Number(account.balance??1678);
+  account.transactions=account.transactions||[];
+  return account;
+};
+const persist=()=>{
+  if(demo)return;
+  accounts[index]=account;
+  localStorage.setItem('nill-demo-accounts',JSON.stringify(accounts));
+};
+
+const cards=[['card-nill-teal.jpg','Azul petróleo'],['card-nill-preto.jpg','Preto'],['card-nill-azul.jpg','Azul'],['card-nill-verde.jpg','Verde'],['card-nill-ouro.jpg','Dourado'],['card-nill-lilas.jpg','Lilás'],['card-nill-creme.jpg','Creme']];
+const map={'ate-1500':'card-nill-creme.jpg','1501-3000':'card-nill-verde.jpg','3001-5000':'card-nill-lilas.jpg','5001-10000':'card-nill-azul.jpg','acima-10000':'card-nill-ouro.jpg','sem-renda':'card-nill-preto.jpg','prefiro-nao-informar':'card-nill-teal.jpg'};
+const names={'ate-1500':'Até R$ 1.500','1501-3000':'R$ 1.501 a R$ 3.000','3001-5000':'R$ 3.001 a R$ 5.000','5001-10000':'R$ 5.001 a R$ 10.000','acima-10000':'Acima de R$ 10.000','sem-renda':'Sem renda no momento','prefiro-nao-informar':'Faixa não informada'};
+const seed=String(account.email||'nill').split('').reduce((s,c)=>s+c.charCodeAt(0),0);
+const last4=String(1000+(seed%9000));
+const fullNumber='5312 84'+String(10+(seed%89))+' '+String(1000+(seed*7%9000))+' '+last4;
+const cvv=String(100+(seed*13%900));
+let showing=false;
+const selectedFile=()=>account.cardDesign||map[account.income]||'card-nill-lilas.jpg';
+const render=()=>{
+  const file=selectedFile();
+  const current=cards.find(c=>c[0]===file)||cards[5];
+  $('#card-image').src='../assets/'+file;
+  $('#card-name').textContent='Nill '+current[1];
+  $('#income-note').textContent='Faixa de renda: '+(names[account.income]||'não informada');
+  $('#holder').textContent=account.name||'Titular nill';
+  $('#number').textContent=showing?fullNumber:'•••• •••• •••• '+last4;
+  $('#cvv').textContent=showing?cvv:'•••';
+  $('#toggle-data').textContent=showing?'Ocultar dados':'Ver dados';
+  const blocked=!!account.cardBlocked;
+  $('#stage').classList.toggle('blocked',blocked);
+  $('#status-text').textContent=blocked?'Bloqueado':'Ativo';
+  const blockBtn=$('#toggle-block');
+  blockBtn.textContent=blocked?'Desbloquear cartão':'Bloquear cartão';
+  blockBtn.className='btn '+(blocked?'':'danger');
+  const limit=Number(account.cardLimit??1000);
+  $('#limit').value=limit;
+  $('#limit-value').textContent=money(limit);
+  const used=Math.round(account.transactions.filter(t=>(t.direction||'')==='out').reduce((s,t)=>s+Number(t.amount||0),0)*100)/100;
+  $('#used-text').textContent='Saídas registradas na conta: '+money(used);
+  $('#meter-fill').style.width=(limit>0?Math.min(100,used/limit*100):0)+'%';
+  $('#gallery').innerHTML=cards.map(([f,name])=>`<button class="tile ${f===file?'selected':''}" type="button" data-file="${f}"><img src="../assets/${f}" alt="Cartão nill ${esc(name.toLowerCase())}"/><span class="tile-foot"><span>${esc(name)}</span>${f===file?'<span class="tag">Seu cartão</span>':''}</span></button>`).join('');
+  document.querySelectorAll('.tile').forEach(tile=>tile.addEventListener('click',()=>{
+    freshAccount();
+    account.cardDesign=tile.dataset.file;
+    persist();render();
+    toast('Design do cartão atualizado');
+  }));
+};
+render();
+$('#toggle-data').addEventListener('click',()=>{showing=!showing;render();});
+$('#toggle-block').addEventListener('click',()=>{
+  freshAccount();
+  account.cardBlocked=!account.cardBlocked;
+  persist();render();
+  toast(account.cardBlocked?'Cartão bloqueado':'Cartão desbloqueado');
+});
+let limitTimer;
+$('#limit').addEventListener('input',e=>{
+  const value=Number(e.target.value);
+  $('#limit-value').textContent=money(value);
+  clearTimeout(limitTimer);
+  limitTimer=setTimeout(()=>{
+    freshAccount();
+    account.cardLimit=value;
+    persist();render();
+    toast('Limite atualizado pra '+money(value));
+  },450);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Sua conta nill bank."/>
+<link rel="icon" href="../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../assets/favicon.png"/>
+<title>Minha conta | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#000;--card:#1d1d1f;--card2:#262628;--muted:#8e8e93;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.phone{max-width:430px;margin:0 auto;min-height:100dvh;padding:18px 16px 0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px;position:relative}
+.avatar-button{width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:#3a3a3c;color:#fff;overflow:hidden;font:600 1rem Outfit,sans-serif;display:grid;place-items:center}
+.avatar-button img{width:100%;height:100%;object-fit:cover}
+.search{flex:1;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:12px;background:var(--card2);color:var(--muted)}
+.search svg{width:18px;height:18px;flex:none}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:400 .98rem Outfit,sans-serif}
+.search input::placeholder{color:var(--muted)}
+.top-icon{width:34px;height:34px;flex:none;border:0;background:transparent;color:#fff;display:grid;place-items:center;padding:0}
+.top-icon svg{width:23px;height:23px}
+.menu{position:absolute;top:54px;left:0;z-index:30;width:min(320px,calc(100vw - 32px));padding:18px;border:1px solid #333;border-radius:20px;background:rgba(28,28,30,.94);backdrop-filter:blur(22px);box-shadow:0 18px 55px #000a;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:top left;transition:opacity .2s,transform .2s,visibility .2s}
+.menu.open{opacity:1;visibility:visible;transform:none}
+.menu-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #333}
+.menu-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#3a3a3c;color:#fff;font-weight:600;overflow:hidden;flex:none}
+.menu-avatar img{width:100%;height:100%;object-fit:cover}
+.menu-name{font-weight:600}
+.menu-email{margin-top:3px;color:var(--muted);font-size:.83rem;overflow-wrap:anywhere}
+.menu-section{padding-top:15px}
+.menu-label{font-size:.83rem;font-weight:500;margin-bottom:8px}
+.username-row{display:flex;gap:7px}
+.username-input{min-width:0;flex:1;height:40px;padding:0 11px;border:1px solid #444;border-radius:9px;background:#111;color:#fff;font:.94rem Outfit,sans-serif}
+.small-button{height:40px;padding:0 13px;border:0;border-radius:9px;background:#fff;color:#000;font:600 .85rem Outfit,sans-serif}
+.upload{display:block;margin-top:12px;padding:10px 12px;border:1px solid #333;border-radius:9px;font-size:.88rem;cursor:pointer}
+.upload input{display:none}
+.logout{width:100%;margin-top:14px;padding:11px 12px;border:0;border-radius:9px;background:#2c2c2e;color:#fff;text-align:left;font:500 .9rem Outfit,sans-serif}
+.delete-account-open{width:100%;margin-top:8px;padding:11px 12px;border:1px solid #4a2b2b;border-radius:9px;background:transparent;color:#ff6961;text-align:left;font:500 .9rem Outfit,sans-serif}
+.wallet{position:relative;overflow:hidden;border-radius:26px;padding:22px 22px 20px;background:radial-gradient(420px 260px at 95% -30%,#5a5a5e,transparent 65%),linear-gradient(150deg,#2e2e30,#1b1b1d 60%);animation:rise .5s ease both}
+.wallet-head{display:flex;align-items:center;justify-content:space-between}
+.wallet-title{font-size:1.02rem;font-weight:600}
+.plus{border:0;background:transparent;color:#fff;font-size:1.55rem;line-height:1;padding:0 2px;font-weight:300}
+.wallet-name{margin-top:6px;font-size:1.45rem;color:#a7a7ad;font-weight:500;letter-spacing:-.01em}
+.wallet-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:26px}
+.amount{font-size:2.15rem;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.account-line{margin-top:5px;color:#a7a7ad;font-size:.92rem}
+.card-side{text-align:right;flex:none}
+.mc{display:flex;justify-content:flex-end;margin-bottom:7px}
+.mc i{width:26px;height:26px;border-radius:50%;display:block}
+.mc i:first-child{background:#eb001b}
+.mc i:last-child{background:#f79e1b;margin-left:-11px;opacity:.92}
+.card-num{color:#a7a7ad;font-size:.9rem;letter-spacing:.04em}
+.eye-row{display:flex;align-items:center;gap:8px;margin-top:16px;color:#a7a7ad;font-size:.85rem}
+.eye{border:0;background:#ffffff1a;color:#fff;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;padding:0}
+.eye svg{width:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mini{border:0;text-align:left;border-radius:24px;padding:18px;background:var(--card);color:#fff;min-height:118px;display:flex;flex-direction:column;animation:rise .5s .06s ease both}
+.mini-title{font-size:1.02rem;font-weight:600}
+.mini-sub{margin-top:4px;color:var(--muted);font-size:.92rem}
+.pills{display:flex;gap:5px;margin-top:auto;padding-top:16px}
+.pills i{height:22px;border-radius:99px;display:block}
+.pills .p1{flex:2.4;background:#6c3df4}.pills .p2{flex:1.2;background:#ff5a4e}.pills .p3{flex:.45;background:#18b26b}.pills .p4{flex:.95;background:#ffb800}.pills .p5{flex:.45;background:#2f9df4}
+.brands{display:flex;gap:6px;margin-top:auto;padding-top:16px}
+.brands img{width:38px;height:38px;border-radius:9px;object-fit:cover;display:block}
+.services{display:grid;grid-template-columns:52px 1fr 1fr;gap:12px;margin-top:12px}
+.side-icons{display:grid;grid-template-rows:1fr 1fr;gap:12px}
+.square{border:0;border-radius:16px;background:var(--card);color:#fff;display:grid;place-items:center;min-height:52px;padding:0}
+.square svg{width:22px;height:22px}
+.square .plus{font-size:1.4rem}
+.service{border:0;text-align:left;border-radius:24px;padding:16px;background:var(--card);color:#fff;min-height:116px;display:flex;flex-direction:column;animation:rise .5s .1s ease both}
+.service-icon{width:42px;height:42px;border-radius:12px;background:#2e2e30;display:grid;place-items:center;margin-bottom:auto}
+.service-icon svg{width:21px;height:21px}
+.service-name{margin-top:14px;font-size:.98rem;font-weight:500;line-height:1.25}
+.refer{position:relative;overflow:hidden;margin-top:12px;border-radius:24px;padding:20px;background:var(--card);animation:rise .5s .14s ease both}
+.refer-title{font-size:1.05rem;font-weight:600;position:relative;z-index:1}
+.refer-text{margin-top:7px;max-width:62%;color:var(--muted);font-size:.95rem;line-height:1.4;position:relative;z-index:1}
+.learn{margin-top:16px;border:0;border-radius:9px;background:#2e2e30;color:#fff;padding:8px 13px;font-size:.88rem;font-weight:500;position:relative;z-index:1}
+.bubbles{position:absolute;right:8px;bottom:-16px;width:150px;height:130px;pointer-events:none}
+.bubbles i{position:absolute;border-radius:50%;display:block}
+.bubbles .b1{width:104px;height:104px;right:26px;bottom:14px;border:1px solid #555;background:radial-gradient(circle at 32% 28%,#ffffff2e,transparent 42%),#151517}
+.bubbles .b2{width:34px;height:34px;right:2px;bottom:8px;background:radial-gradient(circle at 35% 30%,#666,#0a0a0a 70%)}
+.bubbles .b3{width:9px;height:9px;right:112px;bottom:96px;background:#888}
+.bubbles .b4{width:6px;height:6px;right:96px;bottom:112px;background:#666}
+.bubbles .b5{width:5px;height:5px;right:128px;bottom:82px;background:#777}
+.tx-wrap{margin-top:22px}
+.tx-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.tx-head h2{font-size:1.05rem;font-weight:600;margin:0}
+.tx-head a{color:var(--muted);font-size:.88rem}
+.tx{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #1f1f21}
+.tx:last-child{border-bottom:0}
+.tx-icon{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.tx-icon svg{width:18px;height:18px}
+.tx-main{min-width:0;flex:1}
+.tx-title{font-weight:500;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-sub{color:var(--muted);font-size:.82rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-amount{font-weight:600;font-size:.95rem;white-space:nowrap}
+.tx-amount.in{color:#30d158}
+.empty{padding:22px 8px;color:var(--muted);font-size:.92rem;text-align:center;line-height:1.5}
+.disclaimer{padding:20px 6px 8px;color:#636366;font-size:.74rem;text-align:center;line-height:1.45}
+.bottom-nav{position:sticky;bottom:0;margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);padding:12px 6px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.88);backdrop-filter:blur(18px)}
+.nav-item{border:0;background:transparent;color:#8e8e93;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;font-weight:500;padding:2px 0;text-decoration:none}
+.nav-item svg{width:24px;height:24px}
+.nav-item.active{color:#fff}
+.toast{position:fixed;bottom:96px;left:50%;z-index:40;transform:translate(-50%,14px);padding:12px 17px;border-radius:99px;background:#2c2c2e;color:#fff;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.delete-dialog{width:min(calc(100% - 32px),440px);padding:26px;border:1px solid #333;border-radius:20px;background:#1c1c1e;color:#fff}
+.delete-dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+.delete-dialog h2{margin:0 0 8px;font-size:1.45rem;font-weight:500}
+.delete-dialog p{margin:0 0 18px;color:#a7a7ad;font-size:.9rem;line-height:1.5}
+.delete-dialog label{display:block;margin:0 0 14px;font-size:.9rem;font-weight:500}
+.delete-dialog input[type=password]{display:block;width:100%;height:46px;margin-top:7px;padding:0 12px;border:1px solid #444;border-radius:9px;background:#111;color:#fff;font:1rem Outfit,sans-serif}
+.delete-check{display:flex!important;align-items:flex-start;gap:9px;font-weight:400!important;line-height:1.45}
+.delete-check input{margin-top:3px}
+.delete-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.delete-actions button{min-height:42px;padding:0 14px;border:1px solid #444;border-radius:999px;background:transparent;color:#fff;font:500 .9rem Outfit,sans-serif}
+.delete-actions .danger{border-color:#fff;background:#fff;color:#000;font-weight:600}
+.delete-message{min-height:20px!important;margin:8px 0 0!important;color:#ff6961!important}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+
+.visa{font-size:1.35rem;font-weight:600;font-style:italic;letter-spacing:.14em;color:#fff;margin-bottom:6px}
+@media(min-width:900px){
+.phone{max-width:1080px;padding:26px 32px 0}
+.top{margin-bottom:26px}
+.search{max-width:520px}
+.top-icon{margin-left:auto}
+.top-icon+.top-icon{margin-left:0}
+main{display:grid;grid-template-columns:1.08fr .92fr;gap:14px;align-items:start}
+.wallet{grid-column:1/-1;padding:30px 34px 26px;border-radius:28px}
+.wallet-name{font-size:1.7rem}
+.amount{font-size:2.9rem}
+.duo{margin-top:0}
+.mini{min-height:150px;padding:22px}
+.services{margin-top:0;align-self:stretch}
+.service{min-height:150px;padding:20px}
+.refer{margin-top:0;min-height:170px;padding:24px}
+.tx-wrap{margin-top:0;background:var(--card);border-radius:24px;padding:20px 22px}
+.disclaimer{grid-column:1/-1}
+.bottom-nav{width:min(560px,100%);margin:18px auto 14px;border:1px solid #222;border-radius:22px;padding:12px 18px}
+}
+
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+.top-nav{display:none}
+@media(min-width:900px){
+.phone{max-width:none;width:100%;padding:24px 40px 0}
+.top-nav{display:flex;gap:8px;margin-right:auto}
+.top-nav a{padding:10px 18px;border-radius:999px;background:var(--card);color:#fff;font-weight:500;font-size:.95rem}
+.top-nav a:hover{background:#2c2c2e}
+.brand{margin-right:22px;font-size:1.4rem}
+main{flex:1;grid-template-rows:auto 1fr 1fr}
+.wallet{min-height:250px;display:flex;flex-direction:column}
+.wallet-bottom{margin-top:auto;padding-top:30px}
+.mini,.service{min-height:0;height:100%}
+.duo,.services{align-self:stretch}
+.refer,.tx-wrap{min-height:0;height:100%}
+.bottom-nav{width:100%;margin:16px 0 0;border:0;border-top:1px solid #1f1f21;border-radius:0;padding:14px 40px calc(14px + env(safe-area-inset-bottom))}
+}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../assets/aparencia.js"></script></head>
+<body>
+<div class="phone">
+<header class="top">
+<button class="avatar-button" id="avatar-button" type="button" aria-label="Abrir menu do perfil" aria-expanded="false"></button>
+<div class="brand">nill bank</div><nav class="top-nav"><a href="../pix/">Pix</a><a href="../pagar/">Pagar</a><a href="../cartoes/">Cartões</a><a href="../extrato/">Extrato</a></nav>
+<button class="top-icon" id="scan-button" type="button" aria-label="Pagar com Pix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg></button>
+<button class="top-icon" id="bell-button" type="button" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></button>
+<div class="menu" id="profile-menu">
+<div class="menu-head"><div class="menu-avatar" id="menu-avatar"></div><div><div class="menu-name" id="menu-name"></div><div class="menu-email" id="menu-email"></div></div></div>
+<div class="menu-section"><div class="menu-label">Nome de usuário</div>
+<div class="username-row"><input class="username-input" id="username-input" aria-label="Nome de usuário"/><button class="small-button" id="save-username" type="button">Salvar</button></div>
+<label class="upload">Trocar foto<input id="photo-input" type="file" accept="image/*"/></label>
+<a class="upload" href="../personalizacao/aparencia/" style="display:flex;align-items:center;justify-content:space-between;color:#fff;text-decoration:none">Aparência<span aria-hidden="true" style="color:#8e8e93">›</span></a>
+<a class="upload" href="../backup/" style="display:flex;align-items:center;justify-content:space-between;color:#fff;text-decoration:none">Backup<span aria-hidden="true" style="color:#8e8e93">›</span></a>
+<button class="logout" id="logout" type="button">Sair da conta</button>
+<button class="delete-account-open" id="delete-account-open" type="button">Excluir conta</button>
+</div></div>
+</header>
+
+<main>
+<section class="wallet">
+<div class="wallet-head"><span class="wallet-title">Carteira</span><button class="plus" id="wallet-plus" type="button" aria-label="Adicionar">+</button></div>
+<div class="wallet-name" id="wallet-name">Pessoa</div>
+<div class="wallet-bottom">
+<div><div class="amount" id="balance">R$ 0,00</div><div class="account-line" id="account-line">Conta ** 0000</div></div>
+<div class="card-side"><div class="visa" aria-label="Visa">VISA</div><div class="card-num" id="card-num">**** 0000</div></div>
+</div>
+<div class="eye-row"><button class="eye" id="toggle-balance" type="button" aria-label="Ocultar saldo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><span id="balance-note">Saldo disponível</span></div>
+</section>
+
+<section class="duo">
+<button class="mini" type="button" id="spending-card">
+<span class="mini-title">Gastos</span>
+<span class="mini-sub" id="spending-sub">Gasto neste mês</span>
+<span class="pills" aria-hidden="true"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i></span>
+</button>
+<button class="mini" type="button" id="cashback-card">
+<span class="mini-title">Cashback</span>
+<span class="mini-sub" id="cashback-sub">Seus cartões nill</span>
+<span class="brands" aria-hidden="true">
+<img src="../assets/card-nill-preto.jpg" alt=""/><img src="../assets/card-nill-creme.jpg" alt=""/><img src="../assets/card-nill-lilas.jpg" alt=""/><img src="../assets/card-nill-ouro.jpg" alt=""/>
+</span>
+</button>
+</section>
+
+<section class="services">
+<div class="side-icons">
+<button class="square" type="button" id="qr-button" aria-label="Pix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01" stroke-linecap="round"/></svg></button>
+<button class="square" type="button" id="add-button" aria-label="Adicionar"><span class="plus">+</span></button>
+</div>
+<button class="service" type="button" id="tips-card">
+<span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.5 12 13l9.5-4.5z"/><path d="M6.5 10.8V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-5.2"/><path d="M21.5 8.5V15"/></svg></span>
+<span class="service-name">Dicas e<br/>aprendizado</span>
+</button>
+<button class="service" type="button" id="all-services">
+<span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>
+<span class="service-name">Todos os<br/>serviços</span>
+</button>
+</section>
+
+<section class="refer">
+<div class="refer-title">Indique e ganhe</div>
+<p class="refer-text">Compartilhe seu link de indicação com um amigo e ganhe recompensas</p>
+<button class="learn" id="learn-more" type="button">Saiba mais</button>
+<div class="bubbles" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div>
+</section>
+
+<section class="tx-wrap">
+<div class="tx-head"><h2>Movimentações</h2><a href="../extrato/">Ver extrato</a></div>
+<div id="tx-list"></div>
+</section>
+
+<p class="disclaimer">nill bank, banco fictício para roleplay no Roblox.</p>
+</main>
+
+<nav class="bottom-nav" aria-label="Navegação da conta">
+<a class="nav-item active" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>Início</a>
+<a class="nav-item" href="../pix/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>Pagamentos</a>
+<a class="nav-item" href="../extrato/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12.5 11h.01M16.5 11h.01"/></svg>Extrato</a>
+<button class="nav-item" type="button" id="more-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-linecap="round" stroke-width="2.4"/></svg>Mais</button>
+</nav>
+</div>
+
+<dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-title">
+<h2 id="delete-title">Excluir conta</h2>
+<p>Você vai remover sua conta deste navegador. Essa ação não pode ser desfeita por aqui</p>
+<label>Digite sua senha<input id="delete-password" type="password" autocomplete="current-password" minlength="8" required></label>
+<label class="delete-check"><input id="delete-confirm-check" type="checkbox" required><span>Confirmo que quero excluir esta conta</span></label>
+<p class="delete-message" id="delete-message" aria-live="polite"></p>
+<div class="delete-actions"><button id="delete-cancel" type="button">Cancelar</button><button class="danger" id="delete-confirm" type="button">Excluir conta</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const preview=new URLSearchParams(window.location.search).get('demo')==='1';
+const current=preview?'preview@nillbank.demo':sessionStorage.getItem('nill-current-email');
+let accounts=[];
+try{accounts=JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]');}catch(error){}
+let index=accounts.findIndex(account=>account.email===current);
+if(preview){
+  accounts=[{name:'Miguel Fracassi',email:'visualizacao@nillbank.demo',username:'@miguel',pixKey:'@miguel',income:'3001-5000',balance:1678,transactions:[{type:'Saldo inicial',description:'Crédito fictício de boas-vindas',amount:1678,direction:'in',date:Date.now()}],photo:''}];
+  index=0;
+}
+if(!preview&&(!current||index<0)){
+  window.location.replace('../');
+}else{
+let account=accounts[index];
+const $=selector=>document.querySelector(selector);
+const money=value=>Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const initials=name=>String(name||'').trim().split(/\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase()||'N';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let balanceVisible=true;
+
+let timer;
+const toast=message=>{
+  const el=$('#toast');
+  el.textContent=message;
+  el.classList.add('show');
+  clearTimeout(timer);
+  timer=setTimeout(()=>el.classList.remove('show'),2300);
+};
+
+const renderTransactions=()=>{
+  const list=$('#tx-list');
+  const txs=Array.isArray(account.transactions)?[...account.transactions].slice(-5).reverse():[];
+  if(!txs.length){
+    list.innerHTML='<div class="empty">Nenhuma movimentação ainda.<br>Quando você fizer um Pix ou pagamento, aparece aqui.</div>';
+    return;
+  }
+  list.innerHTML=txs.map(tx=>{
+    const incoming=tx.direction==='in';
+    const when=tx.date?new Date(tx.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'';
+    const title=String(tx.type||tx.description||'Movimentação');
+    const sub=[tx.description&&tx.description!==title?tx.description:'',when].filter(Boolean).join(' · ');
+    return `<div class="tx"><span class="tx-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${incoming?'<path d="M12 4v13m0 0 5-5m-5 5-5-5"/>':'<path d="M12 20V7m0 0 5 5m-5-5-5 5"/>'}</svg></span><div class="tx-main"><div class="tx-title">${esc(title)}</div>${sub?`<div class="tx-sub">${esc(sub)}</div>`:''}</div><div class="tx-amount ${incoming?'in':''}">${incoming?'+':'−'} ${money(Math.abs(Number(tx.amount||0)))}</div></div>`;
+  }).join('');
+};
+
+const refresh=()=>{
+  account=accounts[index];
+  const kind=preview?'demo':(account.kind||'pessoal');
+  const currentBalance=Number(account.balance??1678);
+  $('#balance').dataset.amount=String(currentBalance);
+  $('#balance').textContent=balanceVisible?money(currentBalance):'••••••';
+  $('#wallet-name').textContent=account.name||'Pessoa';
+  const digits=String(account.email||account.name||'nill').split('').reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
+  const last4=String(1000+(digits%9000));
+  $('#account-line').textContent='Conta ** '+last4;
+  $('#card-num').textContent='**** '+last4;
+  $('#balance-note').textContent=kind==='pj'?'Saldo da empresa':kind==='kids'?'Saldo da conta Kids':'Saldo disponível';
+  const month=new Date().toLocaleDateString('pt-BR',{month:'long'});
+  const spent=(Array.isArray(account.transactions)?account.transactions:[])
+    .filter(tx=>tx.direction!=='in')
+    .reduce((sum,tx)=>sum+Math.abs(Number(tx.amount||0)),0);
+  $('#spending-sub').textContent=spent>0?`Gasto em ${month}: ${money(spent)}`:`Gasto em ${month}`;
+  $('#menu-name').textContent=account.name||'Pessoa';
+  $('#menu-email').textContent=account.email;
+  const first=String(account.name||'Pessoa').trim().split(/\s+/)[0]||'Pessoa';
+  $('#username-input').value=account.username||'@'+first.toLowerCase();
+  const avatar=$('#avatar-button'),menuAvatar=$('#menu-avatar');
+  if(account.photo){
+    avatar.innerHTML=`<img src="${account.photo}" alt=""/>`;
+    menuAvatar.innerHTML=`<img src="${account.photo}" alt=""/>`;
+  }else{
+    avatar.textContent=initials(account.name);
+    menuAvatar.textContent=initials(account.name);
+  }
+  renderTransactions();
+};
+refresh();
+
+$('#toggle-balance').addEventListener('click',()=>{
+  balanceVisible=!balanceVisible;
+  $('#balance').textContent=balanceVisible?money(Number($('#balance').dataset.amount||0)):'••••••';
+  $('#toggle-balance').setAttribute('aria-label',balanceVisible?'Ocultar saldo':'Mostrar saldo');
+});
+
+const avatarButton=$('#avatar-button'),menu=$('#profile-menu');
+const toggleMenu=force=>{
+  const open=typeof force==='boolean'?force:!menu.classList.contains('open');
+  menu.classList.toggle('open',open);
+  avatarButton.setAttribute('aria-expanded',String(open));
+};
+avatarButton.addEventListener('click',event=>{event.stopPropagation();toggleMenu();});
+$('#more-button').addEventListener('click',()=>{toggleMenu(true);window.scrollTo({top:0,behavior:'smooth'});});
+document.addEventListener('click',event=>{
+  if(!event.target.closest('.menu')&&!event.target.closest('#avatar-button'))toggleMenu(false);
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')toggleMenu(false);});
+
+$('#search-input')?.addEventListener('keydown',event=>{
+  if(event.key!=='Enter')return;
+  const q=event.target.value.trim().toLowerCase();
+  if(!q)return;
+  if(q.includes('pix'))window.location.href='../pix/';
+  else if(q.includes('cart'))window.location.href='../cartoes/';
+  else if(q.includes('pag'))window.location.href='../pagar/';
+  else if(q.includes('extrato')||q.includes('gasto'))window.location.href='../extrato/';
+  else toast('Não achei "'+event.target.value.trim()+'". Tenta Pix, cartões, pagar ou extrato.');
+});
+
+$('#scan-button').addEventListener('click',()=>{window.location.href='../pix/';});
+$('#qr-button').addEventListener('click',()=>{window.location.href='../pix/';});
+$('#bell-button').addEventListener('click',()=>toast('Nenhuma notificação nova por aqui.'));
+$('#wallet-plus').addEventListener('click',()=>{window.location.href='../pix/';});
+$('#add-button').addEventListener('click',()=>{window.location.href='../pix/';});
+$('#spending-card').addEventListener('click',()=>{window.location.href='../extrato/';});
+$('#cashback-card').addEventListener('click',()=>{window.location.href='../cartoes/';});
+$('#tips-card').addEventListener('click',()=>{window.location.href='../educacao-financeira/dicas-e-aprendizado/';});
+$('#all-services').addEventListener('click',()=>{window.location.href='../servicos/';});
+$('#learn-more').addEventListener('click',()=>{window.location.href='../programa_de_parceiros/indique-e-ganhe/';});
+
+$('#save-username').addEventListener('click',()=>{
+  let value=$('#username-input').value.trim().replace(/^@+/,'').replace(/[^a-zA-Z0-9._]/g,'').toLowerCase();
+  if(!value){toast('Digite um nome de usuário válido.');return;}
+  account.username='@'+value;
+  accounts[index]=account;
+  if(!preview)localStorage.setItem('nill-demo-accounts',JSON.stringify(accounts));
+  $('#username-input').value=account.username;
+  refresh();
+  toast('Nome de usuário atualizado.');
+});
+
+$('#photo-input').addEventListener('change',event=>{
+  const file=event.target.files&&event.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){toast('Escolha um arquivo de imagem.');return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    account.photo=reader.result;
+    accounts[index]=account;
+    if(!preview)localStorage.setItem('nill-demo-accounts',JSON.stringify(accounts));
+    refresh();
+    toast('Foto de perfil atualizada.');
+  };
+  reader.readAsDataURL(file);
+});
+
+$('#delete-account-open').hidden=preview;
+const deleteDialog=$('#delete-dialog');
+const deleteMessage=$('#delete-message');
+const resetDelete=()=>{
+  $('#delete-password').value='';
+  $('#delete-confirm-check').checked=false;
+  deleteMessage.textContent='';
+};
+$('#delete-account-open').addEventListener('click',()=>{
+  toggleMenu(false);
+  resetDelete();
+  deleteDialog.showModal();
+});
+$('#delete-cancel').addEventListener('click',()=>deleteDialog.close());
+deleteDialog.addEventListener('click',event=>{if(event.target===deleteDialog)deleteDialog.close();});
+$('#delete-confirm').addEventListener('click',async()=>{
+  const password=$('#delete-password').value;
+  const checked=$('#delete-confirm-check').checked;
+  if(!password||!checked){deleteMessage.textContent='Digite sua senha e marque a confirmação';return;}
+  if(!account.passwordHash||!account.passwordSalt){deleteMessage.textContent='Esta conta foi criada antes da confirmação por senha. Crie uma nova conta para usar esta opção';return;}
+  try{
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(account.passwordSalt+':'+password));
+    const hash=Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+    if(hash!==account.passwordHash){deleteMessage.textContent='Senha incorreta';return;}
+    const saved=JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]');
+    const remaining=saved.filter(item=>item.email!==account.email);
+    localStorage.setItem('nill-demo-accounts',JSON.stringify(remaining));
+    sessionStorage.removeItem('nill-current-email');
+    sessionStorage.removeItem('nill-pending-login');
+    deleteDialog.close();
+    window.location.href='../';
+  }catch(error){
+    deleteMessage.textContent='Não foi possível confirmar a senha neste navegador';
+  }
+});
+
+$('#logout').addEventListener('click',()=>{
+  sessionStorage.removeItem('nill-current-email');
+  window.location.href='../';
+});
+
+}
+</script>
+</body>
+</html>

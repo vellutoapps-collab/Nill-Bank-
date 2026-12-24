@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="Pix do nill bank, banco fictício para roleplay no Roblox."/>
+<link rel="icon" href="../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../assets/favicon.png"/>
+<title>Pix | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="../assets/aparencia.js"></script>
+<style>
+:root{--card:#161616;--muted:#8a8a8a;--line:#262628}
+*{box-sizing:border-box}
+body{margin:0;background:#050505;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:Outfit,sans-serif;cursor:pointer}
+.page{max-width:1180px;margin:0 auto;padding:22px 20px 40px;min-height:100dvh}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.back{width:42px;height:42px;border-radius:50%;background:#1d1d1f;display:grid;place-items:center;flex:none}
+.back svg{width:20px;height:20px}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+.top-nav{display:none;gap:8px}
+.top-nav a{padding:10px 18px;border-radius:999px;background:#1d1d1f;font-weight:500;font-size:.95rem}
+.top-nav a.active{background:#fff;color:#000}
+.layout{display:grid;grid-template-columns:1fr;gap:14px}
+/* tela de enviar igual referencia */
+.send{position:relative;border-radius:30px;padding:20px 20px 22px;background:#0a0a0a;border:1px solid #1c1c1e;overflow:hidden}
+.send-head{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;margin-bottom:8px}
+.send-head h1{font-size:1rem;font-weight:500;color:#e8e8ea;margin:0;letter-spacing:.01em}
+.send-back{position:absolute;left:0;width:36px;height:36px;border:0;background:transparent;color:#fff;display:grid;place-items:center}
+.send-back svg{width:21px;height:21px}
+.amount-wrap{text-align:center;padding:38px 0 0}
+.amount{font-weight:500;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;transition:font-size .25s ease}
+.amount.tick{animation:tick .28s ease}
+@keyframes tick{0%{transform:translateY(10px);opacity:.4}100%{transform:none;opacity:1}}
+.currency-pill{display:inline-block;margin-top:16px;padding:5px 13px;border-radius:999px;background:#1a1a1a;color:#e8e8ea;font-size:.85rem;font-weight:500;letter-spacing:.06em}
+.convert{margin-top:14px;color:var(--muted);font-size:.88rem}
+.wallet-card{display:flex;align-items:center;gap:13px;margin-top:44px;padding:13px 15px;border-radius:19px;background:#141414}
+.orb{width:44px;height:44px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 28%,#c4b5fd,#6d28d9 38%,#1d4ed8 68%,#db2777 105%);box-shadow:inset -6px -8px 14px rgba(0,0,0,.45),inset 4px 5px 9px rgba(255,255,255,.35)}
+.wallet-main{flex:1;min-width:0;text-align:left}
+.wallet-main input{width:100%;border:0;outline:0;background:transparent;color:#fff;font:500 1rem Outfit,sans-serif;padding:0}
+.wallet-main input::placeholder{color:#e8e8ea}
+.wallet-sub{color:var(--muted);font-size:.85rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallets-pill{border:0;border-radius:999px;background:#222;color:#e8e8ea;padding:7px 13px;font:500 .82rem Outfit,sans-serif;flex:none}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px}
+.key{position:relative;overflow:hidden;border:0;background:transparent;color:#fff;font-size:1.7rem;font-weight:400;padding:16px 0;border-radius:18px}
+.key .ripple{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(190,190,195,.32);transform:translate(-50%,-50%) scale(.4);pointer-events:none;animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.note-field{margin-top:10px}
+.note-field input{width:100%;height:46px;padding:0 17px;border:1px solid #222;border-radius:999px;background:#141414;color:#fff;font:.95rem Outfit,sans-serif;outline:0;text-align:center}
+.note-field input::placeholder{color:#666}
+.continue{width:100%;height:56px;margin-top:16px;border:0;border-radius:999px;background:#fff;color:#111;font:500 1.02rem Outfit,sans-serif}
+.continue:disabled{opacity:.4;cursor:not-allowed}
+.status{min-height:20px;margin:13px 0 0;font-size:.88rem;color:#c7c7cc;text-align:center}
+/* lado direito */
+.side{display:grid;gap:14px;align-content:start}
+.panel{border-radius:24px;padding:24px;background:#161617;border:1px solid #1e1e20}
+.panel h2{font-size:1.13rem;font-weight:600;margin:0 0 6px}
+.panel-copy{color:var(--muted);font-size:.92rem;line-height:1.5;margin:0 0 18px}
+.field{display:block;margin:0 0 15px}
+.label{display:block;margin-bottom:7px;font-size:.9rem;font-weight:500}
+.control{width:100%;height:50px;padding:0 14px;border:1px solid #333;border-radius:13px;background:#111;color:#fff;font:1rem Outfit,sans-serif}
+.control:focus{outline:0;border-color:#777}
+.row{display:grid;grid-template-columns:130px 1fr;gap:9px}
+.button{height:50px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#000;font:600 .97rem Outfit,sans-serif}
+.button.secondary{background:#2c2c2e;color:#fff}
+.form-actions{display:flex;gap:9px;flex-wrap:wrap}
+.key-list{margin-top:18px;border-top:1px solid var(--line)}
+.key-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.key-type{font-size:.8rem;color:var(--muted);margin-bottom:3px}
+.key-value{font-size:.92rem;overflow-wrap:anywhere}
+.remove{border:0;background:transparent;color:var(--muted);font:500 .85rem Outfit,sans-serif}
+.empty{padding:14px 0 2px;color:var(--muted);font-size:.9rem}
+.activity-row{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.93rem}
+.activity-row:last-child{border-bottom:0}
+.activity-row small{display:block;color:var(--muted);margin-top:4px}
+.amount-out{white-space:nowrap;font-weight:600}
+.disclaimer{margin-top:22px;color:#636366;font-size:.78rem;text-align:center;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:24px;z-index:70;transform:translate(-50%,10px);padding:12px 17px;border-radius:99px;background:#2c2c2e;color:#fff;font-size:.88rem;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* processamento e sucesso igual referencia */
+.processing{position:fixed;inset:0;z-index:60;display:none;background:rgba(5,5,5,.55);backdrop-filter:blur(18px) brightness(.55);-webkit-backdrop-filter:blur(18px) brightness(.55);overflow:hidden}
+.processing.show{display:block}
+.processing .blurred{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.5);font-size:4.4rem;font-weight:500;filter:blur(18px);opacity:.8;letter-spacing:-.04em;transition:opacity .5s ease}
+.aurora{position:absolute;left:-15%;right:-15%;bottom:-10%;height:72%;filter:blur(38px) saturate(150%);opacity:0;transform:translateY(46%);
+background:radial-gradient(42% 68% at 14% 82%,rgba(124,58,237,.98),transparent 70%),radial-gradient(42% 72% at 50% 92%,rgba(219,39,119,.96),transparent 72%),radial-gradient(42% 68% at 86% 82%,rgba(253,186,116,.95),transparent 70%)}
+.processing.sending .aurora{animation:aurora-rise 2.4s cubic-bezier(.22,.8,.3,1) forwards}
+@keyframes aurora-rise{0%{opacity:0;transform:translateY(52%) scaleY(.7)}35%{opacity:1}70%{opacity:1;transform:translateY(4%) scaleY(1.08)}100%{opacity:.92;transform:translateY(10%) scaleY(1)}}
+.processing.done{background:#050505;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .45s ease}
+.processing.done .aurora{opacity:0;transition:opacity .45s ease}
+.proc-center{position:absolute;left:0;right:0;top:54%;display:flex;align-items:center;justify-content:center;gap:13px;color:#d8d8dc;font-size:1.06rem}
+.spinner{width:21px;height:21px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#e8e8ea;animation:spin .75s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.success-check{width:23px;height:23px;border-radius:50%;background:#e8e8ea;display:none;place-items:center;flex:none;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.success-check svg{width:14px;height:14px}
+.processing.done .spinner{display:none}
+.processing.done .success-check{display:grid}
+.processing.done .blurred{opacity:0}
+@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+.proc-done{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;display:none;padding:15px 42px;border:0;border-radius:999px;background:#fff;color:#111;font:500 1rem Outfit,sans-serif}
+.processing.done .proc-done{display:block}
+:focus-visible{outline:3px solid #888;outline-offset:3px}
+
+/* comprovante */
+.receipt-overlay{position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.74);backdrop-filter:blur(10px)}
+.receipt-overlay.show{display:flex}
+.receipt{width:min(430px,100%);max-height:92dvh;overflow:auto;border-radius:28px;padding:28px;background:#171719;color:#fff;animation:card-in .38s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes card-in{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.receipt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.receipt-head h2{font-size:1.08rem;font-weight:600;margin:0}
+.receipt-close{width:36px;height:36px;border:0;border-radius:50%;background:#2c2c2e;color:#fff;font-size:1.2rem}
+.receipt-check{width:58px;height:58px;border-radius:50%;background:#22c55e;display:grid;place-items:center;margin:0 auto 16px}
+.receipt-check svg{width:30px;height:30px}
+.receipt-amount{text-align:center;font-size:2.35rem;font-weight:600;letter-spacing:-.035em}
+.receipt-when{text-align:center;color:var(--muted);margin:7px 0 22px;font-size:.92rem}
+.receipt-rows{border-top:1px dashed #3a3a3c;border-bottom:1px dashed #3a3a3c;padding:8px 0;margin-bottom:20px}
+.receipt-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;font-size:.93rem}
+.receipt-row span:first-child{color:var(--muted);flex:none}
+.receipt-row span:last-child{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.receipt-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.receipt-actions .button{height:52px}
+.receipt-note{text-align:center;color:#636366;font-size:.76rem;line-height:1.5;margin:18px 0 0}
+.activity-row{cursor:pointer}
+.proc-receipt{position:absolute;left:50%;transform:translateX(-50%);bottom:102px;display:none;padding:14px 34px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:transparent;color:#fff;font:500 1rem Outfit,sans-serif}
+.processing.done .proc-receipt{display:block}
+@media(min-width:900px){.page{padding:28px 40px 52px}.top-nav{display:flex}.layout{grid-template-columns:minmax(400px,520px) 1fr;align-items:start}.send{padding:22px 26px 24px}}
+@media(max-width:420px){.row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+<a class="back" href="../conta/" aria-label="Voltar pra conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span class="brand">nill bank</span>
+<nav class="top-nav"><a class="active" href="./">Pix</a><a href="../pagar/">Pagar</a><a href="../cartoes/">Cartões</a><a href="../extrato/">Extrato</a></nav>
+</header>
+
+<div class="layout">
+<section class="send" aria-label="Enviar Pix">
+<div class="send-head">
+<button class="send-back" id="clear-send" type="button" aria-label="Limpar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-7-7 7 7 7"/></svg></button>
+<h1>Enviar Pix</h1>
+</div>
+
+<div class="amount-wrap">
+<div class="amount" id="amount-display">0</div>
+<div><span class="currency-pill">BRL</span></div>
+<div class="convert" id="convert-text">Saldo disponível</div>
+</div>
+
+<div class="wallet-card">
+<div class="orb" aria-hidden="true"></div>
+<div class="wallet-main">
+<input id="recipient" placeholder="Para quem?" autocomplete="off" aria-label="Chave Pix de destino"/>
+<div class="wallet-sub" id="balance-sub">Conta nill · R$ 1.678,00 disponíveis</div>
+</div>
+<button class="wallets-pill" id="use-max" type="button">Saldo total</button>
+</div>
+
+<div class="keypad" id="keypad" aria-label="Teclado de valor">
+<button class="key" type="button" data-key="1">1</button>
+<button class="key" type="button" data-key="2">2</button>
+<button class="key" type="button" data-key="3">3</button>
+<button class="key" type="button" data-key="4">4</button>
+<button class="key" type="button" data-key="5">5</button>
+<button class="key" type="button" data-key="6">6</button>
+<button class="key" type="button" data-key="7">7</button>
+<button class="key" type="button" data-key="8">8</button>
+<button class="key" type="button" data-key="9">9</button>
+<button class="key" type="button" data-key="." aria-label="Vírgula">.</button>
+<button class="key" type="button" data-key="0">0</button>
+<button class="key" type="button" data-key="back" aria-label="Apagar">←</button>
+</div>
+
+<label class="note-field"><input id="description" maxlength="60" placeholder="Descrição (opcional)"/></label>
+<button class="continue" id="continue" type="button">Continuar</button>
+<p class="status" id="pix-status" aria-live="polite"></p>
+</section>
+
+<div class="side">
+<section class="panel">
+<h2>Minhas chaves Pix</h2>
+<p class="panel-copy">Cadastre e organize suas chaves Pix</p>
+<form id="key-form">
+<label class="field"><span class="label">Tipo de chave</span>
+<span class="row">
+<select class="control" name="type"><option value="E-mail">E-mail</option><option value="Telefone">Telefone</option><option value="CPF">CPF</option><option value="Aleatória">Aleatória</option></select>
+<input class="control" id="key-value" name="key" placeholder="Digite sua chave" required/>
+</span></label>
+<div class="form-actions"><button class="button" type="submit">Cadastrar chave</button><button class="button secondary" id="generate-key" type="button">Gerar aleatória</button></div>
+</form>
+<div class="key-list" id="key-list"></div>
+<p class="status" id="key-status" aria-live="polite" style="text-align:left"></p>
+</section>
+
+<section class="panel">
+<h2>Atividade Pix</h2>
+<div id="activity"></div>
+</section>
+</div>
+</div>
+<p class="disclaimer">nill bank, banco fictício para roleplay no Roblox.</p>
+</div>
+
+<div class="processing" id="processing" role="dialog" aria-modal="true" aria-live="polite">
+<div class="blurred" id="proc-amount" aria-hidden="true">0</div>
+<div class="aurora" aria-hidden="true"></div>
+<div class="proc-center">
+<span class="spinner" aria-hidden="true"></span>
+<span class="success-check"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+<span id="proc-text">Enviando Pix</span>
+</div>
+<button class="proc-receipt" id="proc-receipt" type="button">Ver comprovante</button>
+<button class="proc-done" id="proc-done" type="button">Pronto</button>
+</div>
+
+<div class="receipt-overlay" id="receipt-overlay" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+<div class="receipt">
+<div class="receipt-head"><h2 id="receipt-title">Comprovante Pix</h2><button class="receipt-close" id="receipt-close" type="button" aria-label="Fechar">×</button></div>
+<div class="receipt-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+<div class="receipt-amount" id="receipt-amount">R$ 0,00</div>
+<div class="receipt-when" id="receipt-when"></div>
+<div class="receipt-rows" id="receipt-rows"></div>
+<div class="receipt-actions">
+<button class="button" id="receipt-download" type="button">Baixar</button>
+<button class="button secondary" id="receipt-share" type="button">Compartilhar</button>
+</div>
+<p class="receipt-note">Comprovante fictício do nill bank, banco de roleplay no Roblox. Nenhum valor real foi movimentado.</p>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const accounts=(()=>{try{return JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]')}catch(error){return []}})();
+const email=sessionStorage.getItem('nill-current-email');
+const index=accounts.findIndex(item=>item.email===email);
+const demo=index<0;
+let account=demo?{name:'Miguel',email:'visualizacao@nillbank.demo',username:'@miguel',balance:1678,pixKeys:[],transactions:[]}:accounts[index];
+account.balance=Number(account.balance??1678);
+account.pixKeys=account.pixKeys||[];
+account.transactions=account.transactions||[];
+const $=selector=>document.querySelector(selector);
+const money=value=>Number(value).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastTimer;
+const toast=message=>{
+  const el=$('#toast');el.textContent=message;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+};
+
+/* valor pelo teclado: inteiro, ponto entra nos centavos */
+let cents=0;
+let decimalPlaces=null;
+const amountValue=()=>cents/100;
+const amountText=()=>{
+  if(decimalPlaces===null){
+    return Math.floor(cents/100).toLocaleString('pt-BR');
+  }
+  return amountValue().toLocaleString('pt-BR',{minimumFractionDigits:decimalPlaces,maximumFractionDigits:2});
+};
+const renderAmount=(tick=true)=>{
+  const text=amountText();
+  const display=$('#amount-display');
+  display.textContent=text;
+  const len=text.length;
+  display.style.fontSize=(len<=3?76:len<=5?68:len<=7?58:len<=9?50:len<=11?43:36)+'px';
+  if(tick){display.classList.remove('tick');void display.offsetWidth;display.classList.add('tick');}
+  const rest=Math.round((account.balance-amountValue())*100)/100;
+  $('#convert-text').textContent=cents>0?'Saldo depois: '+money(rest):'Saldo disponível: '+money(account.balance);
+  $('#balance-sub').textContent='Conta nill · '+money(account.balance)+' disponíveis';
+  $('#continue').disabled=cents<=0;
+};
+const pressKey=key=>{
+  if(key==='back'){
+    if(decimalPlaces!==null){
+      if(decimalPlaces===0)decimalPlaces=null;
+      else{decimalPlaces--;cents=Math.floor(cents/10)*10;}
+      if(decimalPlaces===0)cents=Math.floor(cents/100)*100;
+    }else{
+      cents=Math.floor(cents/1000)*100;
+    }
+  }else if(key==='.'){
+    if(decimalPlaces===null)decimalPlaces=0;
+  }else if(decimalPlaces!==null){
+    if(decimalPlaces<2){
+      decimalPlaces++;
+      cents+=Number(key)*(decimalPlaces===1?10:1);
+    }
+  }else{
+    const next=(Math.floor(cents/100)*10+Number(key))*100;
+    if(next<=999999999)cents=next;
+  }
+  renderAmount();
+};
+document.querySelectorAll('.key').forEach(button=>{
+  button.addEventListener('click',event=>{
+    const rect=button.getBoundingClientRect();
+    const ripple=document.createElement('span');
+    ripple.className='ripple';
+    ripple.style.left=((event.clientX||rect.left+rect.width/2)-rect.left)+'px';
+    ripple.style.top=((event.clientY||rect.top+rect.height/2)-rect.top)+'px';
+    button.appendChild(ripple);
+    setTimeout(()=>ripple.remove(),600);
+    pressKey(button.dataset.key);
+  });
+});
+document.addEventListener('keydown',event=>{
+  if($('#processing').classList.contains('show'))return;
+  const tag=document.activeElement.tagName;
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
+  if(/^[0-9]$/.test(event.key))pressKey(event.key);
+  if(event.key==='.'||event.key===',')pressKey('.');
+  if(event.key==='Backspace')pressKey('back');
+});
+$('#use-max').addEventListener('click',()=>{
+  cents=Math.round(account.balance*100);
+  decimalPlaces=2;
+  renderAmount();
+});
+$('#clear-send').addEventListener('click',()=>{
+  cents=0;decimalPlaces=null;
+  $('#recipient').value='';$('#description').value='';
+  $('#pix-status').textContent='';renderAmount();
+});
+renderAmount(false);
+
+function renderKeys(){
+  const list=$('#key-list');
+  if(!account.pixKeys.length){list.innerHTML='<div class="empty">Nenhuma chave cadastrada</div>';return;}
+  list.innerHTML=account.pixKeys.map((item,i)=>`<div class="key-row"><div><div class="key-type">${esc(item.type)}</div><div class="key-value">${esc(item.value)}</div></div><button class="remove" type="button" data-remove="${i}">Remover</button></div>`).join('');
+  list.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>{
+    account.pixKeys.splice(Number(button.dataset.remove),1);
+    if(!demo){accounts[index]=account;localStorage.setItem('nill-demo-accounts',JSON.stringify(accounts));}
+    renderKeys();toast('Chave removida');
+  }));
+}
+function renderActivity(){
+  const list=$('#activity');
+  const pixTxs=account.transactions.filter(item=>item.type==='Pix enviado'||item.type==='Pix recebido');
+  if(!pixTxs.length){list.innerHTML='<div class="empty">Nenhuma transferência ainda</div>';return;}
+  list.innerHTML=[...pixTxs].reverse().map(item=>{
+    const received=item.direction==='in';
+    return `<div class="activity-row" data-tx="${account.transactions.indexOf(item)}" role="button" tabindex="0" title="Ver comprovante"><span>${received?'Pix recebido':'Pix enviado'}<small>${esc(item.recipient||'')}${item.description?' · '+esc(item.description):''}</small></span><span class="amount-out">${received?'+':'−'} ${money(item.amount)}</span></div>`;
+  }).join('');
+  list.querySelectorAll('[data-tx]').forEach(row=>{
+    const open=()=>openReceipt(account.transactions[Number(row.dataset.tx)]);
+    row.addEventListener('click',open);
+    row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});
+  });
+}
+renderKeys();renderActivity();
+
+$('#key-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const data=new FormData(event.currentTarget);
+  const type=String(data.get('type'));
+  const value=String(data.get('key')).trim();
+  if(!value)return;
+  const norm=value.toLowerCase();
+  if(account.pixKeys.some(item=>item.value.toLowerCase()===norm)){$('#key-status').textContent='Essa chave já está cadastrada';return;}
+  if(!demo&&accounts.some((item,i)=>i!==index&&(item.pixKeys||[]).some(key=>String(key.value).toLowerCase()===norm))){$('#key-status').textContent='Essa chave já está vinculada a outra conta';return;}
+  account.pixKeys.push({type,value});
+  if(!demo){accounts[index]=account;localStorage.setItem('nill-demo-accounts',JSON.stringify(accounts));}
+  renderKeys();event.currentTarget.reset();
+  $('#key-status').textContent='Chave cadastrada';
+});
+$('#generate-key').addEventListener('click',()=>{
+  $('#key-form [name="type"]').value='Aleatória';
+  $('#key-value').value=crypto.randomUUID();
+});
+
+/* enviar: blur + aurora + spinner, depois check minimalista */
+const findRecipient=(list,recipient)=>{
+  const norm=String(recipient||'').trim().toLowerCase();
+  return list.find(item=>
+    String(item.email||'').toLowerCase()===norm||
+    String(item.username||'').toLowerCase()===norm||
+    String(item.username||'').replace('@','').toLowerCase()===norm.replace('@','')||
+    (item.pixKeys||[]).some(key=>String(key.value||'').trim().toLowerCase()===norm)
+  );
+};
+const freshAccounts=()=>{
+  try{return JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]')}catch(error){return accounts}
+};
+let sending=false;
+let lastReceipt=null;
+const authCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('').replace(/(.{5})(.{5})/,'$1-$2');
+$('#continue').addEventListener('click',()=>{
+  if(sending)return;
+  const recipient=$('#recipient').value.trim();
+  const amount=amountValue();
+  const description=$('#description').value.trim();
+  if(!recipient){$('#pix-status').textContent='Coloca pra quem vai o Pix ali no card';$('#recipient').focus();return;}
+  if(amount<=0){$('#pix-status').textContent='Digita um valor no teclado';return;}
+  if(amount>account.balance){$('#pix-status').textContent='O valor ultrapassa seu saldo';return;}
+  if(!demo){
+    const target=findRecipient(freshAccounts(),recipient);
+    if(!target){$('#pix-status').textContent='Chave não encontrada. Confere a chave e tenta de novo';return;}
+    if(String(target.email||'').toLowerCase()===String(account.email||'').toLowerCase()){$('#pix-status').textContent='Você não pode mandar Pix pra sua própria conta';return;}
+  }
+  sending=true;
+  $('#pix-status').textContent='';
+  const proc=$('#processing');
+  $('#proc-amount').textContent=amountText();
+  $('#proc-text').textContent='Enviando Pix';
+  proc.className='processing show sending';
+  setTimeout(()=>{
+    if(!demo){
+      const list=freshAccounts();
+      const senderIdx=list.findIndex(item=>String(item.email||'').toLowerCase()===String(account.email||'').toLowerCase());
+      const target=findRecipient(list,recipient);
+      if(senderIdx<0||!target||amount>Number(list[senderIdx].balance||0)){
+        proc.className='processing';
+        sending=false;
+        $('#pix-status').textContent='Não deu pra concluir: chave ou saldo mudou. Confere e tenta de novo';
+        return;
+      }
+      const sender=list[senderIdx];
+      sender.balance=Math.round((Number(sender.balance)-amount)*100)/100;
+      sender.transactions=sender.transactions||[];
+      const tx={type:'Pix enviado',recipient,amount,description,direction:'out',date:Date.now(),auth:authCode(),from:sender.name||sender.email};sender.transactions.push(tx);lastReceipt=tx;
+      target.balance=Math.round((Number(target.balance||0)+amount)*100)/100;
+      target.transactions=target.transactions||[];
+      target.transactions.push({type:'Pix recebido',recipient:sender.email,amount,description,direction:'in',date:Date.now()});
+      localStorage.setItem('nill-demo-accounts',JSON.stringify(list));
+      account=sender;
+    }else{
+      account.balance=Math.round((account.balance-amount)*100)/100;
+      const tx={type:'Pix enviado',recipient,amount,description,direction:'out',date:Date.now(),auth:authCode(),from:account.name||account.email};account.transactions.push(tx);lastReceipt=tx;
+    }
+    renderActivity();
+    proc.className='processing show done';
+    $('#proc-text').textContent='Pix enviado';
+    $('#pix-status').textContent='Pix concluído';
+  },2600);
+});
+$('#proc-done').addEventListener('click',()=>{
+  $('#processing').className='processing';
+  sending=false;
+  cents=0;decimalPlaces=null;
+  $('#recipient').value='';$('#description').value='';
+  renderAmount(false);
+});
+/* comprovante */
+let currentReceipt=null;
+function openReceipt(tx){
+  if(!tx)return;
+  currentReceipt=tx;
+  const received=tx.direction==='in';
+  $('#receipt-title').textContent=received?'Comprovante de Pix recebido':'Comprovante Pix';
+  $('#receipt-amount').textContent=money(tx.amount);
+  const when=new Date(tx.date||Date.now());
+  $('#receipt-when').textContent=when.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})+' às '+when.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const rows=[
+    ['Status','Concluído'],
+    [received?'De':'Para',tx.recipient||'-'],
+    ['De',tx.from||account.name||account.email||'Conta nill'],
+    ['Descrição',tx.description||'Pix'],
+    ['Taxa','Grátis'],
+    ['Código de autenticação',tx.auth||('NILL-'+String(tx.date||'').slice(-8))]
+  ].filter((row,i)=>!(received&&i===2));
+  $('#receipt-rows').innerHTML=rows.map(row=>`<div class="receipt-row"><span>${esc(row[0])}</span><span>${esc(row[1])}</span></div>`).join('');
+  $('#receipt-overlay').classList.add('show');
+}
+function receiptText(tx){
+  const when=new Date(tx.date||Date.now());
+  return [
+    'Comprovante Pix — nill bank',
+    money(tx.amount),
+    when.toLocaleString('pt-BR'),
+    (tx.direction==='in'?'De: ':'Para: ')+(tx.recipient||'-'),
+    'Descrição: '+(tx.description||'Pix'),
+    'Código: '+(tx.auth||'-'),
+    'Comprovante fictício de roleplay, sem valor real.'
+  ].join('\n');
+}
+async function receiptImage(tx){
+  const canvas=document.createElement('canvas');
+  canvas.width=860;canvas.height=1180;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#171719';ctx.fillRect(0,0,860,1180);
+  ctx.fillStyle='#fff';ctx.font='600 34px Outfit, sans-serif';ctx.fillText('nill bank',56,78);
+  ctx.fillStyle='#8a8a8a';ctx.font='500 27px Outfit, sans-serif';ctx.fillText('Comprovante Pix',56,122);
+  ctx.beginPath();ctx.arc(430,238,52,0,Math.PI*2);ctx.fillStyle='#22c55e';ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(404,240);ctx.lineTo(424,260);ctx.lineTo(460,216);ctx.stroke();
+  ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='600 72px Outfit, sans-serif';
+  ctx.fillText(money(tx.amount),430,392);
+  ctx.fillStyle='#8a8a8a';ctx.font='400 28px Outfit, sans-serif';
+  ctx.fillText(new Date(tx.date||Date.now()).toLocaleString('pt-BR'),430,442);
+  ctx.textAlign='left';
+  const rows=[
+    ['Status','Concluído'],
+    [tx.direction==='in'?'De':'Para',tx.recipient||'-'],
+    ['Descrição',tx.description||'Pix'],
+    ['Taxa','Grátis'],
+    ['Código',tx.auth||'-']
+  ];
+  let y=540;
+  ctx.setLineDash([8,8]);ctx.strokeStyle='#3a3a3c';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(56,y-42);ctx.lineTo(804,y-42);ctx.stroke();
+  rows.forEach(row=>{
+    ctx.fillStyle='#8a8a8a';ctx.font='400 29px Outfit, sans-serif';ctx.fillText(row[0],56,y);
+    ctx.fillStyle='#fff';ctx.font='500 29px Outfit, sans-serif';ctx.textAlign='right';
+    ctx.fillText(String(row[1]).slice(0,34),804,y);ctx.textAlign='left';
+    y+=72;
+  });
+  ctx.beginPath();ctx.moveTo(56,y-30);ctx.lineTo(804,y-30);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#636366';ctx.font='400 23px Outfit, sans-serif';ctx.textAlign='center';
+  ctx.fillText('Comprovante fictício de roleplay, sem valor real.',430,1106);
+  return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+}
+$('#receipt-close').addEventListener('click',()=>$('#receipt-overlay').classList.remove('show'));
+$('#receipt-overlay').addEventListener('click',event=>{
+  if(event.target===event.currentTarget)$('#receipt-overlay').classList.remove('show');
+});
+$('#proc-receipt').addEventListener('click',()=>{
+  $('#processing').className='processing';
+  sending=false;
+  cents=0;decimalPlaces=null;
+  $('#recipient').value='';$('#description').value='';
+  renderAmount(false);
+  openReceipt(lastReceipt);
+});
+$('#receipt-download').addEventListener('click',async()=>{
+  if(!currentReceipt)return;
+  const blob=await receiptImage(currentReceipt);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='comprovante-pix-nill.png';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Comprovante baixado.');
+});
+$('#receipt-share').addEventListener('click',async()=>{
+  if(!currentReceipt)return;
+  const blob=await receiptImage(currentReceipt);
+  const file=new File([blob],'comprovante-pix-nill.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({title:'Comprovante Pix',text:receiptText(currentReceipt),files:[file]});return;}catch(e){}
+  }
+  if(navigator.share){
+    try{await navigator.share({title:'Comprovante Pix',text:receiptText(currentReceipt)});return;}catch(e){}
+  }
+  try{await navigator.clipboard.writeText(receiptText(currentReceipt));toast('Comprovante copiado.');}
+  catch(e){toast('Não deu pra compartilhar aqui.');}
+});
+
+</script>
+</body>
+</html>
