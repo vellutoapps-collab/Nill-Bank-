@@ -169,6 +169,54 @@
         body: JSON.stringify({ type: 'signup', email: email })
       });
     },
+    pixSendCloud: async function (destino, valor, descricao, de) {
+      var cfg = this.config();
+      if (!cfg) return false;
+      var r = await fetch(cfg.url + '/rest/v1/pix_pendentes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, Prefer: 'return=minimal' },
+        body: JSON.stringify({ destino: String(destino).trim().toLowerCase(), valor: valor, descricao: descricao || '', de: de || '' })
+      });
+      return r.ok;
+    },
+    pixReceiveCloud: async function () {
+      var cfg = this.config();
+      if (!cfg) return 0;
+      var email = sessionStorage.getItem('nill-current-email');
+      if (!email) return 0;
+      var accounts = [];
+      try { accounts = JSON.parse(localStorage.getItem('nill-demo-accounts') || '[]'); } catch (e) {}
+      var idx = accounts.findIndex(function (a) { return String(a.email || '').toLowerCase() === String(email).toLowerCase(); });
+      if (idx < 0) return 0;
+      var account = accounts[idx];
+      var keys = [String(account.email || '').toLowerCase(), String(account.username || '').toLowerCase().replace('@', '')]
+        .concat((account.pixKeys || []).map(function (k) { return String(k.value || '').trim().toLowerCase(); }))
+        .filter(Boolean);
+      var total = 0;
+      for (var i = 0; i < keys.length; i++) {
+        try {
+          var r = await fetch(cfg.url + '/rest/v1/pix_pendentes?destino=eq.' + encodeURIComponent(keys[i]) + '&recebido=eq.false&select=*', {
+            headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
+          });
+          if (!r.ok) continue;
+          var rows = await r.json();
+          for (var j = 0; j < rows.length; j++) {
+            var row = rows[j];
+            account.balance = Math.round((Number(account.balance || 0) + Number(row.valor || 0)) * 100) / 100;
+            account.transactions = account.transactions || [];
+            account.transactions.push({ type: 'Pix recebido', recipient: row.de || '', amount: Number(row.valor || 0), description: row.descricao || '', direction: 'in', date: Date.now() });
+            total++;
+            await fetch(cfg.url + '/rest/v1/pix_pendentes?id=eq.' + row.id, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, Prefer: 'return=minimal' },
+              body: JSON.stringify({ recebido: true })
+            });
+          }
+        } catch (e) {}
+      }
+      if (total) localStorage.setItem('nill-demo-accounts', JSON.stringify(accounts));
+      return total;
+    },
     signOut: function () { localStorage.removeItem(SESSION_KEY); },
     ensureSession: async function () {
       var s = this.session();

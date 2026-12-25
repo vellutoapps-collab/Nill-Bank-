@@ -400,8 +400,8 @@ $('#continue').addEventListener('click',()=>{
   if(amount>account.balance){$('#pix-status').textContent='O valor ultrapassa seu saldo';return;}
   if(!demo){
     const target=findRecipient(freshAccounts(),recipient);
-    if(!target){$('#pix-status').textContent='Chave não encontrada. Confere a chave e tenta de novo';return;}
-    if(String(target.email||'').toLowerCase()===String(account.email||'').toLowerCase()){$('#pix-status').textContent='Você não pode mandar Pix pra sua própria conta';return;}
+    if(target&&String(target.email||'').toLowerCase()===String(account.email||'').toLowerCase()){$('#pix-status').textContent='Você não pode mandar Pix pra sua própria conta';return;}
+    if(!target&&recipient.toLowerCase()===String(account.email||'').toLowerCase()){$('#pix-status').textContent='Você não pode mandar Pix pra sua própria conta';return;}
   }
   sending=true;
   $('#pix-status').textContent='';
@@ -409,12 +409,12 @@ $('#continue').addEventListener('click',()=>{
   $('#proc-amount').textContent=amountText();
   $('#proc-text').textContent='Enviando Pix';
   proc.className='processing show sending';
-  setTimeout(()=>{
+  setTimeout(async()=>{
     if(!demo){
       const list=freshAccounts();
       const senderIdx=list.findIndex(item=>String(item.email||'').toLowerCase()===String(account.email||'').toLowerCase());
       const target=findRecipient(list,recipient);
-      if(senderIdx<0||!target||amount>Number(list[senderIdx].balance||0)){
+      if(senderIdx<0||amount>Number(list[senderIdx].balance||0)){
         proc.className='processing';
         sending=false;
         $('#pix-status').textContent='Não deu pra concluir: chave ou saldo mudou. Confere e tenta de novo';
@@ -424,9 +424,22 @@ $('#continue').addEventListener('click',()=>{
       sender.balance=Math.round((Number(sender.balance)-amount)*100)/100;
       sender.transactions=sender.transactions||[];
       const tx={type:'Pix enviado',recipient,amount,description,direction:'out',date:Date.now(),auth:authCode(),from:sender.name||sender.email};sender.transactions.push(tx);lastReceipt=tx;
-      target.balance=Math.round((Number(target.balance||0)+amount)*100)/100;
-      target.transactions=target.transactions||[];
-      target.transactions.push({type:'Pix recebido',recipient:sender.email,amount,description,direction:'in',date:Date.now()});
+      if(target){
+        target.balance=Math.round((Number(target.balance||0)+amount)*100)/100;
+        target.transactions=target.transactions||[];
+        target.transactions.push({type:'Pix recebido',recipient:sender.email,amount,description,direction:'in',date:Date.now()});
+      }else if(window.NillDB){
+        const ok=await NillDB.pixSendCloud(recipient,amount,description,sender.email);
+        if(!ok){
+          sender.balance=Math.round((Number(sender.balance)+amount)*100)/100;
+          sender.transactions.pop();
+          localStorage.setItem('nill-demo-accounts',JSON.stringify(list));
+          proc.className='processing';
+          sending=false;
+          $('#pix-status').textContent='Não deu pra entregar o Pix agora. Tenta de novo em instantes';
+          return;
+        }
+      }
       localStorage.setItem('nill-demo-accounts',JSON.stringify(list));
       account=sender;
     }else{
