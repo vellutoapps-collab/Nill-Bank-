@@ -148,12 +148,20 @@
       return body;
     },
     verifyCode: async function (email, token) {
-      var body = await this._fetch('/auth/v1/verify', {
-        method: 'POST', anon: true,
-        body: JSON.stringify({ type: 'signup', email: email, token: String(token || '').trim() })
-      });
-      if (body && body.access_token) localStorage.setItem(SESSION_KEY, JSON.stringify(body));
-      return body;
+      var code = String(token || '').replace(/\D/g, '');
+      var types = ['signup', 'email'];
+      var lastError = null;
+      for (var i = 0; i < types.length; i++) {
+        try {
+          var body = await this._fetch('/auth/v1/verify', {
+            method: 'POST', anon: true,
+            body: JSON.stringify({ type: types[i], email: email, token: code })
+          });
+          if (body && body.access_token) localStorage.setItem(SESSION_KEY, JSON.stringify(body));
+          return body;
+        } catch (e) { lastError = e; }
+      }
+      throw lastError;
     },
     resendCode: async function (email) {
       return this._fetch('/auth/v1/resend', {
