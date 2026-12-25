@@ -39,7 +39,12 @@ button{font-family:Outfit,sans-serif;cursor:pointer}
 @keyframes tick{0%{transform:translateY(10px);opacity:.4}100%{transform:none;opacity:1}}
 .currency-pill{display:inline-block;margin-top:16px;padding:5px 13px;border-radius:999px;background:#1a1a1a;color:#e8e8ea;font-size:.85rem;font-weight:500;letter-spacing:.06em}
 .convert{margin-top:14px;color:var(--muted);font-size:.88rem}
-.wallet-card{display:flex;align-items:center;gap:13px;margin-top:44px;padding:13px 15px;border-radius:19px;background:#141414}
+.wallet-label{margin-top:40px;text-align:left;font-weight:600;font-size:1rem}
+.wallet-hint{color:var(--muted);font-size:.88rem;text-align:left;margin-top:4px}
+.wallet-card{display:flex;align-items:center;gap:13px;margin-top:14px;padding:13px 15px;border-radius:19px;background:#141414;border:1px solid #2c2c2e;cursor:text}
+.wallet-card:focus-within{border-color:#fff}
+.orb{overflow:hidden}
+.orb img{width:100%;height:100%;object-fit:cover;display:block}
 .orb{width:44px;height:44px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 28%,#c4b5fd,#6d28d9 38%,#1d4ed8 68%,#db2777 105%);box-shadow:inset -6px -8px 14px rgba(0,0,0,.45),inset 4px 5px 9px rgba(255,255,255,.35)}
 .wallet-main{flex:1;min-width:0;text-align:left}
 .wallet-main input{width:100%;border:0;outline:0;background:transparent;color:#fff;font:500 1rem Outfit,sans-serif;padding:0}
@@ -153,14 +158,16 @@ background:radial-gradient(42% 68% at 14% 82%,rgba(124,58,237,.98),transparent 7
 <div class="convert" id="convert-text">Saldo disponível</div>
 </div>
 
-<div class="wallet-card">
-<div class="orb" aria-hidden="true"></div>
+<div class="wallet-label">Para quem vai o Pix?</div>
+<div class="wallet-hint">Toque no campo e digite a chave Pix da pessoa</div>
+<label class="wallet-card" for="recipient">
+<div class="orb" id="orb" aria-hidden="true"></div>
 <div class="wallet-main">
-<input id="recipient" placeholder="Para quem?" autocomplete="off" aria-label="Chave Pix de destino"/>
+<input id="recipient" placeholder="Digite a chave Pix aqui" autocomplete="off" aria-label="Chave Pix de destino"/>
 <div class="wallet-sub" id="balance-sub">Conta nill · R$ 1.678,00 disponíveis</div>
 </div>
 <button class="wallets-pill" id="use-max" type="button">Saldo total</button>
-</div>
+</label>
 
 <div class="keypad" id="keypad" aria-label="Teclado de valor">
 <button class="key" type="button" data-key="1">1</button>
@@ -353,7 +360,8 @@ function renderActivity(){
     row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});
   });
 }
-renderKeys();renderActivity();
+renderKeys();if(account.photo){document.querySelector('#orb').innerHTML='<img src="'+account.photo+'" alt=""/>';}
+renderActivity();
 
 $('#key-form').addEventListener('submit',event=>{
   event.preventDefault();
