@@ -43,6 +43,18 @@ body.conversando #chat{padding:18px 2px 6px}
 .mais{width:36px;height:36px;border-radius:50%;border:1px solid #e0e3e7;background:#fff;font-size:20px;line-height:1;cursor:pointer;color:#444}
 .enviar{width:38px;height:38px;border-radius:50%;border:0;background:#0b5ce6;color:#fff;font-size:19px;cursor:pointer;display:grid;place-items:center}
 .enviar:disabled{background:#b9cdf5;cursor:default}
+.enviar svg{width:19px;height:19px;display:block}
+.preco-card{align-self:flex-start;width:min(420px,92%);background:#fff;border:1px solid #e6e8eb;border-radius:20px;border-bottom-left-radius:6px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.preco-card label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+.preco-campo{display:flex;align-items:center;gap:8px;border:1px solid #dfe3e8;border-radius:14px;padding:12px 14px;background:#fff}
+.preco-campo:focus-within{border-color:#0b5ce6;box-shadow:0 0 0 3px rgba(11,92,230,.14)}
+.preco-campo span{font-weight:600;color:#555}
+.preco-campo input{flex:1;min-width:0;border:0;outline:0;font-family:inherit;font-size:20px;font-weight:600;color:#111;background:transparent}
+.preco-campo input::placeholder{color:#b7bdc5}
+.preco-continuar{width:100%;margin-top:12px;border:0;border-radius:999px;padding:12px 18px;background:#0b5ce6;color:#fff;font-family:inherit;font-size:15.5px;font-weight:600;cursor:pointer}
+.preco-continuar:disabled{background:#b9cdf5;cursor:default}
+.preco-erro{display:none;margin-top:10px;color:#c5221f;font-size:14px;line-height:1.4}
+.preco-erro.mostrar{display:block}
 .aprovacao{align-self:flex-start;width:min(420px,92%);background:#2b2d31;color:#f2f3f5;border-radius:10px;padding:16px;border-left:4px solid #0b5ce6}
 .aprovacao h3{font-size:16px;margin-bottom:10px}
 .aprovacao .campo{font-size:14px;margin:4px 0;color:#dbdee1}
@@ -87,7 +99,7 @@ footer{text-align:center;font-size:13px;color:#8a8f98;padding:14px 20px 22px;lin
     <textarea id="entrada" rows="1" placeholder="Pergunte qualquer coisa ao Theo..." autocomplete="off"></textarea>
     <div class="linha">
       <button type="button" class="mais" id="mais" title="Fazer um PIX">+</button>
-      <button type="submit" class="enviar" id="enviar" title="Enviar" disabled>↑</button>
+      <button type="submit" class="enviar" id="enviar" title="Enviar" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </form>
     <div class="chips">
@@ -152,16 +164,48 @@ async function iniciarPix(){
   conta=minhaConta();
   pix={etapa:'valor'};
   await theoFala('Vamos lá'+(primeiroNome()?', '+primeiroNome():'')+'! Seu saldo é '+money(conta.balance??1678)+'. Quanto você quer enviar no PIX?');
+  mostrarCampoPreco();
+}
+function mostrarCampoPreco(){
+  document.querySelectorAll('.preco-card').forEach(c=>c.remove());
+  const card=document.createElement('div');card.className='preco-card';
+  card.innerHTML='<label for="preco-pix">Valor do PIX</label>'+
+    '<div class="preco-campo"><span>R$</span><input id="preco-pix" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor do PIX em reais"></div>'+
+    '<div class="preco-erro" role="alert"></div>'+
+    '<button class="preco-continuar" type="button">Continuar</button>';
+  chat.appendChild(card);chat.scrollTop=chat.scrollHeight;
+  const campo=card.querySelector('input'),botao=card.querySelector('.preco-continuar'),erro=card.querySelector('.preco-erro');
+  campo.addEventListener('input',()=>{
+    erro.classList.remove('mostrar');
+    const digitos=campo.value.replace(/\D/g,'').slice(0,12);
+    campo.value=digitos?(Number(digitos)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+  });
+  const continuar=async()=>{
+    const v=parseValor(campo.value);
+    conta=minhaConta();
+    if(!v||v<=0){erro.textContent='Coloca um valor pra continuar.';erro.classList.add('mostrar');campo.focus();return}
+    if(v>Number(conta.balance??1678)){erro.textContent='Esse valor passa do seu saldo de '+money(conta.balance??1678)+'. Tenta um valor menor.';erro.classList.add('mostrar');campo.focus();campo.select();return}
+    campo.disabled=true;botao.disabled=true;
+    await confirmarValorPix(v);
+  };
+  botao.onclick=continuar;
+  campo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();continuar()}});
+  campo.focus();
+}
+async function confirmarValorPix(v){
+  pix.valor=v;pix.etapa='chave';
+  await theoFala('O preço é '+money(v)+'!');
+  await theoFala('E qual é a chave PIX de quem vai receber? Pode ser email, @usuário ou chave cadastrada.');
   entrada.focus();
 }
 async function passoPix(texto){
   if(pix.etapa==='valor'){
     const v=parseValor(texto);
-    if(!v||v<=0){await theoFala('Não entendi o valor. Me fala assim, ó: 50 ou 25,90. Quanto vai ser?');return}
+    if(!v||v<=0){await theoFala('Não entendi o valor. Coloca o preço no campo aqui embaixo e toca em Continuar.');mostrarCampoPreco();return}
     conta=minhaConta();
-    if(v>Number(conta.balance??1678)){await theoFala('Esse valor passa do seu saldo de '+money(conta.balance??1678)+'. Quer tentar um valor menor?');return}
-    pix.valor=v;pix.etapa='chave';
-    await theoFala('Beleza, '+money(v)+'. E qual é a chave PIX de quem vai receber? Pode ser email, @usuário ou chave cadastrada.');
+    if(v>Number(conta.balance??1678)){await theoFala('Esse valor passa do seu saldo de '+money(conta.balance??1678)+'. Quer tentar um valor menor?');mostrarCampoPreco();return}
+    document.querySelectorAll('.preco-card input,.preco-card button').forEach(el=>el.disabled=true);
+    await confirmarValorPix(v);
     return;
   }
   if(pix.etapa==='chave'){
