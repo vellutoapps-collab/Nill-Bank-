@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="description" content="Oi, eu sou o Theo, assistente de IA do nill bank."/>
+<link rel="icon" href="../assets/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon.png"/>
+<link rel="apple-touch-icon" href="../assets/favicon.png"/>
+<title>Theo | nill bank</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fff;color:#111;font-family:Outfit,system-ui,sans-serif;overflow-x:hidden}
+.top{display:flex;align-items:center;gap:14px;padding:20px 24px}
+.back{width:42px;height:42px;border-radius:50%;background:#f2f2f4;display:grid;place-items:center;color:#111;text-decoration:none;font-size:1.1rem}
+.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em}
+.stage{position:relative;max-width:1100px;margin:0 auto;height:min(62vh,560px);min-height:420px}
+.theo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(300px,62vw);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.theo svg{display:block;width:100%;height:auto;overflow:visible}
+.eye{transform-origin:center;transform-box:fill-box;transition:transform .09s ease}
+.blink .eye{transform:scaleY(.08)}
+.arm-r{transform-origin:88% 62%;transform-box:fill-box}
+.theo:hover .arm-r,.theo.waving .arm-r{animation:wave .55s ease-in-out 3}
+@keyframes wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-38deg)}65%{transform:rotate(14deg)}}
+.bicho{position:absolute;width:86px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .25s ease}
+.bicho:active{cursor:grabbing}
+.bicho.dragging{transition:none;z-index:30}
+.bicho svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
+.float{animation:float 3.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.jump{animation:jump .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jump{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-46px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
+h1{text-align:center;font-size:clamp(2.1rem,6vw,3.2rem);font-weight:500;letter-spacing:-.04em;margin:6px 20px 8px}
+.sub{text-align:center;color:#6e6e73;font-size:1.05rem;margin:0 20px}
+.hint{text-align:center;color:#a1a1a6;font-size:.9rem;margin:14px 20px 0}
+.buttons{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:30px 20px 10px}
+.buttons a{background:#111;color:#fff;text-decoration:none;font-weight:500;padding:13px 24px;border-radius:99px}
+.buttons a.alt{background:#f2f2f4;color:#111}
+footer{text-align:center;color:#a1a1a6;font-size:.85rem;padding:26px 20px 40px}
+@media(max-width:640px){.bicho{width:64px}.stage{height:52vh;min-height:380px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="back" href="../" aria-label="Voltar">←</a><span class="brand">nill bank</span></header>
+
+<div class="stage" id="stage">
+  <div class="theo" id="theo" title="Oi!">
+    <svg viewBox="0 0 300 300" role="img" aria-label="Theo">
+      <ellipse class="arm-l" cx="38" cy="196" rx="17" ry="34" fill="#111" transform="rotate(24 38 196)"/>
+      <ellipse class="arm-r" cx="262" cy="196" rx="17" ry="34" fill="#111" transform="rotate(-24 262 196)"/>
+      <path d="M150 26 C 214 26 252 86 252 158 C 252 228 208 272 150 272 C 92 272 48 228 48 158 C 48 86 86 26 150 26 Z" fill="#111"/>
+      <g class="eye"><ellipse cx="112" cy="138" rx="21" ry="31" fill="#fff"/><circle class="pupil" cx="112" cy="138" r="8" fill="#111"/></g>
+      <g class="eye"><ellipse cx="188" cy="138" rx="21" ry="31" fill="#fff"/><circle class="pupil" cx="188" cy="138" r="8" fill="#111"/></g>
+      <ellipse cx="76" cy="282" rx="30" ry="10" fill="#111"/>
+      <ellipse cx="224" cy="282" rx="30" ry="10" fill="#111"/>
+    </svg>
+  </div>
+</div>
+
+<h1>Oi, eu sou o Theo</h1>
+<p class="sub">assistente de IA do nill bank</p>
+<p class="hint">arrasta os bichinhos, clica neles e repara nos meus olhos</p>
+
+<nav class="buttons">
+  <a href="privacidade/">Privacidade</a>
+  <a class="alt" href="termos-de-servico/">Termos de serviço</a>
+  <a class="alt" href="armazenamento-de-dados/">Armazenamento de dados</a>
+</nav>
+
+<footer>nill bank é um banco fictício, feito para roleplay. nenhum dinheiro de verdade passa por aqui.</footer>
+
+<script>
+const stage=document.getElementById('stage'),theo=document.getElementById('theo');
+const bichos=[
+ {x:6,y:12,svg:'<svg viewBox="0 0 100 100"><line x1="38" y1="26" x2="26" y2="8" stroke="#e7548a" stroke-width="6" stroke-linecap="round"/><line x1="62" y1="26" x2="74" y2="8" stroke="#e7548a" stroke-width="6" stroke-linecap="round"/><rect x="10" y="26" width="80" height="62" rx="16" fill="#f77fb0"/><path d="M24 58 q8-12 16 0 q8 12 16 0 q8-12 16 0" fill="none" stroke="#e7548a" stroke-width="6" stroke-linecap="round"/></svg>'},
+ {x:84,y:10,svg:'<svg viewBox="0 0 100 100"><path d="M50 10 L88 34 L92 82 Q92 92 82 92 L18 92 Q8 92 8 82 L12 34 Z" fill="#b9bcc2"/><circle cx="38" cy="54" r="6" fill="#111"/><circle cx="62" cy="54" r="6" fill="#111"/><path d="M40 76 q10-8 20 0" fill="none" stroke="#8a8d94" stroke-width="5" stroke-linecap="round"/></svg>'},
+ {x:14,y:62,svg:'<svg viewBox="0 0 100 100"><path d="M50 6 L62 38 L96 38 L68 58 L78 92 L50 72 L22 92 L32 58 L4 38 L38 38 Z" fill="#ffc93c"/><path d="M34 50 q6 6 12 0" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="50" r="5" fill="#111"/></svg>'},
+ {x:78,y:64,svg:'<svg viewBox="0 0 100 100"><rect x="44" y="70" width="12" height="22" rx="4" fill="#8a5a3b"/><path d="M50 6 L82 46 L66 46 L88 72 L12 72 L34 46 L18 46 Z" fill="#3fae5a"/><circle cx="42" cy="52" r="5" fill="#111"/><circle cx="58" cy="52" r="5" fill="#111"/></svg>'},
+ {x:30,y:4,svg:'<svg viewBox="0 0 100 100"><path d="M14 12 h72 a8 8 0 0 1 8 8 v44 a8 8 0 0 1-8 8 H44 L22 94 V72 h-8 a8 8 0 0 1-8-8 V20 a8 8 0 0 1 8-8z" fill="#f2493f" transform="translate(0,-2)"/><path d="M50 62 C30 46 34 28 46 30 C50 31 50 36 50 36 C50 36 50 31 54 30 C66 28 70 46 50 62z" fill="#fff"/></svg>'},
+ {x:64,y:2,svg:'<svg viewBox="0 0 100 100"><path d="M50 6 C50 6 16 48 16 66 a34 28 0 0 0 68 0 C84 48 50 6 50 6z" fill="#3d9be9"/><circle cx="40" cy="66" r="5" fill="#fff"/><circle cx="60" cy="66" r="5" fill="#fff"/></svg>'},
+ {x:44,y:78,svg:'<svg viewBox="0 0 100 100"><g stroke="#f28c28" stroke-width="7" stroke-linecap="round"><line x1="50" y1="4" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="96"/><line x1="4" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="96" y2="50"/><line x1="18" y1="18" x2="26" y2="26"/><line x1="74" y1="74" x2="82" y2="82"/><line x1="82" y1="18" x2="74" y2="26"/><line x1="26" y1="74" x2="18" y2="82"/></g><circle cx="50" cy="50" r="28" fill="#ffb03a"/><circle cx="41" cy="47" r="4.5" fill="#111"/><circle cx="59" cy="47" r="4.5" fill="#111"/><path d="M41 59 q9 7 18 0" fill="none" stroke="#111" stroke-width="4.5" stroke-linecap="round"/></svg>'}
+];
+const els=bichos.map((b,i)=>{
+  const d=document.createElement('div');d.className='bicho';
+  d.style.left=b.x+'%';d.style.top=b.y+'%';
+  d.innerHTML='<div class="float" style="animation-delay:'+(i*.45)+'s">'+b.svg+'</div>';
+  stage.appendChild(d);return d;
+});
+let drag=null;
+els.forEach(el=>{
+  el.addEventListener('pointerdown',e=>{
+    const r=el.getBoundingClientRect();
+    drag={el,dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,moved:false};
+    el.setPointerCapture(e.pointerId);el.classList.add('dragging');el.style.transform='';
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!drag||drag.el!==el)return;
+    if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)drag.moved=true;
+    const s=stage.getBoundingClientRect();
+    let x=e.clientX-s.left-drag.dx,y=e.clientY-s.top-drag.dy;
+    x=Math.max(-10,Math.min(x,s.width-el.offsetWidth+10));
+    y=Math.max(-10,Math.min(y,s.height-el.offsetHeight+10));
+    el.style.left=x+'px';el.style.top=y+'px';
+  });
+  const end=e=>{
+    if(!drag||drag.el!==el)return;
+    el.classList.remove('dragging');
+    if(!drag.moved){const f=el.firstElementChild;f.classList.remove('jump');void f.offsetWidth;f.classList.add('jump');}
+    drag=null;
+  };
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+});
+const pupils=theo.querySelectorAll('.pupil');
+addEventListener('pointermove',e=>{
+  const r=theo.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.46;
+  const a=Math.atan2(e.clientY-cy,e.clientX-cx),d=Math.min(7,Math.hypot(e.clientX-cx,e.clientY-cy)/28);
+  pupils.forEach(p=>p.setAttribute('transform','translate('+(Math.cos(a)*d)+' '+(Math.sin(a)*d)+')'));
+  els.forEach(el=>{
+    if(drag&&drag.el===el)return;
+    const b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2;
+    const dist=Math.hypot(e.clientX-bx,e.clientY-by);
+    if(dist<130){const push=(130-dist)/130*34,ang=Math.atan2(by-e.clientY,bx-e.clientX);
+      el.style.transform='translate('+(Math.cos(ang)*push)+'px,'+(Math.sin(ang)*push)+'px)';}
+    else el.style.transform='';
+  });
+});
+(function blink(){theo.classList.add('blink');setTimeout(()=>theo.classList.remove('blink'),130);setTimeout(blink,2200+Math.random()*2600);})();
+theo.addEventListener('click',()=>{theo.classList.remove('waving');void theo.offsetWidth;theo.classList.add('waving');});
+</script>
+</body>
+</html>
