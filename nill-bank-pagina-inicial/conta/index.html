@@ -314,7 +314,7 @@ const refresh=()=>{
   const last4=String(1000+(digits%9000));
   $('#account-line').textContent='Conta ** '+last4;
   $('#card-num').textContent='**** '+last4;
-  $('#balance-note').textContent=kind==='pj'?'Saldo da empresa':kind==='kids'?'Saldo da conta Kids':'Saldo disponível';
+  $('#balance-note').textContent='Saldo disponível';
   const month=new Date().toLocaleDateString('pt-BR',{month:'long'});
   const spent=(Array.isArray(account.transactions)?account.transactions:[])
     .filter(tx=>tx.direction!=='in')
