@@ -55,15 +55,23 @@ body.conversando #chat{padding:18px 2px 6px}
 .preco-continuar:disabled{background:#b9cdf5;cursor:default}
 .preco-erro{display:none;margin-top:10px;color:#c5221f;font-size:14px;line-height:1.4}
 .preco-erro.mostrar{display:block}
-.aprovacao{align-self:flex-start;width:min(420px,92%);background:#2b2d31;color:#f2f3f5;border-radius:10px;padding:16px;border-left:4px solid #0b5ce6}
-.aprovacao h3{font-size:16px;margin-bottom:10px}
-.aprovacao .campo{font-size:14px;margin:4px 0;color:#dbdee1}
-.aprovacao .campo b{color:#fff}
-.aprovacao .botoes{display:flex;gap:8px;margin-top:14px}
-.aprovacao button{flex:1;border:0;border-radius:6px;padding:10px;font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
-.aprovar{background:#248046;color:#fff}
-.cancelar{background:#4e5058;color:#fff}
+.aprovacao{align-self:flex-start;width:min(420px,94%);background:#fff;color:#111;border:1px solid #e6e8eb;border-radius:20px;border-bottom-left-radius:6px;padding:22px;box-shadow:0 10px 32px rgba(0,0,0,.08);text-align:center}
+.aprovacao .cabeca{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+.aprovacao .cabeca video{width:44px;height:44px;object-fit:contain;display:block}
+.aprovacao h3{font-size:18px;font-weight:600;letter-spacing:-.2px}
+.aprovacao .valor-grande{font-size:38px;font-weight:700;letter-spacing:-.8px;margin:10px 0 16px}
+.aprovacao .linhas{border-top:1px solid #eef0f2;border-bottom:1px solid #eef0f2;padding:12px 2px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.aprovacao .campo{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.aprovacao .campo span{color:#8a8f98;flex:none}
+.aprovacao .campo b{font-weight:600;text-align:right;word-break:break-word}
+.aprovacao .botoes{display:flex;gap:10px;margin-top:18px}
+.aprovacao button{flex:1;border:0;border-radius:999px;padding:13px 18px;font-family:inherit;font-size:15.5px;font-weight:600;cursor:pointer}
+.aprovar{background:#0b5ce6;color:#fff}
+.aprovar:hover{background:#0a4fc4}
+.cancelar{background:#f2f3f5;color:#333}
+.cancelar:hover{background:#e6e8eb}
 .aprovacao button:disabled{opacity:.5;cursor:default}
+@media(max-width:480px){.aprovacao{padding:18px}.aprovacao .valor-grande{font-size:32px}.aprovacao .botoes{flex-direction:column}}
 .check{width:64px;height:64px;margin:4px auto}
 footer{text-align:center;font-size:13px;color:#8a8f98;padding:14px 20px 22px;line-height:1.7}
 .digitando{align-self:flex-start;background:#f2f3f5;border-radius:20px;border-bottom-left-radius:6px;padding:14px 18px;display:flex;gap:5px}
@@ -218,11 +226,14 @@ async function passoPix(texto){
 }
 function mostrarAprovacao(){
   const card=document.createElement('div');card.className='aprovacao';
-  card.innerHTML='<h3>Confirmar PIX</h3>'+
-    '<div class="campo">Valor: <b>'+money(pix.valor)+'</b></div>'+
-    '<div class="campo">Para: <b>'+esc(pix.chave)+'</b></div>'+
-    '<div class="campo">De: <b>'+esc(conta.name||conta.email)+'</b></div>'+
+  card.innerHTML='<div class="cabeca"><video autoplay loop muted playsinline aria-label="Theo"></video><h3>Confirmar PIX</h3></div>'+
+    '<div class="valor-grande">'+money(pix.valor)+'</div>'+
+    '<div class="linhas">'+
+    '<div class="campo"><span>Para</span><b>'+esc(pix.chave)+'</b></div>'+
+    '<div class="campo"><span>De</span><b>'+esc(conta.name||conta.email)+'</b></div>'+
+    '</div>'+
     '<div class="botoes"><button class="aprovar" type="button">Aprovar</button><button class="cancelar" type="button">Cancelar</button></div>';
+  card.querySelector('video').src=document.querySelector('.theo video').src;
   chat.appendChild(card);chat.scrollTop=chat.scrollHeight;
   card.querySelector('.cancelar').onclick=async()=>{card.querySelectorAll('button').forEach(b=>b.disabled=true);pix=null;await theoFala('PIX cancelado, nada foi enviado. Precisa de mais alguma coisa?')};
   card.querySelector('.aprovar').onclick=async()=>{
