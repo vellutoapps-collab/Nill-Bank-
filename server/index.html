@@ -39,9 +39,9 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
     .brand-reveal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: hidden; background: #000; pointer-events: none; }
     .brand-reveal[hidden] { display: none; }
-    .brand-reveal-logo img { display: block; width: min(54vw, 250px); height: auto; opacity: 0; transform: scale(.82); }
-    .brand-reveal.is-opening .brand-reveal-logo img { animation: logo-pulse .92s cubic-bezier(.2,.72,.25,1) both; }
-    @keyframes logo-pulse { 0% { opacity: 0; transform: scale(.82); } 22% { opacity: 1; transform: scale(1); } 55% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.2); } }
+    .brand-reveal-logo img { display: block; width: min(46vw, 210px); height: auto; opacity: 0; transform: scale(.8) translateY(14px); filter: drop-shadow(0 0 24px rgba(255,255,255,.35)); }
+    .brand-reveal.is-opening { animation: reveal-out 1.6s cubic-bezier(.7,0,.2,1) both; } .brand-reveal.is-opening .brand-reveal-logo img { animation: logo-in 1.6s cubic-bezier(.2,.72,.25,1) both; }
+    @keyframes logo-in { 0% { opacity: 0; transform: scale(.8) translateY(14px); } 35% { opacity: 1; transform: scale(1) translateY(0); } 75% { opacity: 1; transform: scale(1.03); } 100% { opacity: 0; transform: scale(1.12) translateY(-10px); } } @keyframes reveal-out { 0%,72% { transform: translateY(0); } 100% { transform: translateY(-100%); } } 22% { opacity: 1; transform: scale(1); } 55% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.2); } }
     @media (prefers-reduced-motion: reduce) { .brand-reveal { display: none !important; } }
   </style>
 </head>
