@@ -130,6 +130,61 @@ footer{text-align:center;font-size:13px;color:#8a8f98;padding:14px 20px 22px;lin
 .msg.destaque,.aprovacao.destaque{outline:3px solid #0b5ce6;outline-offset:3px;transition:outline-color .4s}
 
 .popup .fechar{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#f2f3f5;font-size:17px;cursor:pointer;color:#444;line-height:1}
+
+/* ===== animação da conversa + card de permissão polido ===== */
+@keyframes msgEntra{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes cardEntra{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes popEntra{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fundoEntra{from{opacity:0}to{opacity:1}}
+@keyframes chipEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes checkCirculo{from{stroke-dashoffset:151}to{stroke-dashoffset:0}}
+@keyframes checkTraco{from{stroke-dashoffset:36}to{stroke-dashoffset:0}}
+#chat{scroll-behavior:smooth}
+.msg{animation:msgEntra .38s cubic-bezier(.21,1.02,.55,1.15) both}
+.msg.eu{transform-origin:bottom right}
+.msg.theo-msg{transform-origin:bottom left}
+.msg.sem-anim,.aprovacao.sem-anim{animation:none}
+.digitando{animation:msgEntra .3s ease both}
+.preco-card{animation:cardEntra .42s cubic-bezier(.21,1.02,.55,1.12) both;transform-origin:bottom left}
+.chip{animation:chipEntra .45s ease both;transition:transform .18s,border-color .18s,color .18s,box-shadow .18s}
+.chip:nth-child(2){animation-delay:.08s}.chip:nth-child(3){animation-delay:.16s}
+.chip:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(11,92,230,.12)}
+.chip:active{transform:scale(.96)}
+.caixa{transition:box-shadow .25s,border-color .25s}
+.caixa:focus-within{border-color:#cfd8e3;box-shadow:0 10px 34px rgba(0,0,0,.10)}
+.enviar{transition:transform .18s,background .18s}
+.enviar:not(:disabled):hover{transform:scale(1.08)}
+.enviar:not(:disabled):active{transform:scale(.92)}
+.mais{transition:transform .18s,background .18s}
+.mais:hover{background:#f2f3f5;transform:rotate(90deg)}
+.menu-drop.aberto{animation:popEntra .22s cubic-bezier(.21,1.02,.55,1.12) both;transform-origin:top right}
+.popup-fundo.aberto,.painel-fundo.aberto{animation:fundoEntra .25s ease both}
+.popup-fundo.aberto .popup,.painel-fundo.aberto .painel{animation:popEntra .32s cubic-bezier(.21,1.02,.55,1.12) both}
+.pix-item{animation:msgEntra .35s ease both}
+.check{display:block}
+.check circle{stroke-dasharray:151;animation:checkCirculo .6s ease both}
+.check path{stroke-dasharray:36;animation:checkTraco .4s .45s ease both}
+/* card de permissão — igual ao card de referência */
+.aprovacao{width:min(480px,97%);border-radius:28px;padding:24px 24px 22px;border:1px solid #ededed;box-shadow:0 18px 50px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.05);animation:cardEntra .45s cubic-bezier(.21,1.02,.55,1.12) both;transform-origin:bottom left}
+.aprovacao .cabeca{align-items:center;gap:13px;margin-bottom:18px}
+.aprovacao .avatar{width:42px;height:42px;background:#111;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.aprovacao .avatar video{width:38px;height:38px}
+.aprovacao h3{font-size:17px;font-weight:600;line-height:1.35;padding-top:0}
+.aprovacao .caixa{background:#f4f4f5;border-radius:18px;padding:18px 18px 16px;box-shadow:none;border:0}
+.aprovacao .descricao{font-size:14.5px;color:#4b4f57;line-height:1.55;margin-bottom:16px}
+.aprovacao .linhas{gap:12px}
+.aprovacao .campo{grid-template-columns:92px 1fr;gap:16px;font-size:14.5px;align-items:baseline}
+.aprovacao .campo span{color:#8a8f98}
+.aprovacao .campo b{font-weight:600;color:#1c1e21}
+.aprovacao .botoes{gap:10px;margin-top:20px}
+.aprovacao button{padding:12px 30px;font-size:15px;transition:transform .16s,background .16s,opacity .16s}
+.aprovacao button:not(:disabled):hover{transform:translateY(-1px)}
+.aprovacao button:not(:disabled):active{transform:scale(.96)}
+@media(max-width:480px){.aprovacao{padding:20px 18px 18px;border-radius:24px}.aprovacao .campo{grid-template-columns:72px 1fr}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #chat{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
@@ -229,19 +284,31 @@ function guardarMsg(reg){
   const lista=historicoMsgs();lista.push(reg);
   try{localStorage.setItem(chaveHist(),JSON.stringify(lista.slice(-300)))}catch(e){}
 }
+const semMovimento=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rolar=()=>{if(semMovimento)chat.scrollTop=chat.scrollHeight;else chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'})};
 function bolha(texto,quem='theo-msg',html=false,opts={}){
   document.body.classList.add('conversando');
-  const d=document.createElement('div');d.className='msg '+quem;
+  const d=document.createElement('div');d.className='msg '+quem+(opts.restaurando?' sem-anim':'');
   const id=opts.id||novoId();d.dataset.msgId=id;d.id='msg-'+id;
   if(html)d.innerHTML=texto;else d.textContent=texto;
-  chat.appendChild(d);if(!opts.restaurando)chat.scrollTop=chat.scrollHeight;
+  chat.appendChild(d);if(!opts.restaurando)rolar();
   if(!opts.semSalvar)guardarMsg({id,quem,texto:String(texto),html:!!html,ts:opts.ts||Date.now(),tipo:opts.tipo||'msg'});
   return d;
 }
 function theoFala(texto,html=false,opts={}){
-  const t=document.createElement('div');t.className='digitando';t.innerHTML='<i></i><i></i><i></i>';
-  document.body.classList.add('conversando');chat.appendChild(t);chat.scrollTop=chat.scrollHeight;
-  return new Promise(res=>setTimeout(()=>{t.remove();res(bolha(texto,'theo-msg',html,opts))},650));
+  const t=document.createElement('div');t.className='digitando';t.setAttribute('aria-label','Theo está digitando');t.innerHTML='<i></i><i></i><i></i>';
+  document.body.classList.add('conversando');chat.appendChild(t);rolar();
+  return new Promise(res=>setTimeout(()=>{
+    t.remove();
+    const d=bolha(texto,'theo-msg',html,opts);
+    if(html||semMovimento||opts.restaurando){res(d);return}
+    const palavras=String(texto).split(/(\s+)/);let i=0;d.textContent='';
+    const passo=Math.max(14,Math.min(42,900/Math.max(palavras.length,1)));
+    const timer=setInterval(()=>{
+      i+=2;d.textContent=palavras.slice(0,i).join('');rolar();
+      if(i>=palavras.length){clearInterval(timer);d.textContent=texto;rolar();res(d)}
+    },passo);
+  },semMovimento?60:650));
 }
 function restaurarHistorico(){
   const lista=historicoMsgs();if(!lista.length)return;
@@ -270,7 +337,7 @@ function mostrarCampoPreco(){
     '<div class="preco-campo"><span>R$</span><input id="preco-pix" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor do PIX em reais"></div>'+
     '<div class="preco-erro" role="alert"></div>'+
     '<button class="preco-continuar" type="button">Continuar</button>';
-  chat.appendChild(card);chat.scrollTop=chat.scrollHeight;
+  chat.appendChild(card);rolar();
   const campo=card.querySelector('input'),botao=card.querySelector('.preco-continuar'),erro=card.querySelector('.preco-erro');
   campo.addEventListener('input',()=>{
     erro.classList.remove('mostrar');
@@ -328,7 +395,8 @@ function mostrarAprovacao(dados=null,restaurado=false,idSalvo=null){
     '</div></div>'+
     '<div class="botoes"><button class="aprovar" type="button">Permitir</button><button class="cancelar" type="button">Recusar</button></div>';
   card.querySelector('video').src=document.querySelector('.theo video').src;
-  chat.appendChild(card);if(!restaurado)chat.scrollTop=chat.scrollHeight;
+  if(restaurado)card.classList.add('sem-anim');
+  chat.appendChild(card);if(!restaurado)rolar();
   if(restaurado){card.querySelectorAll('button').forEach(b=>b.disabled=true);card.querySelector('.descricao').textContent+=' (pedido antigo, já resolvido)' }
   card.querySelector('.cancelar').onclick=async()=>{card.querySelectorAll('button').forEach(b=>b.disabled=true);pix=null;await theoFala('PIX cancelado, nada foi enviado. Precisa de mais alguma coisa?')};
   card.querySelector('.aprovar').onclick=async()=>{
