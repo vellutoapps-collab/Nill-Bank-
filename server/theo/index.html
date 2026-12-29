@@ -220,25 +220,143 @@ async function executarPix(){
 }
 
 /* respostas de ajuda */
+let ultimoFallback=-1,ultimaPiada=-1;
+const semAcento=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const escolher=(lista,ultimo)=>{let i;do{i=Math.floor(Math.random()*lista.length)}while(lista.length>1&&i===ultimo);return[i,lista[i]]};
 async function responder(texto){
-  const t=texto.toLowerCase();
+  const t=' '+semAcento(texto).replace(/[^a-z0-9@ ]/g,' ')+' ';
+  const tem=(...ws)=>ws.some(w=>t.includes(' '+w+' ')||t.includes(' '+w));
+  conta=minhaConta();
+  const nome=primeiroNome();
+  const ola=nome?(', '+nome):'';
   if(pix&&pix.etapa!=='aprovar'){await passoPix(texto);return}
-  if(t.includes('cancel')){pix=null;await theoFala('Cancelado! Precisa de mais alguma coisa?');return}
-  if(t.includes('pix')){await iniciarPix();return}
-  if(t.includes('saldo')||t.includes('quanto tenho')){
+  if(tem('cancelar','cancela','desiste')){pix=null;await theoFala('Cancelado'+ola+'! Sem problema. Precisa de mais alguma coisa?');return}
+
+  /* conversa */
+  if(tem('qual meu nome','meu nome','como me chamo','sabe meu nome')){
+    await theoFala(conta?('Claro que sei: você é '+esc(conta.name||nome)+'! Tá logado aqui comigo.'):'Você ainda não entrou na conta, então não sei seu nome. Entra aí que eu te reconheço na hora.',true);return;
+  }
+  if(tem('meu email','qual meu email','meu e mail')){
+    await theoFala(conta?('Seu email da conta é '+esc(conta.email||'não cadastrado')+'.'):'Entra na sua conta primeiro que eu te mostro.',true);return;
+  }
+  if(tem('minha chave','chave pix','minhas chaves')){
     if(!conta){abrirPopup();return}
-    conta=minhaConta();
-    await theoFala('Seu saldo é '+money(conta.balance??1678)+', '+primeiroNome()+'. Quer fazer um PIX ou ver o extrato em <a href="../extrato/">nillbnk.site/extrato</a>?',true);return;
+    const chaves=(conta.pixKeys||[]).map(k=>k.value||k).filter(Boolean);
+    if(conta.pixKey)chaves.push(conta.pixKey);
+    await theoFala(chaves.length?('Sua chave PIX é: <b>'+chaves.map(esc).join('</b>, <b>')+'</b>. É só passar pra quem for te mandar dinheiro.'):'Você ainda não cadastrou uma chave PIX. Dá pra cadastrar na área PIX da sua <a href="../conta/">conta</a> — pode ser seu email ou @usuário.',true);return;
   }
-  if(t.includes('cart')){await theoFala('Os cartões WOVE mudam de cor conforme sua renda: creme, verde, lilás, azul e ouro. Dá pra ver dados, bloquear, ajustar limite e trocar o design na sua <a href="../conta/">conta</a> e em <a href="../cartoes/">cartões</a>. Quer ajuda com alguma coisa específica do cartão?',true);return}
-  if(t.includes('conta')&&(t.includes('abrir')||t.includes('criar'))){await theoFala('Pra abrir sua conta é rapidinho: <a href="../abrir-conta/">abrir conta</a>. Você começa com saldo fictício pra usar no roleplay.',true);return}
-  if(t.includes('entrar')||t.includes('login')||t.includes('acess')){await theoFala('Você entra por aqui: <a href="../acesso/cliente/">acesso do cliente</a>. Se esquecer a senha, usa a recuperação na própria tela de entrada.',true);return}
-  if(t.includes('suporte')||t.includes('ajuda')||t.includes('problema')){await theoFala('Posso ajudar com PIX, saldo, cartão e conta. Se for algo que eu não resolvo, chama a equipe em <a href="../suporte/">suporte</a> ou no Discord do nill bank.',true);return}
-  if(t.includes('privacidade')||t.includes('termos')||t.includes('dados')){await theoFala('Aqui estão meus documentos: <a href="./privacidade/">privacidade</a>, <a href="./termos-de-servico/">termos de serviço</a> e <a href="./armazenamento-de-dados/">armazenamento de dados</a>.',true);return}
-  if(t.includes('oi')||t.includes('olá')||t.includes('ola')||t.includes('bom dia')||t.includes('boa tarde')||t.includes('boa noite')){
-    await theoFala(conta?('Oi, '+primeiroNome()+'! Como posso te ajudar hoje? Posso fazer um PIX, mostrar seu saldo ou tirar dúvidas.'):'Oi! Eu sou o Theo, assistente do nill bank. Entra na sua conta que eu te ajudo com PIX, saldo e muito mais.');return;
+  if(tem('tudo bem','como voce esta','como vc esta','como ta','como esta','ta bem','voce esta bem','td bem')){
+    const opcoes=['Tô ótimo'+ola+', obrigado por perguntar! E você, como tá?','Tudo bem por aqui! Piscando, acenando e pronto pra ajudar. E com você, tudo certo?','Estou bem sim'+ola+'! Melhor agora conversando com você. Como posso te ajudar hoje?'];
+    await theoFala(opcoes[Math.floor(Math.random()*opcoes.length)]);return;
   }
-  await theoFala('Consigo te ajudar com PIX, saldo, cartão, conta e suporte. Me fala o que você precisa, ou toca numa das opções aqui em cima.');
+  if(tem('bom dia')){await theoFala('Bom dia'+ola+'! Que seu dia seja ótimo. Quer ver seu saldo, fazer um PIX ou só conversar um pouquinho?');return}
+  if(tem('boa tarde')){await theoFala('Boa tarde'+ola+'! Como posso te ajudar agora?');return}
+  if(tem('boa noite')){await theoFala('Boa noite'+ola+'! Ainda tô por aqui. Precisa de alguma coisa antes de descansar?');return}
+  if(tem('oi','ola','eai','opa','hey','alo','salve')){
+    await theoFala(conta?('Oi'+ola+'! Que bom te ver. Posso fazer um PIX, mostrar seu saldo, contar uma piada ou tirar dúvidas. O que você quer?'):'Oi! Eu sou o Theo, assistente do nill bank. Entra na sua conta que eu te ajudo com PIX, saldo e muito mais.');return;
+  }
+  if(tem('quem e voce','quem e vc','seu nome','como voce se chama','o que voce faz','o que vc faz','para que voce serve')){
+    await theoFala('Eu sou o Theo, o assistente de IA do nill bank! Faço PIX por você, mostro saldo e extrato, ajudo com cartão e conta, e ainda converso e conto piada. Tudo aqui mesmo, é só pedir.');return;
+  }
+  if(tem('voce e robo','voce e ia','voce e uma ia','voce e real','voce e humano','e um robo')){
+    await theoFala('Sou uma IA sim'+ola+', o assistente virtual do nill bank. Não sou humano, mas me esforço pra ajudar como um amigo. E ó: posso errar às vezes, então confere as informações importantes, tá?');return;
+  }
+  if(tem('quantos anos','sua idade','que idade')){
+    await theoFala('Eu nasci junto com o nill bank, então sou novinho ainda! Mas já aprendi bastante coisa. Quer testar? Me pede um PIX ou uma piada.');return;
+  }
+  if(tem('piada','conta algo engracado','me faz rir')){
+    const piadas=[
+      'Por que o dinheiro foi ao médico? Porque ele estava sem troco... digo, sem saúde financeira!',
+      'O que o PIX falou pro boleto? "Você demora dias, eu chego em segundos!"',
+      'Por que o cartão foi pra escola? Pra aprender a ter limite!',
+      'Qual é o banco mais antigo do mundo? O banco da praça!',
+      'O que o cofrinho falou pra moeda? "Você completa meu coração... e meu saldo!"',
+      'Por que o extrato nunca mente? Porque ele mostra tudo, tintim por tintim!'
+    ];
+    const [i,p]=escolher(piadas,ultimaPiada);ultimaPiada=i;
+    await theoFala(p+' Quer outra ou prefere ajuda com a conta?');return;
+  }
+  if(tem('obrigado','obrigada','valeu','brigado','agradeco')){
+    await theoFala('Imagina'+ola+', foi um prazer! Se precisar de mais alguma coisa, é só chamar.');return;
+  }
+  if(tem('tchau','ate mais','fui','adeus','ate logo')){
+    await theoFala('Tchau'+ola+'! Foi bom conversar com você. Volta quando precisar, tô sempre por aqui.');return;
+  }
+  if(tem('te amo','amo voce','voce e lindo','voce e fofo','fofo','lindo')){
+    await theoFala('Awn, obrigado'+ola+'! Você também é demais. Fico até piscando mais rápido de alegria.');return;
+  }
+  if(tem('chato','voce e chato','burro','idiota','odeio voce','nao gosto de voce')){
+    await theoFala('Poxa'+ola+', desculpa se te irritei. Tô aprendendo ainda. Me fala o que você precisa que eu tento fazer melhor, tá?');return;
+  }
+  if(tem('que dia e hoje','que dia','data de hoje','hoje e que dia')){
+    const hoje=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    await theoFala('Hoje é '+hoje+ola+'. Mais alguma coisa?');return;
+  }
+  if(tem('que horas','horario','que hora','horas sao')){
+    const hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    await theoFala('Agora são '+hora+ola+'. Precisa de mais alguma coisa?');return;
+  }
+  if(tem('como voce funciona','como funciona voce')){
+    await theoFala('Eu leio o que você escreve aqui e respondo na hora: faço PIX, mostro saldo e extrato, explico cartão e conta. Com sua conta conectada, uso seus dados pra ajudar de verdade.');return;
+  }
+
+  /* banco */
+  if(tem('saldo','quanto tenho','quanto eu tenho','meu dinheiro')){
+    if(!conta){abrirPopup();return}
+    await theoFala('Seu saldo é '+money(conta.balance??1678)+ola+'. Quer fazer um PIX ou ver o extrato em <a href="../extrato/">nillbnk.site/extrato</a>?',true);return;
+  }
+  if(tem('extrato','movimentacoes','ultimas compras','historico')){
+    if(!conta){abrirPopup();return}
+    const txs=(conta.transactions||[]).slice(-3).reverse();
+    if(!txs.length){await theoFala('Seu extrato ainda tá vazio'+ola+'. Quando você fizer um PIX ou usar o cartão, aparece aqui e em <a href="../extrato/">extrato</a>.',true);return}
+    const linhas=txs.map(x=>'• '+esc(x.type||'Movimentação')+': '+(x.direction==='in'?'+':'−')+money(x.amount||0)).join('<br>');
+    await theoFala('Suas últimas movimentações:<br>'+linhas+'<br>O extrato completo tá em <a href="../extrato/">nillbnk.site/extrato</a>.',true);return;
+  }
+  if(tem('limite')){
+    await theoFala('O limite do seu cartão WOVE dá pra ver e ajustar na sua <a href="../conta/">conta</a>, na parte do cartão. Você escolhe o valor que combina com seu momento, sem passar do limite da sua faixa.',true);return;
+  }
+  if(tem('o que e pix','como funciona o pix','como funciona pix','explica pix')){
+    await theoFala('PIX é o jeito rápido de mandar dinheiro: você me fala o valor e a chave de quem recebe, confirma no card de aprovação e pronto, chega na hora. Quer fazer um agora? É só falar "fazer um PIX".');return;
+  }
+  if(t.includes('pix')){await iniciarPix();return}
+  if(tem('cartao','cartoes','wove')){
+    await theoFala('Os cartões WOVE mudam de cor conforme sua renda: creme, verde, lilás, azul e ouro. Dá pra ver dados, bloquear, ajustar limite e trocar o design na sua <a href="../conta/">conta</a> e em <a href="../cartoes/">cartões</a>. Quer ajuda com alguma coisa específica do cartão?',true);return;
+  }
+  if(tem('abrir conta','criar conta','nova conta','quero uma conta','como abro')){
+    await theoFala('Pra abrir sua conta é rapidinho: <a href="../abrir-conta/">abrir conta</a>. Você começa com saldo fictício pra usar no roleplay do Roblox.',true);return;
+  }
+  if(tem('senha','esqueci a senha','recuperar senha','trocar senha')){
+    await theoFala('Se esqueceu a senha, usa a recuperação na tela de <a href="../acesso/cliente/">acesso do cliente</a>. E nunca passa sua senha pra ninguém, nem pra mim, tá?',true);return;
+  }
+  if(tem('entrar','login','acessar','acesso','logar')){
+    await theoFala(conta?('Você já tá logado'+ola+', como '+esc(conta.name||conta.email)+'. Tá tudo conectado aqui comigo.'):'Você entra por aqui: <a href="../acesso/cliente/">acesso do cliente</a>. Depois volta que eu te reconheço.',true);return;
+  }
+  if(tem('privacidade','termos','meus dados','armazenamento')){
+    await theoFala('Aqui estão meus documentos: <a href="./privacidade/">privacidade</a>, <a href="./termos-de-servico/">termos de serviço</a> e <a href="./armazenamento-de-dados/">armazenamento de dados</a>.',true);return;
+  }
+  if(tem('ajuda','menu','o que posso','opcoes','socorro','problema','suporte')){
+    await theoFala('Claro'+ola+'! Olha o que eu sei fazer:<br>• <b>Fazer um PIX</b> — é só falar o valor e a chave<br>• <b>Meu saldo</b> e <b>extrato</b><br>• <b>Cartão WOVE</b> e limite<br>• <b>Minha chave PIX</b><br>• Conversar e contar <b>piada</b><br>Se for algo que eu não resolvo, chama a equipe em <a href="../suporte/">suporte</a>.',true);return;
+  }
+  if(tem('conta')){
+    await theoFala(conta?('Sua conta tá conectada'+ola+': '+esc(conta.name||'')+' ('+esc(conta.email||'')+'), saldo de '+money(conta.balance??1678)+'. Quer ver o extrato, fazer PIX ou mexer no cartão?'):'Pra mexer na conta, entra primeiro: <a href="../acesso/cliente/">acesso do cliente</a>. Ainda não tem conta? <a href="../abrir-conta/">Abre uma aqui</a>.',true);return;
+  }
+  if(tem('sim','aham','isso','pode','quero')){
+    await theoFala('Beleza'+ola+'! Me fala o que você quer: fazer um PIX, ver saldo, extrato, cartão... ou uma piada pra relaxar?');return;
+  }
+  if(tem('nao','nada','nenhum')){
+    await theoFala('Tá bom'+ola+', sem problema. Fico por aqui se mudar de ideia.');return;
+  }
+
+  const fallbacks=[
+    'Hmm, essa eu ainda não sei responder direito'+ola+'. Mas sei fazer PIX, mostrar saldo e extrato, falar do cartão WOVE e contar piada. Qual você quer?',
+    'Boa pergunta! Ainda tô aprendendo esse assunto. Enquanto isso, quer que eu veja seu saldo, faça um PIX ou conte uma piada?',
+    'Não entendi bem'+ola+', desculpa. Tenta me pedir assim: "meu saldo", "fazer um PIX", "meu extrato" ou "conta uma piada".',
+    'Essa passou do meu conhecimento por enquanto. Posso te ajudar com conta, cartão, PIX e suporte — ou a gente conversa sobre outra coisa!',
+    'Ainda não sei isso, mas tô aprendendo todo dia! Me fala de outro jeito ou toca numa das opções aqui em cima.',
+    'Opa, fiquei sem resposta pra essa'+ola+'. Quer ajuda com PIX, saldo, cartão... ou prefere uma piada?'
+  ];
+  const [i,f]=escolher(fallbacks,ultimoFallback);ultimoFallback=i;
+  await theoFala(f);
 }
 
 /* envio */
