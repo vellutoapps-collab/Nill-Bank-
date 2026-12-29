@@ -21,11 +21,26 @@ p,li{color:#c7c7cc;line-height:1.7}
 a{color:#fff}
 .links{margin-top:44px;padding-top:22px;border-top:1px solid #2c2c2e;display:flex;flex-wrap:wrap;gap:18px}
 .links a{color:#c7c7cc;text-decoration:none}
+
+#progresso{position:fixed;top:0;left:0;height:4px;width:0;background:#fff;z-index:50}
+.theo-mini{margin-left:auto;width:52px;height:52px;flex:none}
+.theo-mini .olho{transition:transform .08s}
+.bichinho{position:fixed;width:54px;height:54px;z-index:5;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.bichinho:active{cursor:grabbing}
+.bichinho svg{width:100%;height:100%;display:block;animation:flutuar 3s ease-in-out infinite;pointer-events:none}
+.bichinho.pulando svg{animation:pular .6s ease}
+@keyframes flutuar{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes pular{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-26px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
+h2{transition:color .3s,transform .3s}
+h2.visto{color:#fff;transform:translateX(4px)}
+#voltar-topo{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#000;font-size:20px;cursor:pointer;z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}
+#voltar-topo.mostrar{opacity:1;pointer-events:auto}
+@media(max-width:640px){.bichinho{width:34px;height:34px}.theo-mini{width:42px;height:42px}}
 </style>
 <script src="../../assets/aparencia.js"></script></head>
-<body>
+<body><div id="progresso"></div><div class="bichinho" style="left:14px;top:18%"><svg viewBox="0 0 100 100"><path d="M35 22 50 38 65 22" stroke="#ff5c8a" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="12" y="36" width="76" height="54" rx="14" fill="#ff5c8a"/><path d="M28 63q8-12 16 0t16 0 16 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg></div><div class="bichinho" style="right:14px;top:26%"><svg viewBox="0 0 100 100"><path d="M22 84 30 38q4-16 22-20 20-4 28 14l8 52Z" fill="#9a9aa0"/><circle cx="42" cy="56" r="5" fill="#000"/><circle cx="62" cy="56" r="5" fill="#000"/></svg></div><div class="bichinho" style="left:16px;top:52%"><svg viewBox="0 0 100 100"><path d="M50 8l12 26 28 3-21 19 6 28-25-15-25 15 6-28L10 37l28-3Z" fill="#ffd60a"/><circle cx="42" cy="50" r="4" fill="#000"/><circle cx="60" cy="50" r="4" fill="#000"/></svg></div><div class="bichinho" style="right:16px;top:58%"><svg viewBox="0 0 100 100"><path d="M50 6 78 48H62l16 24H22l16-24H22Z" fill="#34c759"/><rect x="44" y="72" width="12" height="20" rx="3" fill="#8a5a2b"/></svg></div><div class="bichinho" style="left:14px;top:80%"><svg viewBox="0 0 100 100"><path d="M14 14h72a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8H44L24 92V70H14a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8Z" fill="#ff3b30" transform="translate(3,0)"/><path d="M50 62C34 48 28 40 34 31c5-7 14-4 16 3 2-7 11-10 16-3 6 9 0 17-16 31Z" fill="#fff"/></svg></div><div class="bichinho" style="right:14px;top:84%"><svg viewBox="0 0 100 100"><path d="M50 8c14 20 28 34 28 52a28 28 0 1 1-56 0C22 42 36 28 50 8Z" fill="#0a84ff"/><circle cx="42" cy="62" r="4" fill="#fff"/><circle cx="60" cy="62" r="4" fill="#fff"/></svg></div><div class="bichinho" style="right:18px;top:8%"><svg viewBox="0 0 100 100"><g stroke="#ff9500" stroke-width="7" stroke-linecap="round"><path d="M50 6v12M50 82v12M6 50h12M82 50h12M18 18l9 9M73 73l9 9M82 18l-9 9M27 73l-9 9"/></g><circle cx="50" cy="50" r="24" fill="#ff9500"/><circle cx="42" cy="48" r="3.5" fill="#000"/><circle cx="58" cy="48" r="3.5" fill="#000"/></svg></div><button id="voltar-topo" aria-label="Voltar ao topo">↑</button>
 <div class="page">
-<header class="top"><a class="back" href="../../" aria-label="Voltar">←</a><span class="brand">nill bank</span></header>
+<header class="top"><a class="back" href="../../" aria-label="Voltar">←</a><span class="brand">nill bank</span><svg class="theo-mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8c24 0 40 20 40 44 0 26-17 40-40 40S10 78 10 52C10 28 26 8 50 8Z" fill="#fff"/><g class="olho"><ellipse cx="37" cy="46" rx="7" ry="11" fill="#000"/><circle class="pupila" cx="37" cy="46" r="3" fill="#fff"/></g><g class="olho"><ellipse cx="63" cy="46" rx="7" ry="11" fill="#000"/><circle class="pupila" cx="63" cy="46" r="3" fill="#fff"/></g></svg></header>
 <div class="kicker">Theo · assistente de IA</div>
 <h1>Armazenamento de Dados</h1>
 <p>Esta página explica onde ficam guardados os dados das suas conversas com o Theo, o assistente de IA do nill bank, banco fictício para roleplay no Roblox.</p>
@@ -42,5 +57,22 @@ a{color:#fff}
 <p>Sua senha não é guardada em texto puro: o site guarda só uma versão embaralhada dela. Mesmo assim, nunca use no nill bank uma senha que você usa de verdade em outros lugares, e cadastre só dados do seu personagem.</p>
 <nav class="links"><a href="../privacidade/">Privacidade do Theo</a><a href="../termos-de-servico/">Termos de Serviço</a><a href="../armazenamento-de-dados/">Armazenamento de Dados</a></nav>
 </div>
+
+<script>
+(()=>{const bar=document.getElementById('progresso'),topo=document.getElementById('voltar-topo');
+addEventListener('scroll',()=>{const h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';topo.classList.toggle('mostrar',h.scrollTop>400)},{passive:true});
+topo.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visto')}),{threshold:.6});
+document.querySelectorAll('h2').forEach(h=>obs.observe(h));
+const pupilas=document.querySelectorAll('.pupila'),olhos=document.querySelectorAll('.theo-mini .olho');
+addEventListener('pointermove',e=>{pupilas.forEach(p=>{const r=p.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1;p.setAttribute('transform',`translate(${dx/d*2.4} ${dy/d*2.4})`)});
+document.querySelectorAll('.bichinho').forEach(b=>{if(b.dataset.arrastando)return;const r=b.getBoundingClientRect(),dx=r.left+r.width/2-e.clientX,dy=r.top+r.height/2-e.clientY,d=Math.hypot(dx,dy);b.style.transform=d<110?`translate(${dx/d*22}px,${dy/d*22}px)`:''})},{passive:true});
+setInterval(()=>{olhos.forEach(o=>o.style.transform='scaleY(.12)');olhos.forEach(o=>o.style.transformOrigin='center');setTimeout(()=>olhos.forEach(o=>o.style.transform=''),140)},3400);
+document.querySelectorAll('.bichinho').forEach(b=>{let sx,sy,ox,oy,mexeu;
+b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);b.dataset.arrastando=1;mexeu=false;sx=e.clientX;sy=e.clientY;const r=b.getBoundingClientRect();ox=r.left;oy=r.top;b.style.left=ox+'px';b.style.top=oy+'px';b.style.right='auto';b.style.transform=''});
+b.addEventListener('pointermove',e=>{if(!b.dataset.arrastando)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>5)mexeu=true;b.style.left=(ox+dx)+'px';b.style.top=(oy+dy)+'px'});
+b.addEventListener('pointerup',()=>{delete b.dataset.arrastando;if(!mexeu){b.classList.remove('pulando');void b.offsetWidth;b.classList.add('pulando')}})});
+})();
+</script>
 </body>
 </html>
