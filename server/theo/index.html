@@ -1,133 +1,256 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="description" content="Oi, eu sou o Theo, assistente de IA do nill bank."/>
-<link rel="icon" href="../assets/favicon.ico" sizes="48x48"/>
-<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon.png"/>
-<link rel="apple-touch-icon" href="../assets/favicon.png"/>
-<title>Theo | nill bank</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theo — assistente do nill bank</title>
+<meta name="description" content="Theo, o assistente pessoal do nill bank: faz PIX por você, ajuda com a conta e responde suas dúvidas.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:#fff;color:#111;font-family:Outfit,system-ui,sans-serif;overflow-x:hidden}
-.top{display:flex;align-items:center;gap:14px;padding:20px 24px}
-.back{width:42px;height:42px;border-radius:50%;background:#f2f2f4;display:grid;place-items:center;color:#111;text-decoration:none;font-size:1.1rem}
-.brand{font-size:1.25rem;font-weight:600;letter-spacing:-.03em}
-.stage{position:relative;max-width:1100px;margin:0 auto;height:min(62vh,560px);min-height:420px}
-.theo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(300px,62vw);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.theo svg{display:block;width:100%;height:auto;overflow:visible}
-.eye{transform-origin:center;transform-box:fill-box;transition:transform .09s ease}
-.blink .eye{transform:scaleY(.08)}
-.arm-r{transform-origin:88% 62%;transform-box:fill-box}
-.theo:hover .arm-r,.theo.waving .arm-r{animation:wave .55s ease-in-out 3}
-@keyframes wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-38deg)}65%{transform:rotate(14deg)}}
-.bicho{position:absolute;width:86px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .25s ease}
-.bicho:active{cursor:grabbing}
-.bicho.dragging{transition:none;z-index:30}
-.bicho svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
-.float{animation:float 3.4s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.jump{animation:jump .6s cubic-bezier(.3,1.6,.5,1)}
-@keyframes jump{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-46px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
-h1{text-align:center;font-size:clamp(2.1rem,6vw,3.2rem);font-weight:500;letter-spacing:-.04em;margin:6px 20px 8px}
-.sub{text-align:center;color:#6e6e73;font-size:1.05rem;margin:0 20px}
-.hint{text-align:center;color:#a1a1a6;font-size:.9rem;margin:14px 20px 0}
-.buttons{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:30px 20px 10px}
-.buttons a{background:#111;color:#fff;text-decoration:none;font-weight:500;padding:13px 24px;border-radius:99px}
-.buttons a.alt{background:#f2f2f4;color:#111}
-footer{text-align:center;color:#a1a1a6;font-size:.85rem;padding:26px 20px 40px}
-@media(max-width:640px){.bicho{width:64px}.stage{height:52vh;min-height:380px}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:#fff;color:#111;min-height:100dvh;display:flex;flex-direction:column}
+a{color:#0b5ce6;text-decoration:none}
+.topo{display:flex;justify-content:space-between;align-items:center;padding:18px 24px}
+.topo img{height:26px}
+.conta-chip{font-size:14px;color:#555}
+.conta-chip a{font-weight:600}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:10px 20px 20px;display:flex;flex-direction:column}
+.hero{text-align:center;padding:26px 0 8px;transition:padding .3s}
+body.conversando .hero{padding:6px 0 0}
+body.conversando .hero h1,body.conversando .chips{display:none}
+.theo{width:92px;height:92px;margin:0 auto 14px;cursor:pointer}
+body.conversando .theo{width:54px;height:54px;margin-bottom:4px}
+h1{font-size:clamp(28px,5.4vw,44px);font-weight:500;letter-spacing:-.5px;line-height:1.18}
+h1 .azul{display:block;color:#0b5ce6;min-height:1.2em;transition:opacity .35s,transform .35s}
+h1 .azul.troca{opacity:0;transform:translateY(8px)}
+#chat{flex:1;overflow-y:auto;padding:18px 2px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:82%;padding:12px 16px;border-radius:20px;font-size:16px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.msg.eu{align-self:flex-end;background:#111;color:#fff;border-bottom-right-radius:6px}
+.msg.theo-msg{align-self:flex-start;background:#f2f3f5;border-bottom-left-radius:6px}
+.msg .btn{display:inline-block;margin-top:10px;background:#0b5ce6;color:#fff;padding:9px 18px;border-radius:999px;font-weight:600}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px 0 4px}
+.chip{border:1px solid #dfe3e8;background:#fff;border-radius:999px;padding:9px 16px;font-family:inherit;font-size:14.5px;cursor:pointer}
+.chip:hover{border-color:#0b5ce6;color:#0b5ce6}
+.caixa{border:1px solid #e6e8eb;border-radius:28px;box-shadow:0 6px 28px rgba(0,0,0,.07);padding:14px 14px 10px;background:#fff}
+.caixa textarea{width:100%;border:0;outline:0;resize:none;font-family:inherit;font-size:16.5px;max-height:120px}
+.caixa textarea::placeholder{color:#9aa0a6}
+.caixa .linha{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.mais{width:36px;height:36px;border-radius:50%;border:1px solid #e0e3e7;background:#fff;font-size:20px;line-height:1;cursor:pointer;color:#444}
+.enviar{width:38px;height:38px;border-radius:50%;border:0;background:#0b5ce6;color:#fff;font-size:19px;cursor:pointer;display:grid;place-items:center}
+.enviar:disabled{background:#b9cdf5;cursor:default}
+.aprovacao{align-self:flex-start;width:min(420px,92%);background:#2b2d31;color:#f2f3f5;border-radius:10px;padding:16px;border-left:4px solid #0b5ce6}
+.aprovacao h3{font-size:16px;margin-bottom:10px}
+.aprovacao .campo{font-size:14px;margin:4px 0;color:#dbdee1}
+.aprovacao .campo b{color:#fff}
+.aprovacao .botoes{display:flex;gap:8px;margin-top:14px}
+.aprovacao button{flex:1;border:0;border-radius:6px;padding:10px;font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.aprovar{background:#248046;color:#fff}
+.cancelar{background:#4e5058;color:#fff}
+.aprovacao button:disabled{opacity:.5;cursor:default}
+.check{width:64px;height:64px;margin:4px auto}
+footer{text-align:center;font-size:13px;color:#8a8f98;padding:14px 20px 22px;line-height:1.7}
+.digitando{align-self:flex-start;background:#f2f3f5;border-radius:20px;border-bottom-left-radius:6px;padding:14px 18px;display:flex;gap:5px}
+.digitando i{width:7px;height:7px;border-radius:50%;background:#9aa0a6;animation:pula 1s infinite}
+.digitando i:nth-child(2){animation-delay:.15s}.digitando i:nth-child(3){animation-delay:.3s}
+@keyframes pula{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
 </style>
 </head>
 <body>
-<header class="top"><a class="back" href="../" aria-label="Voltar">←</a><span class="brand">nill bank</span></header>
-
-<div class="stage" id="stage">
-  <div class="theo" id="theo" title="Oi!">
-    <svg viewBox="0 0 300 300" role="img" aria-label="Theo">
-      <ellipse class="arm-l" cx="38" cy="196" rx="17" ry="34" fill="#111" transform="rotate(24 38 196)"/>
-      <ellipse class="arm-r" cx="262" cy="196" rx="17" ry="34" fill="#111" transform="rotate(-24 262 196)"/>
-      <path d="M150 26 C 214 26 252 86 252 158 C 252 228 208 272 150 272 C 92 272 48 228 48 158 C 48 86 86 26 150 26 Z" fill="#111"/>
-      <g class="eye"><ellipse cx="112" cy="138" rx="21" ry="31" fill="#fff"/><circle class="pupil" cx="112" cy="138" r="8" fill="#111"/></g>
-      <g class="eye"><ellipse cx="188" cy="138" rx="21" ry="31" fill="#fff"/><circle class="pupil" cx="188" cy="138" r="8" fill="#111"/></g>
-      <ellipse cx="76" cy="282" rx="30" ry="10" fill="#111"/>
-      <ellipse cx="224" cy="282" rx="30" ry="10" fill="#111"/>
-    </svg>
-  </div>
-</div>
-
-<h1>Oi, eu sou o Theo</h1>
-<p class="sub">assistente de IA do nill bank</p>
-<p class="hint">arrasta os bichinhos, clica neles e repara nos meus olhos</p>
-
-<nav class="buttons">
-  <a href="privacidade/">Privacidade</a>
-  <a class="alt" href="termos-de-servico/">Termos de serviço</a>
-  <a class="alt" href="armazenamento-de-dados/">Armazenamento de dados</a>
-</nav>
-
-<footer>nill bank é um banco fictício, feito para roleplay. nenhum dinheiro de verdade passa por aqui.</footer>
-
+<header class="topo">
+  <a href="../"><img src="../assets/nill-logo.png" alt="nill bank" onerror="this.outerHTML='<b>nill bank</b>'"></a>
+  <div class="conta-chip" id="conta-chip"></div>
+</header>
+<main>
+  <section class="hero">
+    <div class="theo" id="theo" title="Oi, eu sou o Theo">
+      <svg viewBox="0 0 200 200" width="100%" height="100%" aria-label="Theo">
+        <path d="M100 14c44 0 74 34 74 82 0 52-32 90-74 90s-74-38-74-90c0-48 30-82 74-82z" fill="#111"/>
+        <g id="olhos">
+          <ellipse cx="72" cy="96" rx="15" ry="21" fill="#fff"/>
+          <ellipse cx="128" cy="96" rx="15" ry="21" fill="#fff"/>
+          <circle id="pupila-e" cx="72" cy="98" r="6.5" fill="#111"/>
+          <circle id="pupila-d" cx="128" cy="98" r="6.5" fill="#111"/>
+        </g>
+        <path d="M84 138q16 12 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>Theo, o assistente pessoal que<span class="azul" id="frase">faz PIX por você</span></h1>
+    <div class="chips">
+      <button class="chip" data-acao="pix">Fazer um PIX</button>
+      <button class="chip" data-acao="saldo">Meu saldo</button>
+      <button class="chip" data-acao="cartao">Ajuda com cartão</button>
+    </div>
+  </section>
+  <div id="chat" aria-live="polite"></div>
+  <form class="caixa" id="form">
+    <textarea id="entrada" rows="1" placeholder="Pergunte qualquer coisa ao Theo..." autocomplete="off"></textarea>
+    <div class="linha">
+      <button type="button" class="mais" id="mais" title="Fazer um PIX">+</button>
+      <button type="submit" class="enviar" id="enviar" title="Enviar" disabled>↑</button>
+    </div>
+  </form>
+</main>
+<footer>
+  O nill bank é um banco fictício de roleplay no Roblox. Nenhum valor real é movimentado.<br>
+  <a href="./privacidade/">Privacidade</a> · <a href="./termos-de-servico/">Termos de serviço</a> · <a href="./armazenamento-de-dados/">Armazenamento de dados</a> · <a href="../suporte/">Suporte</a>
+</footer>
+<script src="../assets/nill-db.js"></script>
 <script>
-const stage=document.getElementById('stage'),theo=document.getElementById('theo');
-const bichos=[
- {x:6,y:12,svg:'<svg viewBox="0 0 100 100"><line x1="38" y1="26" x2="26" y2="8" stroke="#e7548a" stroke-width="6" stroke-linecap="round"/><line x1="62" y1="26" x2="74" y2="8" stroke="#e7548a" stroke-width="6" stroke-linecap="round"/><rect x="10" y="26" width="80" height="62" rx="16" fill="#f77fb0"/><path d="M24 58 q8-12 16 0 q8 12 16 0 q8-12 16 0" fill="none" stroke="#e7548a" stroke-width="6" stroke-linecap="round"/></svg>'},
- {x:84,y:10,svg:'<svg viewBox="0 0 100 100"><path d="M50 10 L88 34 L92 82 Q92 92 82 92 L18 92 Q8 92 8 82 L12 34 Z" fill="#b9bcc2"/><circle cx="38" cy="54" r="6" fill="#111"/><circle cx="62" cy="54" r="6" fill="#111"/><path d="M40 76 q10-8 20 0" fill="none" stroke="#8a8d94" stroke-width="5" stroke-linecap="round"/></svg>'},
- {x:14,y:62,svg:'<svg viewBox="0 0 100 100"><path d="M50 6 L62 38 L96 38 L68 58 L78 92 L50 72 L22 92 L32 58 L4 38 L38 38 Z" fill="#ffc93c"/><path d="M34 50 q6 6 12 0" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="50" r="5" fill="#111"/></svg>'},
- {x:78,y:64,svg:'<svg viewBox="0 0 100 100"><rect x="44" y="70" width="12" height="22" rx="4" fill="#8a5a3b"/><path d="M50 6 L82 46 L66 46 L88 72 L12 72 L34 46 L18 46 Z" fill="#3fae5a"/><circle cx="42" cy="52" r="5" fill="#111"/><circle cx="58" cy="52" r="5" fill="#111"/></svg>'},
- {x:30,y:4,svg:'<svg viewBox="0 0 100 100"><path d="M14 12 h72 a8 8 0 0 1 8 8 v44 a8 8 0 0 1-8 8 H44 L22 94 V72 h-8 a8 8 0 0 1-8-8 V20 a8 8 0 0 1 8-8z" fill="#f2493f" transform="translate(0,-2)"/><path d="M50 62 C30 46 34 28 46 30 C50 31 50 36 50 36 C50 36 50 31 54 30 C66 28 70 46 50 62z" fill="#fff"/></svg>'},
- {x:64,y:2,svg:'<svg viewBox="0 0 100 100"><path d="M50 6 C50 6 16 48 16 66 a34 28 0 0 0 68 0 C84 48 50 6 50 6z" fill="#3d9be9"/><circle cx="40" cy="66" r="5" fill="#fff"/><circle cx="60" cy="66" r="5" fill="#fff"/></svg>'},
- {x:44,y:78,svg:'<svg viewBox="0 0 100 100"><g stroke="#f28c28" stroke-width="7" stroke-linecap="round"><line x1="50" y1="4" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="96"/><line x1="4" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="96" y2="50"/><line x1="18" y1="18" x2="26" y2="26"/><line x1="74" y1="74" x2="82" y2="82"/><line x1="82" y1="18" x2="74" y2="26"/><line x1="26" y1="74" x2="18" y2="82"/></g><circle cx="50" cy="50" r="28" fill="#ffb03a"/><circle cx="41" cy="47" r="4.5" fill="#111"/><circle cx="59" cy="47" r="4.5" fill="#111"/><path d="M41 59 q9 7 18 0" fill="none" stroke="#111" stroke-width="4.5" stroke-linecap="round"/></svg>'}
-];
-const els=bichos.map((b,i)=>{
-  const d=document.createElement('div');d.className='bicho';
-  d.style.left=b.x+'%';d.style.top=b.y+'%';
-  d.innerHTML='<div class="float" style="animation-delay:'+(i*.45)+'s">'+b.svg+'</div>';
-  stage.appendChild(d);return d;
-});
-let drag=null;
-els.forEach(el=>{
-  el.addEventListener('pointerdown',e=>{
-    const r=el.getBoundingClientRect();
-    drag={el,dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,moved:false};
-    el.setPointerCapture(e.pointerId);el.classList.add('dragging');el.style.transform='';
-  });
-  el.addEventListener('pointermove',e=>{
-    if(!drag||drag.el!==el)return;
-    if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)drag.moved=true;
-    const s=stage.getBoundingClientRect();
-    let x=e.clientX-s.left-drag.dx,y=e.clientY-s.top-drag.dy;
-    x=Math.max(-10,Math.min(x,s.width-el.offsetWidth+10));
-    y=Math.max(-10,Math.min(y,s.height-el.offsetHeight+10));
-    el.style.left=x+'px';el.style.top=y+'px';
-  });
-  const end=e=>{
-    if(!drag||drag.el!==el)return;
-    el.classList.remove('dragging');
-    if(!drag.moved){const f=el.firstElementChild;f.classList.remove('jump');void f.offsetWidth;f.classList.add('jump');}
-    drag=null;
+const $=s=>document.querySelector(s);
+const chat=$('#chat'),entrada=$('#entrada'),enviar=$('#enviar');
+const money=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* frases rotativas */
+const frases=['faz PIX por você','te ajuda com a conta','responde suas dúvidas','cuida do seu dinheiro','pesquisa qualquer tópico'];
+let fi=0;setInterval(()=>{const el=$('#frase');el.classList.add('troca');setTimeout(()=>{fi=(fi+1)%frases.length;el.textContent=frases[fi];el.classList.remove('troca')},360)},2600);
+
+/* olhos seguem o mouse e piscam */
+addEventListener('pointermove',e=>{const r=$('#theo').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/innerWidth*10,dy=(e.clientY-cy)/innerHeight*8;dx=Math.max(-5,Math.min(5,dx));dy=Math.max(-4,Math.min(4,dy));$('#pupila-e').setAttribute('cx',72+dx);$('#pupila-e').setAttribute('cy',98+dy);$('#pupila-d').setAttribute('cx',128+dx);$('#pupila-d').setAttribute('cy',98+dy)});
+setInterval(()=>{const o=$('#olhos');o.style.transformOrigin='100px 96px';o.style.transform='scaleY(.08)';setTimeout(()=>o.style.transform='',140)},3400);
+
+/* conta conectada (mesmas chaves do site) */
+const contas=()=>{try{return JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]')}catch(e){return[]}};
+const minhaConta=()=>{const email=sessionStorage.getItem('nill-current-email');if(!email)return null;return contas().find(c=>String(c.email||'').toLowerCase()===String(email).toLowerCase())||null};
+let conta=minhaConta();
+const primeiroNome=()=>conta?String(conta.name||'').trim().split(' ')[0]:'';
+$('#conta-chip').innerHTML=conta?('Olá, <b>'+esc(primeiroNome())+'</b> · <a href="../conta/">Minha conta</a>'):'<a href="../acesso/cliente/">Entrar na conta</a>';
+
+function bolha(texto,quem='theo-msg',html=false){
+  document.body.classList.add('conversando');
+  const d=document.createElement('div');d.className='msg '+quem;
+  if(html)d.innerHTML=texto;else d.textContent=texto;
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+function theoFala(texto,html=false){
+  const t=document.createElement('div');t.className='digitando';t.innerHTML='<i></i><i></i><i></i>';
+  document.body.classList.add('conversando');chat.appendChild(t);chat.scrollTop=chat.scrollHeight;
+  return new Promise(res=>setTimeout(()=>{t.remove();res(bolha(texto,'theo-msg',html))},650));
+}
+
+/* estado do PIX */
+let pix=null;
+const parseValor=t=>{const m=String(t).replace(/\./g,'').replace(',','.').match(/\d+(\.\d{1,2})?/);return m?Math.round(parseFloat(m[0])*100)/100:NaN};
+
+async function iniciarPix(){
+  if(!conta){await theoFala('Pra fazer PIX eu preciso que você entre na sua conta primeiro.<br><a class="btn" href="../acesso/cliente/">Entrar na conta</a>',true);return}
+  conta=minhaConta();
+  pix={etapa:'valor'};
+  await theoFala('Vamos lá'+(primeiroNome()?', '+primeiroNome():'')+'! Seu saldo é '+money(conta.balance??1678)+'. Quanto você quer enviar no PIX?');
+  entrada.focus();
+}
+async function passoPix(texto){
+  if(pix.etapa==='valor'){
+    const v=parseValor(texto);
+    if(!v||v<=0){await theoFala('Não entendi o valor. Me fala assim, ó: 50 ou 25,90. Quanto vai ser?');return}
+    conta=minhaConta();
+    if(v>Number(conta.balance??1678)){await theoFala('Esse valor passa do seu saldo de '+money(conta.balance??1678)+'. Quer tentar um valor menor?');return}
+    pix.valor=v;pix.etapa='chave';
+    await theoFala('Beleza, '+money(v)+'. E qual é a chave PIX de quem vai receber? Pode ser email, @usuário ou chave cadastrada.');
+    return;
+  }
+  if(pix.etapa==='chave'){
+    const chave=texto.trim();
+    if(!chave){await theoFala('Me manda a chave PIX de quem vai receber.');return}
+    if(chave.toLowerCase()===String(conta.email||'').toLowerCase()){await theoFala('Você não pode mandar PIX pra sua própria conta. Qual é outra chave?');return}
+    pix.chave=chave;pix.etapa='aprovar';
+    mostrarAprovacao();
+  }
+}
+function mostrarAprovacao(){
+  const card=document.createElement('div');card.className='aprovacao';
+  card.innerHTML='<h3>Confirmar PIX</h3>'+
+    '<div class="campo">Valor: <b>'+money(pix.valor)+'</b></div>'+
+    '<div class="campo">Para: <b>'+esc(pix.chave)+'</b></div>'+
+    '<div class="campo">De: <b>'+esc(conta.name||conta.email)+'</b></div>'+
+    '<div class="botoes"><button class="aprovar" type="button">Aprovar</button><button class="cancelar" type="button">Cancelar</button></div>';
+  chat.appendChild(card);chat.scrollTop=chat.scrollHeight;
+  card.querySelector('.cancelar').onclick=async()=>{card.querySelectorAll('button').forEach(b=>b.disabled=true);pix=null;await theoFala('PIX cancelado, nada foi enviado. Precisa de mais alguma coisa?')};
+  card.querySelector('.aprovar').onclick=async()=>{
+    card.querySelectorAll('button').forEach(b=>b.disabled=true);
+    await executarPix();
   };
-  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+const authCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('').replace(/(.{5})(.{5})/,'$1-$2');
+async function executarPix(){
+  const {valor,chave}=pix;pix=null;
+  const list=contas();
+  const idx=list.findIndex(c=>String(c.email||'').toLowerCase()===String(conta.email||'').toLowerCase());
+  if(idx<0){await theoFala('Não achei sua conta aqui no navegador. Entra de novo e tenta outra vez.');return}
+  const sender=list[idx];
+  if(valor>Number(sender.balance??1678)){await theoFala('Seu saldo mudou e agora é '+money(sender.balance??1678)+', não dá pra enviar '+money(valor)+'.');return}
+  const norm=chave.trim().toLowerCase();
+  const target=list.find(c=>String(c.email||'').toLowerCase()===norm||String(c.username||'').toLowerCase()===norm||String(c.username||'').replace('@','').toLowerCase()===norm.replace('@','')||(c.pixKeys||[]).some(k=>String(k.value||'').trim().toLowerCase()===norm));
+  sender.balance=Math.round((Number(sender.balance??1678)-valor)*100)/100;
+  sender.transactions=sender.transactions||[];
+  const tx={type:'Pix enviado',recipient:chave,amount:valor,description:'Via Theo',direction:'out',date:Date.now(),auth:authCode(),from:sender.name||sender.email};
+  sender.transactions.push(tx);
+  if(target&&target!==sender){
+    target.balance=Math.round((Number(target.balance??1678)+valor)*100)/100;
+    target.transactions=target.transactions||[];
+    target.transactions.push({type:'Pix recebido',recipient:sender.email,amount:valor,description:'Via Theo',direction:'in',date:Date.now()});
+  }else if(window.NillDB&&NillDB.pixSendCloud){
+    const ok=await NillDB.pixSendCloud(chave,valor,'Via Theo',sender.email).catch(()=>false);
+    if(!ok){
+      sender.balance=Math.round((sender.balance+valor)*100)/100;
+      sender.transactions.pop();
+      localStorage.setItem('nill-demo-accounts',JSON.stringify(list));
+      await theoFala('Não consegui entregar esse PIX agora, então nada saiu da sua conta. Tenta de novo em instantes.');
+      return;
+    }
+  }
+  localStorage.setItem('nill-demo-accounts',JSON.stringify(list));
+  conta=minhaConta();
+  await theoFala('<svg class="check" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#248046" stroke-width="3"/><path d="M15 27l7 7 15-16" fill="none" stroke="#248046" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><br><b>PIX enviado!</b><br>Valor: '+money(valor)+'<br>Para: '+esc(chave)+'<br>Autenticação: '+tx.auth+'<br>Seu saldo agora é '+money(conta.balance??sender.balance)+'.',true);
+}
+
+/* respostas de ajuda */
+async function responder(texto){
+  const t=texto.toLowerCase();
+  if(pix&&pix.etapa!=='aprovar'){await passoPix(texto);return}
+  if(t.includes('cancel')){pix=null;await theoFala('Cancelado! Precisa de mais alguma coisa?');return}
+  if(t.includes('pix')){await iniciarPix();return}
+  if(t.includes('saldo')||t.includes('quanto tenho')){
+    if(!conta){await theoFala('Entra na sua conta que eu te mostro o saldo na hora.<br><a class="btn" href="../acesso/cliente/">Entrar na conta</a>',true);return}
+    conta=minhaConta();
+    await theoFala('Seu saldo é '+money(conta.balance??1678)+', '+primeiroNome()+'. Quer fazer um PIX ou ver o extrato em <a href="../extrato/">nillbnk.site/extrato</a>?',true);return;
+  }
+  if(t.includes('cart')){await theoFala('Os cartões WOVE mudam de cor conforme sua renda: creme, verde, lilás, azul e ouro. Dá pra ver dados, bloquear, ajustar limite e trocar o design na sua <a href="../conta/">conta</a> e em <a href="../cartoes/">cartões</a>. Quer ajuda com alguma coisa específica do cartão?',true);return}
+  if(t.includes('conta')&&(t.includes('abrir')||t.includes('criar'))){await theoFala('Pra abrir sua conta é rapidinho: <a href="../abrir-conta/">abrir conta</a>. Você começa com saldo fictício pra usar no roleplay.',true);return}
+  if(t.includes('entrar')||t.includes('login')||t.includes('acess')){await theoFala('Você entra por aqui: <a href="../acesso/cliente/">acesso do cliente</a>. Se esquecer a senha, usa a recuperação na própria tela de entrada.',true);return}
+  if(t.includes('suporte')||t.includes('ajuda')||t.includes('problema')){await theoFala('Posso ajudar com PIX, saldo, cartão e conta. Se for algo que eu não resolvo, chama a equipe em <a href="../suporte/">suporte</a> ou no Discord do nill bank.',true);return}
+  if(t.includes('privacidade')||t.includes('termos')||t.includes('dados')){await theoFala('Aqui estão meus documentos: <a href="./privacidade/">privacidade</a>, <a href="./termos-de-servico/">termos de serviço</a> e <a href="./armazenamento-de-dados/">armazenamento de dados</a>.',true);return}
+  if(t.includes('oi')||t.includes('olá')||t.includes('ola')||t.includes('bom dia')||t.includes('boa tarde')||t.includes('boa noite')){
+    await theoFala(conta?('Oi, '+primeiroNome()+'! Como posso te ajudar hoje? Posso fazer um PIX, mostrar seu saldo ou tirar dúvidas.'):'Oi! Eu sou o Theo, assistente do nill bank. Entra na sua conta que eu te ajudo com PIX, saldo e muito mais.');return;
+  }
+  await theoFala('Consigo te ajudar com PIX, saldo, cartão, conta e suporte. Me fala o que você precisa, ou toca numa das opções aqui em cima.');
+}
+
+/* envio */
+entrada.addEventListener('input',()=>{enviar.disabled=!entrada.value.trim();entrada.style.height='auto';entrada.style.height=Math.min(120,entrada.scrollHeight)+'px'});
+entrada.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#form').requestSubmit()}});
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const texto=entrada.value.trim();if(!texto)return;
+  entrada.value='';enviar.disabled=true;entrada.style.height='auto';
+  bolha(texto,'eu');
+  await responder(texto);
 });
-const pupils=theo.querySelectorAll('.pupil');
-addEventListener('pointermove',e=>{
-  const r=theo.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.46;
-  const a=Math.atan2(e.clientY-cy,e.clientX-cx),d=Math.min(7,Math.hypot(e.clientX-cx,e.clientY-cy)/28);
-  pupils.forEach(p=>p.setAttribute('transform','translate('+(Math.cos(a)*d)+' '+(Math.sin(a)*d)+')'));
-  els.forEach(el=>{
-    if(drag&&drag.el===el)return;
-    const b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2;
-    const dist=Math.hypot(e.clientX-bx,e.clientY-by);
-    if(dist<130){const push=(130-dist)/130*34,ang=Math.atan2(by-e.clientY,bx-e.clientX);
-      el.style.transform='translate('+(Math.cos(ang)*push)+'px,'+(Math.sin(ang)*push)+'px)';}
-    else el.style.transform='';
-  });
-});
-(function blink(){theo.classList.add('blink');setTimeout(()=>theo.classList.remove('blink'),130);setTimeout(blink,2200+Math.random()*2600);})();
-theo.addEventListener('click',()=>{theo.classList.remove('waving');void theo.offsetWidth;theo.classList.add('waving');});
+document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',async()=>{
+  const a=chip.dataset.acao;
+  bolha(chip.textContent,'eu');
+  if(a==='pix')await iniciarPix();
+  else if(a==='saldo')await responder('meu saldo');
+  else await responder('ajuda com cartão');
+}));
+$('#mais').addEventListener('click',async()=>{bolha('Fazer um PIX','eu');await iniciarPix()});
+$('#theo').addEventListener('click',()=>entrada.focus());
+
+/* saudação inicial */
+if(conta){theoFala('Oi, '+primeiroNome()+'! Sou o Theo. Posso fazer um PIX por você, mostrar seu saldo ou responder dúvidas. O que você precisa?')}
+else{theoFala('Oi! Sou o Theo, assistente do nill bank. Pra eu te ajudar com PIX e saldo, entra na sua conta.<br><a class="btn" href="../acesso/cliente/">Entrar na conta</a>',true)}
 </script>
 </body>
 </html>
