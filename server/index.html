@@ -58,11 +58,10 @@
   <script>
     (() => {
       const intro = document.getElementById('brand-reveal');
-      if (sessionStorage.getItem('nill-intro-seen') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         intro.hidden = true;
         return;
       }
-      sessionStorage.setItem('nill-intro-seen', '1');
       requestAnimationFrame(() => intro.classList.add('is-opening'));
       window.setTimeout(() => { intro.hidden = true; }, 1650);
     })();
