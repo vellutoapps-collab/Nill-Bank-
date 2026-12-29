@@ -91,13 +91,60 @@ footer{text-align:center;font-size:13px;color:#8a8f98;padding:14px 20px 22px;lin
 .popup .botoes a{display:block;padding:13px;border-radius:999px;font-weight:600;font-size:15.5px}
 .popup .entrar{background:#0b5ce6;color:#fff}
 .popup .criar{border:1px solid #dfe3e8;color:#111}
+
+.topo-direita{display:flex;align-items:center;gap:14px}
+.menu-wrap{position:relative}
+.menu-btn{width:42px;height:42px;border:0;background:transparent;border-radius:12px;cursor:pointer;display:grid;place-items:center;color:#111}
+.menu-btn:hover{background:#f2f3f5}
+.menu-btn svg{width:24px;height:24px;display:block}
+.menu-drop{position:absolute;top:50px;right:0;width:250px;background:#fff;border:1px solid #ececec;border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.14);padding:8px;display:none;z-index:60}
+.menu-drop.aberto{display:block}
+.menu-item{width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;font-family:inherit;font-size:15.5px;color:#111;text-align:left;padding:12px 12px;border-radius:12px;cursor:pointer}
+.menu-item:hover{background:#f2f3f5}
+.menu-item svg{width:20px;height:20px;flex:none;color:#333}
+.painel-fundo{position:fixed;inset:0;background:rgba(10,12,16,.45);display:none;place-items:center;padding:20px;z-index:70}
+.painel-fundo.aberto{display:grid}
+.painel{background:#fff;border-radius:24px;max-width:520px;width:100%;max-height:86dvh;display:flex;flex-direction:column;padding:26px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.painel h2{font-size:22px;font-weight:600;letter-spacing:-.3px;margin-bottom:16px;padding-right:40px}
+.painel .fechar{position:absolute;top:14px;right:14px;width:34px;height:34px;border:0;border-radius:50%;background:#f2f3f5;font-size:17px;cursor:pointer;color:#444;line-height:1}
+.busca-pix{width:100%;border:1px solid #dfe3e8;border-radius:14px;padding:13px 15px;font-family:inherit;font-size:15.5px;outline:0;margin-bottom:14px}
+.busca-pix:focus{border-color:#0b5ce6;box-shadow:0 0 0 3px rgba(11,92,230,.14)}
+.lista-pix{overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.pix-item{border:1px solid #ececec;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.pix-item .info{flex:1;min-width:0}
+.pix-item .valor{font-size:17px;font-weight:700}
+.pix-item .para{font-size:14px;color:#333;word-break:break-word}
+.pix-item .data{font-size:13px;color:#8a8f98}
+.ir-msg{flex:none;border:0;background:#0b5ce6;color:#fff;font-family:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ir-msg svg{width:14px;height:14px}
+.ir-msg:disabled{background:#c9ced6;cursor:default}
+.vazio{color:#8a8f98;text-align:center;padding:26px 10px;font-size:15px;line-height:1.5}
+.memoria{background:#f4f4f5;border-radius:16px;padding:16px;margin-bottom:16px}
+.memoria h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.memoria .campo{display:grid;grid-template-columns:110px 1fr;gap:12px;font-size:14.5px;padding:4px 0}
+.memoria .campo span{color:#8a8f98}
+.memoria .campo b{font-weight:500;word-break:break-word}
+.apagar-hist{width:100%;border:0;border-radius:999px;padding:13px;background:#c5221f;color:#fff;font-family:inherit;font-size:15.5px;font-weight:600;cursor:pointer}
+.apagar-hist:hover{background:#a81d1a}
+.config-nota{font-size:13.5px;color:#8a8f98;line-height:1.5;margin-top:12px;text-align:center}
+.msg.destaque,.aprovacao.destaque{outline:3px solid #0b5ce6;outline-offset:3px;transition:outline-color .4s}
+
 .popup .fechar{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#f2f3f5;font-size:17px;cursor:pointer;color:#444;line-height:1}
 </style>
 </head>
 <body>
 <header class="topo">
   <a class="marca" href="../"><img src="../assets/nill-simbolo-preto.png" alt=""><span>nill bank</span></a>
-  <div class="conta-chip" id="conta-chip"></div>
+  <div class="topo-direita">
+    <div class="conta-chip" id="conta-chip"></div>
+    <div class="menu-wrap">
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9h16M4 15h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="menu-drop" id="menu-drop" role="menu">
+        <button class="menu-item" id="menu-pix" type="button" role="menuitem"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v4l3 2m6-2a9 9 0 1 1-2.6-6.4M21 3v5h-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Histórico de Pix</button>
+        <button class="menu-item" id="menu-config" type="button" role="menuitem"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Configurações</button>
+      </div>
+    </div>
+  </div>
 </header>
 <main>
   <section class="hero">
@@ -130,6 +177,24 @@ footer{text-align:center;font-size:13px;color:#8a8f98;padding:14px 20px 22px;lin
     </div>
   </div>
 </div>
+
+<div class="painel-fundo" id="pix-fundo" role="dialog" aria-modal="true" aria-labelledby="pix-titulo">
+  <div class="painel">
+    <button class="fechar" data-fechar="pix-fundo" type="button" aria-label="Fechar">✕</button>
+    <h2 id="pix-titulo">Histórico de Pix</h2>
+    <input class="busca-pix" id="busca-pix" type="search" placeholder="Pesquise por nome, valor e similares" autocomplete="off">
+    <div class="lista-pix" id="lista-pix"></div>
+  </div>
+</div>
+<div class="painel-fundo" id="config-fundo" role="dialog" aria-modal="true" aria-labelledby="config-titulo">
+  <div class="painel">
+    <button class="fechar" data-fechar="config-fundo" type="button" aria-label="Fechar">✕</button>
+    <h2 id="config-titulo">Configurações</h2>
+    <div class="memoria" id="memoria"></div>
+    <button class="apagar-hist" id="apagar-hist" type="button">Apagar Histórico de Mensagens</button>
+    <p class="config-nota">A mensagem guarda no histórico tudo que você conversa aqui. Apagar limpa as mensagens deste navegador; o histórico de Pix continua, mas sem o atalho pra mensagem.</p>
+  </div>
+</div>
 <footer>
   O nill bank é um banco fictício de roleplay no Roblox. Nenhum valor real é movimentado.<br>
   <a href="./privacidade/">Privacidade</a> · <a href="./termos-de-servico/">Termos de serviço</a> · <a href="./armazenamento-de-dados/">Armazenamento de dados</a> · <a href="../suporte/">Suporte</a>
@@ -153,16 +218,38 @@ let conta=minhaConta();
 const primeiroNome=()=>conta?String(conta.name||'').trim().split(' ')[0]:'';
 $('#conta-chip').innerHTML=conta?('Olá, <b>'+esc(primeiroNome())+'</b> · <a href="../conta/">Minha conta</a>'):'<a href="../acesso/cliente/">Entrar na conta</a>';
 
-function bolha(texto,quem='theo-msg',html=false){
+/* histórico guardado no navegador, por conta */
+const chaveHist=()=>'theo-chat-'+String((conta&&conta.email)||sessionStorage.getItem('nill-current-email')||'visitante').toLowerCase();
+const chavePixHist=()=>'theo-pix-'+String((conta&&conta.email)||sessionStorage.getItem('nill-current-email')||'visitante').toLowerCase();
+const lerJSON=(k,padrao)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(padrao))}catch(e){return padrao}};
+const historicoMsgs=()=>lerJSON(chaveHist(),[]);
+const historicoPix=()=>lerJSON(chavePixHist(),[]);
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function guardarMsg(reg){
+  const lista=historicoMsgs();lista.push(reg);
+  try{localStorage.setItem(chaveHist(),JSON.stringify(lista.slice(-300)))}catch(e){}
+}
+function bolha(texto,quem='theo-msg',html=false,opts={}){
   document.body.classList.add('conversando');
   const d=document.createElement('div');d.className='msg '+quem;
+  const id=opts.id||novoId();d.dataset.msgId=id;d.id='msg-'+id;
   if(html)d.innerHTML=texto;else d.textContent=texto;
-  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+  chat.appendChild(d);if(!opts.restaurando)chat.scrollTop=chat.scrollHeight;
+  if(!opts.semSalvar)guardarMsg({id,quem,texto:String(texto),html:!!html,ts:opts.ts||Date.now(),tipo:opts.tipo||'msg'});
+  return d;
 }
-function theoFala(texto,html=false){
+function theoFala(texto,html=false,opts={}){
   const t=document.createElement('div');t.className='digitando';t.innerHTML='<i></i><i></i><i></i>';
   document.body.classList.add('conversando');chat.appendChild(t);chat.scrollTop=chat.scrollHeight;
-  return new Promise(res=>setTimeout(()=>{t.remove();res(bolha(texto,'theo-msg',html))},650));
+  return new Promise(res=>setTimeout(()=>{t.remove();res(bolha(texto,'theo-msg',html,opts))},650));
+}
+function restaurarHistorico(){
+  const lista=historicoMsgs();if(!lista.length)return;
+  lista.forEach(m=>{
+    if(m.tipo==='aprovacao'){mostrarAprovacao({valor:m.valor,chave:m.chave},true,m.id)}
+    else bolha(m.texto,m.quem,m.html,{id:m.id,ts:m.ts,semSalvar:true,restaurando:true});
+  });
+  chat.scrollTop=chat.scrollHeight;
 }
 
 /* estado do PIX */
@@ -226,19 +313,23 @@ async function passoPix(texto){
     mostrarAprovacao();
   }
 }
-function mostrarAprovacao(){
+function mostrarAprovacao(dados=null,restaurado=false,idSalvo=null){
+  const dadosPix=dados||pix;
   const card=document.createElement('div');card.className='aprovacao';
+  const idCard=idSalvo||novoId();card.dataset.msgId=idCard;card.id='msg-'+idCard;
+  if(!restaurado)guardarMsg({id:idCard,quem:'theo-msg',texto:'',html:false,ts:Date.now(),tipo:'aprovacao',valor:dadosPix.valor,chave:dadosPix.chave});
   card.innerHTML='<div class="cabeca"><div class="avatar"><video autoplay loop muted playsinline aria-label="Theo"></video></div><h3>Permitir que o Theo faça este PIX?</h3></div>'+
-    '<div class="caixa"><p class="descricao">O Theo quer fazer um PIX de '+money(pix.valor)+' para '+esc(pix.chave)+' usando a sua conta do nill bank.</p>'+
+    '<div class="caixa"><p class="descricao">O Theo quer fazer um PIX de '+money(dadosPix.valor)+' para '+esc(dadosPix.chave)+' usando a sua conta do nill bank.</p>'+
     '<div class="linhas">'+
     '<div class="campo"><span>Ação</span><b>Fazer PIX</b></div>'+
-    '<div class="campo"><span>Valor</span><b>'+money(pix.valor)+'</b></div>'+
-    '<div class="campo"><span>Para</span><b>'+esc(pix.chave)+'</b></div>'+
+    '<div class="campo"><span>Valor</span><b>'+money(dadosPix.valor)+'</b></div>'+
+    '<div class="campo"><span>Para</span><b>'+esc(dadosPix.chave)+'</b></div>'+
     '<div class="campo"><span>De</span><b>'+esc(conta.name||conta.email)+'</b></div>'+
     '</div></div>'+
     '<div class="botoes"><button class="aprovar" type="button">Permitir</button><button class="cancelar" type="button">Recusar</button></div>';
   card.querySelector('video').src=document.querySelector('.theo video').src;
-  chat.appendChild(card);chat.scrollTop=chat.scrollHeight;
+  chat.appendChild(card);if(!restaurado)chat.scrollTop=chat.scrollHeight;
+  if(restaurado){card.querySelectorAll('button').forEach(b=>b.disabled=true);card.querySelector('.descricao').textContent+=' (pedido antigo, já resolvido)' }
   card.querySelector('.cancelar').onclick=async()=>{card.querySelectorAll('button').forEach(b=>b.disabled=true);pix=null;await theoFala('PIX cancelado, nada foi enviado. Precisa de mais alguma coisa?')};
   card.querySelector('.aprovar').onclick=async()=>{
     card.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -275,7 +366,10 @@ async function executarPix(){
   }
   localStorage.setItem('nill-demo-accounts',JSON.stringify(list));
   conta=minhaConta();
-  await theoFala('<svg class="check" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#248046" stroke-width="3"/><path d="M15 27l7 7 15-16" fill="none" stroke="#248046" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><br><b>PIX enviado!</b><br>Valor: '+money(valor)+'<br>Para: '+esc(chave)+'<br>Autenticação: '+tx.auth+'<br>Seu saldo agora é '+money(conta.balance??sender.balance)+'.',true);
+  const bolhaSucesso=await theoFala('<svg class="check" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#248046" stroke-width="3"/><path d="M15 27l7 7 15-16" fill="none" stroke="#248046" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><br><b>PIX enviado!</b><br>Valor: '+money(valor)+'<br>Para: '+esc(chave)+'<br>Autenticação: '+tx.auth+'<br>Seu saldo agora é '+money(conta.balance??sender.balance)+'.',true,{tipo:'pix-sucesso'});
+  const listaPix=historicoPix();
+  listaPix.push({id:novoId(),msgId:bolhaSucesso.dataset.msgId,valor,para:chave,data:Date.now(),auth:tx.auth});
+  try{localStorage.setItem(chavePixHist(),JSON.stringify(listaPix.slice(-200)))}catch(e){}
 }
 
 /* respostas de ajuda */
@@ -438,6 +532,61 @@ document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',a
 $('#mais').addEventListener('click',async()=>{bolha('Fazer um PIX','eu');await iniciarPix()});
 $('#theo').addEventListener('click',()=>entrada.focus());
 
+
+/* menu, histórico de Pix e configurações */
+const menuDrop=$('#menu-drop'),menuBtn=$('#menu-btn');
+function fecharMenu(){menuDrop.classList.remove('aberto');menuBtn.setAttribute('aria-expanded','false')}
+menuBtn.addEventListener('click',e=>{e.stopPropagation();const aberto=menuDrop.classList.toggle('aberto');menuBtn.setAttribute('aria-expanded',String(aberto))});
+document.addEventListener('click',e=>{if(!menuDrop.contains(e.target))fecharMenu()});
+function abrirPainel(id){$('#'+id).classList.add('aberto')}
+function fecharPainel(id){$('#'+id).classList.remove('aberto')}
+document.querySelectorAll('[data-fechar]').forEach(b=>b.addEventListener('click',()=>fecharPainel(b.dataset.fechar)));
+['pix-fundo','config-fundo'].forEach(id=>{$('#'+id).addEventListener('click',e=>{if(e.target.id===id)fecharPainel(id)})});
+const normBusca=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function renderPix(){
+  const q=normBusca($('#busca-pix').value.trim());
+  const lista=historicoPix().slice().reverse().filter(p=>{
+    if(!q)return true;
+    const alvo=normBusca([p.para,money(p.valor),String(p.valor).replace('.',','),new Date(p.data).toLocaleString('pt-BR'),p.auth||''].join(' '));
+    return q.split(/\s+/).every(parte=>alvo.includes(parte));
+  });
+  const box=$('#lista-pix');box.innerHTML='';
+  if(!lista.length){box.innerHTML='<div class="vazio">'+(historicoPix().length?'Nenhum Pix encontrado nessa pesquisa.':'Você ainda não fez nenhum Pix comigo.<br>Quando fizer, ele aparece aqui.')+'</div>';return}
+  lista.forEach(p=>{
+    const item=document.createElement('div');item.className='pix-item';
+    const existe=p.msgId&&document.getElementById('msg-'+p.msgId);
+    item.innerHTML='<div class="info"><div class="valor">'+money(p.valor)+'</div><div class="para">Para: '+esc(p.para)+'</div><div class="data">'+new Date(p.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+'</div></div>'+
+      '<button class="ir-msg" type="button" '+(existe?'':'disabled title="Mensagem apagada"')+'>Ir para Mensagem <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7m0 0H8m9 0v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    if(existe)item.querySelector('.ir-msg').onclick=()=>{
+      fecharPainel('pix-fundo');
+      const alvo=document.getElementById('msg-'+p.msgId);
+      alvo.scrollIntoView({behavior:'smooth',block:'center'});
+      alvo.classList.add('destaque');setTimeout(()=>alvo.classList.remove('destaque'),2200);
+    };
+    box.appendChild(item);
+  });
+}
+$('#menu-pix').addEventListener('click',()=>{fecharMenu();$('#busca-pix').value='';renderPix();abrirPainel('pix-fundo');setTimeout(()=>$('#busca-pix').focus(),60)});
+$('#busca-pix').addEventListener('input',renderPix);
+function renderMemoria(){
+  conta=minhaConta();
+  $('#memoria').innerHTML='<h3>Memória guardada</h3>'+
+    '<div class="campo"><span>Nome</span><b>'+esc((conta&&conta.name)||'não conectado')+'</b></div>'+
+    '<div class="campo"><span>Email</span><b>'+esc((conta&&conta.email)||'—')+'</b></div>'+
+    '<div class="campo"><span>Mensagens</span><b>'+historicoMsgs().length+' guardadas</b></div>'+
+    '<div class="campo"><span>Pix enviados</span><b>'+historicoPix().length+'</b></div>';
+}
+$('#menu-config').addEventListener('click',()=>{fecharMenu();renderMemoria();abrirPainel('config-fundo')});
+$('#apagar-hist').addEventListener('click',()=>{
+  if(!confirm('Apagar todo o histórico de mensagens com o Theo?'))return;
+  localStorage.removeItem(chaveHist());
+  const listaPix=historicoPix().map(p=>({...p,msgId:null}));
+  try{localStorage.setItem(chavePixHist(),JSON.stringify(listaPix))}catch(e){}
+  chat.innerHTML='';pix=null;document.body.classList.remove('conversando');
+  renderMemoria();
+});
+restaurarHistorico();
+
 /* popup de conta */
 const popupFundo=$('#popup-fundo');
 $('#popup-video').src=document.querySelector('.theo video').src;
@@ -445,7 +594,7 @@ function abrirPopup(){popupFundo.classList.add('aberto')}
 function fecharPopup(){popupFundo.classList.remove('aberto')}
 $('#popup-fechar').addEventListener('click',fecharPopup);
 popupFundo.addEventListener('click',e=>{if(e.target===popupFundo)fecharPopup()});
-addEventListener('keydown',e=>{if(e.key==='Escape')fecharPopup()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){fecharPopup();fecharMenu();fecharPainel('pix-fundo');fecharPainel('config-fundo')}});
 if(!conta)abrirPopup();
 </script>
 </body>
