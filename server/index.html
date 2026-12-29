@@ -1,232 +1,78 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<meta name="description" content="nill bank — Seu futuro financeiro começa com novas possibilidades. Conta, Pix e cartão para o seu roleplay."/>
-<link rel="icon" href="assets/favicon.ico" sizes="48x48"/>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="nill bank — Seu futuro financeiro começa com novas possibilidades" />
+  <link rel="icon" href="assets/favicon.ico" sizes="48x48"/>
 <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png"/>
 <link rel="apple-touch-icon" href="assets/favicon.png"/>
 <title>nill bank</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"/>
-<style>
-:root{--black:#0a0a0b;--ink:#000;--gray:#f3f3f4;--gray2:#ebebed;--muted:#6f7278}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:"Outfit",system-ui,sans-serif;color:var(--black);background:#fff;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
-.wrap{width:min(1240px,100%);margin:0 auto;padding:0 2rem}
-/* top nav */
-.topbar{position:sticky;top:0;z-index:15;background:#000;color:#fff}
-.topbar-in{display:flex;align-items:center;gap:2.5rem;height:76px}
-.brand img{height:46px;width:auto}
-.menu{display:flex;gap:1.8rem;margin-right:auto;font-weight:500}
-.menu a{opacity:.85}.menu a:hover{opacity:1}
-.nav-actions{display:flex;gap:.7rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.5rem;border-radius:999px;font-weight:600;border:1.5px solid #fff;transition:.2s}
-.btn.ghost{background:transparent;color:#fff}.btn.ghost:hover{background:#222}
-.btn.solid{background:#fff;color:#000}.btn.solid:hover{background:var(--gray2)}
-.btn.dark{background:#000;color:#fff;border-color:#000}.btn.dark:hover{background:#222}
-.btn.light{background:#fff;color:#000;border-color:#ddd}.btn.light:hover{background:var(--gray)}
-/* hero */
-.hero{background:#000;color:#fff;overflow:hidden}
-.hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center;padding:4.5rem 2rem 5rem}
-.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.8rem;font-weight:600;opacity:.65}
-.hero h1{font-size:clamp(2.6rem,5vw,4.4rem);font-weight:500;line-height:1.08;letter-spacing:-.02em;margin:1rem 0 1.2rem}
-.hero p{font-size:1.2rem;line-height:1.55;opacity:.82;max-width:34rem;margin:0 0 2.2rem}
-.hero-cta{display:flex;gap:.8rem;flex-wrap:wrap}
-.hero-img{border-radius:28px;width:100%;height:auto}
-/* strip */
-.strip{border-bottom:1px solid #eee}
-.strip-in{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:2rem}
-.strip a{padding:1.2rem;border-radius:18px;background:var(--gray);font-weight:600}
-.strip a small{display:block;font-weight:400;color:var(--muted);margin-top:.35rem;line-height:1.4}
-.strip a:hover{background:var(--gray2)}
-/* sections */
-section.block{padding:5rem 0}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
-.split.reverse>.txt{order:2}
-.split img{border-radius:28px;width:100%;height:auto;object-fit:cover}
-h2{font-size:clamp(2rem,3.6vw,3rem);font-weight:500;letter-spacing:-.02em;line-height:1.15;margin:.8rem 0 1rem}
-.lead{font-size:1.13rem;line-height:1.6;color:#3c3f45;margin:0 0 1.6rem}
-.checks{list-style:none;padding:0;margin:0 0 2rem;display:grid;gap:.7rem;font-size:1.05rem}
-.checks li:before{content:"✓";font-weight:600;margin-right:.6rem}
-.dark{background:#000;color:#fff}.dark .lead{color:#cfd1d6}
-.gray{background:var(--gray)}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.5rem}
-.card{background:#fff;border:1px solid #e7e7e9;border-radius:24px;overflow:hidden}
-.card img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.card div{padding:1.4rem}.card h3{margin:0 0 .5rem;font-size:1.3rem;font-weight:600}
-.card p{margin:0 0 1rem;color:var(--muted);line-height:1.5}
-.more{font-weight:600}.more:after{content:" →"}
-.cta-final{text-align:center;padding:5.5rem 2rem}
-.cta-final p{color:#cfd1d6;font-size:1.15rem;margin:0 auto 2rem;max-width:36rem;line-height:1.6}
-/* footer */
-footer{background:#000;color:#fff;padding:4.5rem 0 2.5rem}
-.foot-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:2.5rem}
-.foot-brand img{height:56px;width:auto;margin-bottom:1rem}
-.foot-brand p{color:#a9abb1;line-height:1.6;margin:0;max-width:18rem}
-footer h4{margin:0 0 1.1rem;font-size:1rem;font-weight:600}
-footer ul{list-style:none;padding:0;margin:0;display:grid;gap:.65rem}
-footer ul a{color:#c9cbd0}footer ul a:hover{color:#fff}
-.legal{border-top:1px solid #26262a;margin-top:3.5rem;padding-top:1.8rem;color:#8b8d93;font-size:.9rem;line-height:1.65}
-.brand-reveal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;background:#000;pointer-events:none}
-.brand-reveal[hidden]{display:none}
-.brand-reveal-logo img{display:block;width:min(54vw,250px);height:auto;opacity:0;transform:scale(.82)}
-.brand-reveal.is-opening .brand-reveal-logo img{animation:logo-pulse .92s cubic-bezier(.2,.72,.25,1) both}
-@keyframes logo-pulse{0%{opacity:0;transform:scale(.82)}22%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(1.2)}}
-@media(max-width:900px){
- .wrap,.hero-in,.strip-in{padding-left:1.25rem;padding-right:1.25rem}
- .menu{display:none}.topbar-in{gap:1rem;height:66px}.brand img{height:38px}
- .nav-actions{margin-left:auto}.btn{min-height:42px;padding:.55rem 1rem;font-size:.92rem}
- .hero-in{grid-template-columns:1fr;padding-top:2.8rem;padding-bottom:3rem;gap:2rem}
- .strip-in{grid-template-columns:1fr 1fr}
- .split{grid-template-columns:1fr;gap:2rem}.split.reverse>.txt{order:0}
- section.block{padding:3.2rem 0}
- .cards{grid-template-columns:1fr}
- .foot-grid{grid-template-columns:1fr 1fr}
-}
-@media(prefers-reduced-motion:reduce){.brand-reveal{display:none!important}html{scroll-behavior:auto}}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #000000; --black: #0a0a0b; --gray-card: #f3f3f4; --gray-hover: #ebebed; --gray-text: #6f7278; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--black); background: #fff; font-family: "Outfit", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    .screen { width: min(100%, 46rem); margin: 0 auto; padding: 1.25rem 1.35rem 2.5rem; }
+    .cards-photo { display: block; width: 100%; height: auto; }
+    .headline { margin: 1.35rem 0 0; font-size: clamp(1.8rem, 7.7vw, 3.4rem); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1.65rem; }
+    .primary { display: flex; align-items: center; justify-content: center; text-decoration: none; min-height: 3.5rem; padding: .75rem 1rem; border: 0; border-radius: 999px; background: var(--ink); color: white; font: 600 clamp(.95rem, 4vw, 1.15rem) "Outfit", sans-serif; cursor: pointer; transition: background .2s, transform .15s; }
+    .primary:hover { background: #222222; }
+    .primary:active, .option:active { transform: scale(.985); }
+    .looking-for { margin: 1.85rem 0 1rem; font-size: 1.13rem; font-weight: 500; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+    .option { text-decoration: none; display: flex; min-height: 9rem; flex-direction: column; align-items: flex-start; padding: 1.15rem 1.1rem 1.2rem; border-radius: 1.2rem; background: var(--gray-card); color: var(--black); transition: background .2s, transform .15s; }
+    .option:hover { background: var(--gray-hover); text-decoration: none; }
+    .option, .option * { text-decoration: none !important; }
+    .option-heading { display: flex; align-items: center; gap: .65rem; }
+    .option-icon { width: 1.55rem; height: 1.55rem; flex: none; color: var(--black); }
+    .option-title { font-size: clamp(1rem, 4.7vw, 1.15rem); font-weight: 500; }
+    .option-description { margin: .9rem 0 0; color: #55585e; font-size: .95rem; line-height: 1.45; }
+    .option-more { margin-top: auto; padding-top: 1.1rem; color: #000; font-size: 1.05rem; text-decoration: none; }
+    .option:hover .option-more { text-decoration: none; }
+    :focus-visible { outline: 3px solid rgba(16, 23, 42, .55); outline-offset: 3px; }
+    @media (min-width: 900px) { .screen { padding-top: 3rem; padding-bottom: 3.5rem; } .headline { margin-top: 2rem; } .actions { margin-top: 2.25rem; gap: .9rem; } .primary { display: flex; align-items: center; justify-content: center; text-decoration: none; min-height: 3.75rem; } .looking-for { margin-top: 2.5rem; font-size: 1.2rem; } .options { gap: .9rem; } .option { min-height: 10rem; padding: 1.4rem 1.35rem 1.45rem; } }
+    @media (max-width: 360px) { .actions { gap: .5rem; } .primary { padding-inline: .55rem; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+    .brand-reveal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: hidden; background: #000; pointer-events: none; }
+    .brand-reveal[hidden] { display: none; }
+    .brand-reveal-logo img { display: block; width: min(54vw, 250px); height: auto; opacity: 0; transform: scale(.82); }
+    .brand-reveal.is-opening .brand-reveal-logo img { animation: logo-pulse .92s cubic-bezier(.2,.72,.25,1) both; }
+    @keyframes logo-pulse { 0% { opacity: 0; transform: scale(.82); } 22% { opacity: 1; transform: scale(1); } 55% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.2); } }
+    @media (prefers-reduced-motion: reduce) { .brand-reveal { display: none !important; } }
+  </style>
 </head>
 <body>
-<div class="brand-reveal" id="brand-reveal" aria-hidden="true"><div class="brand-reveal-logo"><img src="assets/nill-logo.png" alt=""/></div></div>
-
-<header class="topbar"><div class="wrap topbar-in">
-<a class="brand" href="./" aria-label="nill bank"><img src="assets/nill-logo.png" alt="nill bank"/></a>
-<nav class="menu" aria-label="Principal">
-<a href="#conta">Conta</a><a href="#pix">Pix</a><a href="#cartoes">Cartões</a><a href="servicos/">Serviços</a><a href="#indique">Indique e ganhe</a>
-</nav>
-<div class="nav-actions">
-<a class="btn ghost" href="acesso/cliente/">Já sou Cliente</a>
-<a class="btn solid" href="abrir-conta/">Quero ser Nill</a>
-</div>
-</div></header>
-
-<main>
-<section class="hero"><div class="wrap hero-in">
-<div>
-<div class="eyebrow">nill bank</div>
-<h1>Seu futuro financeiro começa com novas possibilidades</h1>
-<p>Conta, Pix e cartão em um só lugar, feitos para o seu personagem viver o roleplay sem complicação. Abra sua conta em poucos minutos.</p>
-<div class="hero-cta">
-<a class="btn solid" href="abrir-conta/">Quero ser Nill</a>
-<a class="btn ghost" href="acesso/cliente/">Já sou Cliente</a>
-</div>
-</div>
-<img class="hero-img" src="assets/nill-cards.jpg" alt="Cartões nill bank"/>
-</div></section>
-
-<div class="strip"><div class="wrap strip-in">
-<a href="abrir-conta/">Abrir conta<small>Comece agora, leva poucos minutos</small></a>
-<a href="pix/">Pix<small>Envie e receba na hora</small></a>
-<a href="cartoes/">Cartões<small>Designs para cada estilo</small></a>
-<a href="extrato/">Extrato<small>Acompanhe tudo que entra e sai</small></a>
-</div></div>
-
-<section class="block" id="conta"><div class="wrap split">
-<div class="txt">
-<div class="eyebrow">Conta</div>
-<h2>Uma conta completa para o seu dia a dia no roleplay</h2>
-<p class="lead">Saldo, movimentações e serviços organizados em uma tela só, no computador ou no celular.</p>
-<ul class="checks"><li>Saldo inicial para começar</li><li>Extrato com busca e filtros</li><li>Acesso seguro com sua senha</li></ul>
-<a class="btn dark" href="abrir-conta/">Abrir minha conta</a>
-</div>
-<img src="assets/nill-escolher-conta.png" alt="Escolhendo sua conta nill bank"/>
-</div></section>
-
-<section class="block dark" id="pix"><div class="wrap split reverse">
-<div class="txt">
-<div class="eyebrow">Pix</div>
-<h2>Pix rápido, com confirmação e comprovante</h2>
-<p class="lead">Digite a chave, confira o valor e envie. O comprovante fica salvo para você consultar quando quiser.</p>
-<ul class="checks"><li>Envio em segundos</li><li>Confirmação animada</li><li>Comprovante para baixar e compartilhar</li></ul>
-<a class="btn solid" href="pix/">Fazer um Pix</a>
-</div>
-<img src="assets/nill-acesso-cliente.jpg" alt="Acessando sua conta nill bank"/>
-</div></section>
-
-<section class="block" id="cartoes"><div class="wrap">
-<div class="eyebrow">Cartões</div>
-<h2>Um cartão para cada momento</h2>
-<p class="lead" style="max-width:40rem">Escolha o design que combina com você e acompanhe limite, bloqueio e dados do cartão na sua conta.</p>
-<div class="cards">
-<article class="card"><img src="assets/card-nill-preto.jpg" alt="Cartão nill preto"/><div><h3>Clássico</h3><p>O preto de sempre, elegante em qualquer lugar.</p><a class="more" href="cartoes/">Ver cartões</a></div></article>
-<article class="card"><img src="assets/card-nill-ouro.jpg" alt="Cartão nill dourado"/><div><h3>Dourado</h3><p>Para quem quer chegar chamando atenção.</p><a class="more" href="cartoes/">Ver cartões</a></div></article>
-<article class="card"><img src="assets/card-nill-azul.jpg" alt="Cartão nill azul"/><div><h3>Azul</h3><p>Leve, moderno e com a sua cara.</p><a class="more" href="cartoes/">Ver cartões</a></div></article>
-</div>
-</div></section>
-
-<section class="block gray" id="indique"><div class="wrap split">
-<div class="txt">
-<div class="eyebrow">Indique e ganhe</div>
-<h2>Traga seus amigos e ganhem juntos</h2>
-<p class="lead">Compartilhe seu link de indicação e vocês dois recebem recompensa quando a conta for aberta.</p>
-<a class="btn dark" href="programa_de_parceiros/indique-e-ganhe/">Indicar agora</a>
-</div>
-<img src="assets/card-nill-lilas.jpg" alt="Cartão nill lilás"/>
-</div></section>
-
-<section class="block" id="educacao"><div class="wrap split reverse">
-<div class="txt">
-<div class="eyebrow">Educação financeira</div>
-<h2>Dicas e aprendizado para cuidar do seu dinheiro</h2>
-<p class="lead">Conteúdo leve e direto para você organizar o saldo, planejar compras e fazer o dinheiro render no roleplay.</p>
-<a class="btn light" href="educacao-financeira/dicas-e-aprendizado/">Aprender agora</a>
-</div>
-<img src="assets/card-nill-verde.jpg" alt="Cartão nill verde"/>
-</div></section>
-
-<section class="dark"><div class="wrap cta-final">
-<h2>Pronto para ser Nill?</h2>
-<p>Abra sua conta agora e comece a usar Pix, cartão e todos os serviços do nill bank.</p>
-<div class="hero-cta" style="justify-content:center">
-<a class="btn solid" href="abrir-conta/">Quero ser Nill</a>
-<a class="btn ghost" href="acesso/cliente/">Já sou Cliente</a>
-</div>
-</div></section>
-</main>
-
-<footer><div class="wrap">
-<div class="foot-grid">
-<div class="foot-brand">
-<img src="assets/nill-logo.png" alt="nill bank"/>
-<p>O banco do seu roleplay: conta, Pix e cartão em um só lugar.</p>
-</div>
-<div><h4>Conta</h4><ul>
-<li><a href="abrir-conta/">Abrir conta</a></li>
-<li><a href="acesso/cliente/">Acessar minha conta</a></li>
-<li><a href="conta/">Minha conta</a></li>
-<li><a href="extrato/">Extrato</a></li>
-</ul></div>
-<div><h4>Serviços</h4><ul>
-<li><a href="servicos/">Todos os serviços</a></li>
-<li><a href="pix/">Pix</a></li>
-<li><a href="pagar/">Pagar conta</a></li>
-<li><a href="cartoes/">Cartões</a></li>
-</ul></div>
-<div><h4>Para você</h4><ul>
-<li><a href="programa_de_parceiros/indique-e-ganhe/">Indique e ganhe</a></li>
-<li><a href="educacao-financeira/dicas-e-aprendizado/">Educação financeira</a></li>
-<li><a href="personalizacao/aparencia/">Personalizar aparência</a></li>
-<li><a href="backup/">Backup da conta</a></li>
-</ul></div>
-<div><h4>Institucional</h4><ul>
-<li><a href="legal/termos-de-uso/">Termos de uso</a></li>
-<li><a href="legal/privacidade/">Privacidade</a></li>
-<li><a href="./">Página inicial</a></li>
-</ul></div>
-</div>
-<p class="legal">nill bank é um banco totalmente fictício, criado para roleplay no Roblox. Não é uma instituição financeira real, não movimenta dinheiro de verdade e todos os saldos, cartões e pagamentos são fictícios. Nunca informe dados bancários ou documentos reais neste site.</p>
-</div></footer>
-
-<script>
-(()=>{const intro=document.getElementById('brand-reveal');
-if(sessionStorage.getItem('nill-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches){intro.hidden=true;return;}
-sessionStorage.setItem('nill-intro-seen','1');
-requestAnimationFrame(()=>intro.classList.add('is-opening'));
-window.setTimeout(()=>{intro.hidden=true;},980);})();
-</script>
+  <div class="brand-reveal" id="brand-reveal" aria-hidden="true"><div class="brand-reveal-logo"><img src="assets/nill-logo.png" alt="" /></div></div>
+  <main class="screen">
+    <img class="cards-photo" src="assets/nill-cards.jpg" alt="Cartões nill bank nas cores preto, creme, lilás e dourado" width="828" height="679" />
+    <h1 class="headline">Seu futuro financeiro<br />começa com novas<br />possibilidades</h1>
+    <div class="actions" aria-label="Escolha como continuar">
+      <a class="primary" href="./acesso/cliente/">Já sou Cliente</a>
+      <a class="primary" href="./abrir-conta/">Quero ser Nill</a>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const intro = document.getElementById('brand-reveal');
+      if (sessionStorage.getItem('nill-intro-seen') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        intro.hidden = true;
+        return;
+      }
+      sessionStorage.setItem('nill-intro-seen', '1');
+      requestAnimationFrame(() => intro.classList.add('is-opening'));
+      window.setTimeout(() => { intro.hidden = true; }, 980);
+    })();
+  </script>
 </body>
 </html>
+
+
+
+
+
+
+
