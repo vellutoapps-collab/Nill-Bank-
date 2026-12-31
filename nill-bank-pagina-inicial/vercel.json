@@ -45,6 +45,15 @@
         }
       ],
       "source": "/setor(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "source": "/(ti|mail)(.*)"
     }
   ],
   "trailingSlash": true,
@@ -82,6 +91,61 @@
     {
       "source": "/setor/ia",
       "destination": "/setor/ia/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email",
+      "destination": "/ti/reservar-meu-email/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email/recursos-humanos",
+      "destination": "/ti/reservar-meu-email/recursos-humanos/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email/seguranca-e-privacidade",
+      "destination": "/ti/reservar-meu-email/seguranca-e-privacidade/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email/tecnologia-da-informacao",
+      "destination": "/ti/reservar-meu-email/tecnologia-da-informacao/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email/comunicacao-e-marketing",
+      "destination": "/ti/reservar-meu-email/comunicacao-e-marketing/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email/direcao-executiva",
+      "destination": "/ti/reservar-meu-email/direcao-executiva/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email/name",
+      "destination": "/ti/reservar-meu-email/name/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email/dc",
+      "destination": "/ti/reservar-meu-email/dc/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email/termos-mail",
+      "destination": "/ti/reservar-meu-email/termos-mail/",
+      "permanent": false
+    },
+    {
+      "source": "/ti/reservar-meu-email/aprovation-agurdando",
+      "destination": "/ti/reservar-meu-email/aprovation-agurdando/",
+      "permanent": false
+    },
+    {
+      "source": "/mail/candidatures",
+      "destination": "/mail/candidatures/",
       "permanent": false
     }
   ]
