@@ -182,4 +182,5 @@ $('#askForm').onsubmit=e=>{e.preventDefault();const v=$('#askInput').value.trim(
 $('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatInput').value.trim();if(!v)return;$('#chatInput').value='';ask(v);};
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>ask(c.dataset.q));
 $('#chatClose').onclick=()=>$('#chat').classList.remove('open');
-</script></body></html>
+</script><script src="../../assets/nill-db.js?v=20261231c"></script>
+</body></html>
