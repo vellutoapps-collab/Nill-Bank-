@@ -26,7 +26,6 @@ label{display:block;margin:14px 0 6px;color:#444;font-size:15px}input{width:100%
 <section id="panel" class="hide">
 <h1>Enviar dinheiro</h1><p class="sub">Pix interno da nill bank</p>
 <label for="sender">Quem vai enviar</label><input id="sender" placeholder="Ex.: RH Nill Bank" autocomplete="off"/>
-<label for="rname">Nome de quem vai receber</label><input id="rname" placeholder="Nome da pessoa" autocomplete="off"/>
 <label for="key">Chave Pix de quem vai receber</label><input id="key" placeholder="E-mail, @usuário ou chave cadastrada" autocomplete="off"/>
 <label for="amount">Valor (R$)</label><input id="amount" inputmode="decimal" placeholder="0,00" autocomplete="off"/>
 <label for="desc">Descrição (opcional)</label><input id="desc" placeholder="Ex.: Pagamento do mês" autocomplete="off"/>
@@ -70,45 +69,45 @@ if(sessionStorage.getItem('nill-admin-ok')==='1'){show('panel')}
 function parseAmount(s){s=String(s).trim().replace(/[^\d.,]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return Math.round(parseFloat(s)*100)/100}
 let pending=null;
 $('#review').onclick=()=>{
-  const sender=$('#sender').value.trim(),rname=$('#rname').value.trim(),key=$('#key').value.trim(),amount=parseAmount($('#amount').value),desc=$('#desc').value.trim();
+  const sender=$('#sender').value.trim(),key=$('#key').value.trim(),amount=parseAmount($('#amount').value),desc=$('#desc').value.trim();
   if(!sender)return $('#err').textContent='Coloca quem vai enviar';
   if(!key)return $('#err').textContent='Coloca a chave Pix de quem vai receber';
   if(!(amount>0))return $('#err').textContent='Coloca um valor maior que zero';
-  $('#err').textContent='';pending={sender,rname,key,amount,desc};
-  $('#confirm-rows').innerHTML=[['Quem vai enviar',sender],['Para',rname||key],['Chave Pix',key],['Valor',money(amount)],['Descrição',desc||'Pix'],['Taxa','Grátis']].map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
+  if(amount>999999999.99)return $('#err').textContent='Valor alto demais, confere os zeros';
+  $('#err').textContent='';pending={sender,key,amount,desc};localStorage.setItem('nill-admin-sender',sender);
+  $('#confirm-rows').innerHTML=[['Quem vai enviar',sender],['Para',key],['Chave Pix',key],['Valor',money(amount)],['Descrição',desc||'Pix'],['Taxa','Grátis']].map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
   show('confirm');
 };
 $('#back').onclick=()=>show('panel');
 const authCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('').replace(/(.{5})(.{5})/,'$1-$2');
 function findRecipient(list,key){const n=key.trim().toLowerCase();return list.find(a=>String(a.email||'').toLowerCase()===n||String(a.username||'').toLowerCase()===n||String(a.username||'').replace('@','').toLowerCase()===n.replace('@','')||(a.pixKeys||[]).some(k=>String(k.value||'').trim().toLowerCase()===n))}
 $('#send').onclick=async()=>{
-  if(!pending)return;show('sending');$('#sending-amount').textContent=money(pending.amount)+' para '+(pending.rname||pending.key);
-  const tx={type:'Pix recebido',recipient:pending.sender,amount:pending.amount,description:pending.desc||'Pix',direction:'in',date:Date.now(),auth:authCode(),from:pending.sender,to:pending.rname||pending.key,key:pending.key};
-  let delivered='local';
+  if(!pending)return;show('sending');$('#sending-amount').textContent=money(pending.amount)+' para '+pending.key;
+  const tx={type:'Pix recebido',recipient:pending.sender,amount:pending.amount,description:pending.desc||'Pix',direction:'in',date:Date.now(),auth:authCode(),from:pending.sender,to:pending.key,key:pending.key};
+  /* sempre pela nuvem: creditar so neste navegador some se a pessoa
+     usa outro aparelho. Quem recebe pega pelo watcher da conta. */
+  let delivered='cloud';
   try{
-    let accounts=[];try{accounts=JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]')}catch(e){}
-    const target=findRecipient(accounts,pending.key);
-    if(target){
-      target.balance=Math.round((Number(target.balance||0)+pending.amount)*100)/100;
-      target.transactions=target.transactions||[];target.transactions.push(tx);
-      localStorage.setItem('nill-demo-accounts',JSON.stringify(accounts));
-    }else if(window.NillDB&&NillDB.pixSendCloud){
-      const ok=await NillDB.pixSendCloud(pending.key,pending.amount,pending.desc,pending.sender);
-      delivered=ok?'cloud':'queued';
-    }else delivered='queued';
-  }catch(e){delivered='queued'}
+    const ok=window.NillDB&&await NillDB.pixSendCloud(pending.key,pending.amount,pending.desc,pending.sender);
+    if(!ok)throw new Error('cloud');
+  }catch(e){
+    show('confirm');
+    $('#cerr').textContent='Não deu pra enviar agora. Confere a internet e tenta de novo';
+    return;
+  }
   const hist=JSON.parse(localStorage.getItem('nill-admin-envios')||'[]');hist.unshift({...tx,delivered});localStorage.setItem('nill-admin-envios',JSON.stringify(hist.slice(0,50)));
   setTimeout(()=>{
     $('#r-amount').textContent=money(pending.amount);
     $('#r-when').textContent=new Date(tx.date).toLocaleString('pt-BR');
-    $('#r-rows').innerHTML=[['Status','Concluído'],['De',pending.sender],['Para',pending.rname||pending.key],['Chave Pix',pending.key],['Descrição',pending.desc||'Pix'],['Taxa','Grátis'],['Código de autenticação',tx.auth]].map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
+    $('#r-rows').innerHTML=[['Status','Concluído'],['De',pending.sender],['Para',pending.key],['Chave Pix',pending.key],['Descrição',pending.desc||'Pix'],['Taxa','Grátis'],['Código de autenticação',tx.auth]].map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
     show('receipt');renderHist();
   },1400);
 };
-$('#again').onclick=()=>{['rname','key','amount','desc'].forEach(id=>$('#'+id).value='');show('panel')};
+$('#again').onclick=()=>{['key','amount','desc'].forEach(id=>$('#'+id).value='');show('panel')};
 function renderHist(){
   const hist=JSON.parse(localStorage.getItem('nill-admin-envios')||'[]');
   $('#hist').innerHTML=hist.length?hist.slice(0,8).map(t=>`<div class="row"><span>${esc(t.from)} → ${esc(t.to||t.key||'')}</span><span>${money(t.amount)}</span></div>`).join(''):'<div class="empty">Nenhum envio ainda neste aparelho.</div>';
 }
+$('#sender').value=localStorage.getItem('nill-admin-sender')||'';
 renderHist();
 </script></body></html>

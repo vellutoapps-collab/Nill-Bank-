@@ -169,13 +169,38 @@
         body: JSON.stringify({ type: 'signup', email: email })
       });
     },
+    /* chave Pix na forma canonica: sem @, sem espacos, CPF/telefone so
+       digitos. Quem envia e quem recebe usam a MESMA normalizacao,
+       senao "@usuario" nunca casa com "usuario" e o Pix nao chega. */
+    pixNormKey: function (key) {
+      var k = String(key || '').trim().toLowerCase().replace(/\s+/g, '');
+      if (!k) return '';
+      if (k.indexOf('@') === 0) k = k.slice(1);
+      var digits = k.replace(/\D/g, '');
+      if (digits.length >= 10 && /^[+()\-.\d]+$/.test(k)) {
+        if (digits.length === 13 && digits.indexOf('55') === 0) digits = digits.slice(2);
+        return digits;
+      }
+      return k;
+    },
+    /* variantes pra achar Pix antigo gravado sem normalizar */
+    pixKeyVariants: function (key) {
+      var raw = String(key || '').trim().toLowerCase();
+      var norm = this.pixNormKey(key);
+      var out = [norm, raw, '@' + norm];
+      if (/^\d{11}$/.test(norm)) {
+        out.push(norm.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4'));
+        out.push('55' + norm);
+      }
+      return out.filter(function (v, i) { return v && out.indexOf(v) === i; });
+    },
     pixSendCloud: async function (destino, valor, descricao, de) {
       var cfg = this.config();
-      if (!cfg) return false;
+      if (!cfg || !this.configured()) return false;
       var r = await fetch(cfg.url + '/rest/v1/pix_pendentes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, Prefer: 'return=minimal' },
-        body: JSON.stringify({ destino: String(destino).trim().toLowerCase(), valor: valor, descricao: descricao || '', de: de || '' })
+        body: JSON.stringify({ destino: this.pixNormKey(destino), valor: valor, descricao: descricao || '', de: de || '' })
       });
       return r.ok;
     },
@@ -214,7 +239,7 @@
       if (this._pixInflight) return 0;
       var cfg = this.config();
       if (!cfg || !this.configured()) return 0;
-      var email = sessionStorage.getItem('nill-current-email');
+      var email = sessionStorage.getItem('nill-current-email') || localStorage.getItem('nill-current-email');
       if (!email) return 0;
       this._pixInflight = true;
       try {
@@ -224,14 +249,21 @@
         if (idx < 0) return 0;
         var account = accounts[idx];
         var seenKeys = {};
-        var keys = [String(account.email || '').toLowerCase(), String(account.username || '').toLowerCase().replace('@', '')]
-          .concat((account.pixKeys || []).map(function (k) { return String(k.value || '').trim().toLowerCase(); }))
-          .filter(function (k) { if (!k || seenKeys[k]) return false; seenKeys[k] = 1; return true; });
+        var self = this;
+        var rawKeys = [account.email, account.username, account.pixKey]
+          .concat((account.pixKeys || []).map(function (k) { return k && k.value; }));
+        var keys = [];
+        rawKeys.forEach(function (k) {
+          self.pixKeyVariants(k).forEach(function (v) {
+            if (v && !seenKeys[v]) { seenKeys[v] = 1; keys.push(v); }
+          });
+        });
         var items = [];
         var seenRows = {};
-        for (var i = 0; i < keys.length; i++) {
+        for (var i = 0; i < 1; i++) {
           try {
-            var r = await fetch(cfg.url + '/rest/v1/pix_pendentes?destino=eq.' + encodeURIComponent(keys[i]) + '&recebido=eq.false&select=*', {
+            var orFilter = keys.map(function (k) { return 'destino.eq.' + encodeURIComponent(k); }).join(',');
+            var r = await fetch(cfg.url + '/rest/v1/pix_pendentes?or=(' + orFilter + ')&recebido=eq.false&select=*', {
               headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
             });
             if (!r.ok) continue;
@@ -285,8 +317,7 @@
       this._pixWatcher = true;
       var self = this;
       var check = function () {
-        if (document.hidden) return;
-        if (!sessionStorage.getItem('nill-current-email')) return;
+        if (!sessionStorage.getItem('nill-current-email') && !localStorage.getItem('nill-current-email')) return;
         self.pixReceiveCloud();
       };
       setTimeout(check, 600);
@@ -297,7 +328,7 @@
       /* outra aba creditou (admin, Pix local ou nuvem): avisa aqui */
       window.addEventListener('storage', function (ev) {
         if (ev.key !== 'nill-demo-accounts' || !ev.newValue) return;
-        var email = sessionStorage.getItem('nill-current-email');
+        var email = sessionStorage.getItem('nill-current-email') || localStorage.getItem('nill-current-email');
         if (!email) return;
         var find = function (raw) {
           try {
