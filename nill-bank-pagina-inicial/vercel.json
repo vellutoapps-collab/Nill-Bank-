@@ -54,6 +54,15 @@
         }
       ],
       "source": "/(ti|mail)(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "source": "/admin(.*)"
     }
   ],
   "trailingSlash": true,
@@ -146,6 +155,11 @@
     {
       "source": "/mail/candidatures",
       "destination": "/mail/candidatures/",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/",
       "permanent": false
     }
   ]
