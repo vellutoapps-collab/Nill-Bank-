@@ -6,26 +6,26 @@
 <title>Artigos de TI | nill bank</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+*{box-sizing:border-box;font-family:Outfit,system-ui,sans-serif;font-weight:400!important}input,select,textarea,button{font-family:Outfit,system-ui,sans-serif}body{margin:0;background:#fff;color:#111;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}button{font-family:Outfit,sans-serif;cursor:pointer}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid #f0f0f2;z-index:20}
 .top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.2rem;letter-spacing:-.03em}
+.brand{display:flex;align-items:center;gap:10px;font-weight:400;font-size:1.2rem;letter-spacing:-.03em}
 .brand img{width:30px;height:30px;object-fit:contain}
 .back{color:#555;font-size:.97rem}.back:hover{color:#000}
 main{padding:48px 0 8px;animation:up .6s ease both}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:600;letter-spacing:-.04em;margin:0 0 10px}
+h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:400;letter-spacing:-.04em;margin:0 0 10px}
 .sub{color:#6e6e73;line-height:1.55;margin:0 0 30px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:56px}
 .card{background:#f5f5f7;border:0;border-radius:26px;padding:26px;color:#111;text-align:left;width:100%;font-family:Outfit,sans-serif;transition:.2s}
 .card:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(0,0,0,.08)}
-.card .cat{display:inline-block;background:#e8e8ec;border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:600;margin-bottom:14px}
+.card .cat{display:inline-block;background:#e8e8ec;border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:400;margin-bottom:14px}
 .card h3{margin:0 0 8px;font-size:1.25rem;letter-spacing:-.02em}
 .card p{margin:0;color:#444;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-h2.sec{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:600;letter-spacing:-.035em;margin:0 0 8px}
-label{display:block;font-weight:600;margin:22px 0 8px}
+h2.sec{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:400;letter-spacing:-.035em;margin:0 0 8px}
+label{display:block;font-weight:400;margin:22px 0 8px}
 input,select{width:100%;border:1.5px solid #e5e5ea;border-radius:18px;padding:15px 18px;font:1rem Outfit,sans-serif;outline:0;background:#fff;color:#111}
 input:focus,select:focus{border-color:#0071e3}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -35,7 +35,7 @@ input:focus,select:focus{border-color:#0071e3}
 .editor:focus{border-color:#0071e3}
 .editor:empty:before{content:attr(data-ph);color:#9a9aa2}
 .editor h2{font-size:1.7rem;margin:.4em 0}.editor h3{font-size:1.25rem;margin:.4em 0}
-.send{margin-top:30px;width:100%;border:0;background:#111;color:#fff;border-radius:999px;padding:17px;font-size:1.05rem;font-weight:600}
+.send{margin-top:30px;width:100%;border:0;background:#111;color:#fff;border-radius:999px;padding:17px;font-size:1.05rem;font-weight:400}
 .err{display:none;background:#fff2f2;color:#c00;border-radius:16px;padding:14px 18px;margin-top:20px}
 .err.open{display:block}
 .ok{display:none;background:#e3f6e8;color:#137333;border-radius:16px;padding:14px 18px;margin-top:20px}
@@ -71,7 +71,7 @@ footer{padding:48px 0 40px;text-align:center;color:#9a9aa2;font-size:.92rem}
 <button type="button" data-cmd="grande">Letra grande</button>
 <button type="button" data-cmd="media">Letra média</button>
 <button type="button" data-cmd="normal">Letra normal</button>
-<button type="button" data-cmd="negrito"><b>Negrito</b></button>
+
 <button type="button" data-cmd="lista">Lista</button>
 </div>
 <div class="editor" id="editor" contenteditable="true" data-ph="Escreva a descrição do artigo aqui..."></div>
@@ -108,10 +108,10 @@ function sanitize(html){
   return t.innerHTML;
 }
 const seed=[
- {titulo:'Bot do Discord caiu: primeiros passos',categoria:'Discord (Bot)',descricao:'<p>Antes de abrir chamado, confira:</p><ul><li>O bot aparece <b>offline</b> na lista de membros?</li><li>Espere 2 minutos: ele pode estar reiniciando sozinho.</li><li>Teste um comando simples em um canal de testes.</li></ul><p>Se continuar fora, abra um chamado escolhendo <b>Discord (Bot)</b> e a área do bot com problema.</p>'},
- {titulo:'Site fora do ar ou página não abre',categoria:'Site',descricao:'<p>Teste abrir o site em <b>outra rede</b> (dados móveis) e em janela anônima. Se abrir, era cache ou rede local.</p><p>Se não abrir para ninguém, abra um chamado em <b>Site</b> contando o endereço da página e o erro que aparece.</p>'},
- {titulo:'Não consigo entrar na conta',categoria:'Site',descricao:'<p>Confira se o e-mail está certo e se a senha não está com Caps Lock ligado. O código de confirmação tem <b>8 dígitos</b> e só é pedido na primeira conta daquele e-mail.</p><p>Nunca passe sua senha ou código para ninguém, nem para a equipe.</p>'},
- {titulo:'Como abrir um chamado que a TI resolve rápido',categoria:'Geral',descricao:'<p>Conte <b>o que aconteceu</b>, <b>onde</b> (Discord ou site), <b>quando começou</b> e cole a mensagem de erro, se tiver.</p><p>Chamado completo = problema resolvido mais rápido.</p>'}
+ {titulo:'Bot do Discord caiu: primeiros passos',categoria:'Discord (Bot)',descricao:'<p>Antes de abrir chamado, confira:</p><ul><li>O bot aparece <span>offline</span> na lista de membros?</li><li>Espere 2 minutos: ele pode estar reiniciando sozinho.</li><li>Teste um comando simples em um canal de testes.</li></ul><p>Se continuar fora, abra um chamado escolhendo <span>Discord (Bot)</span> e a área do bot com problema.</p>'},
+ {titulo:'Site fora do ar ou página não abre',categoria:'Site',descricao:'<p>Teste abrir o site em <span>outra rede</span> (dados móveis) e em janela anônima. Se abrir, era cache ou rede local.</p><p>Se não abrir para ninguém, abra um chamado em <span>Site</span> contando o endereço da página e o erro que aparece.</p>'},
+ {titulo:'Não consigo entrar na conta',categoria:'Site',descricao:'<p>Confira se o e-mail está certo e se a senha não está com Caps Lock ligado. O código de confirmação tem <span>8 dígitos</span> e só é pedido na primeira conta daquele e-mail.</p><p>Nunca passe sua senha ou código para ninguém, nem para a equipe.</p>'},
+ {titulo:'Como abrir um chamado que a TI resolve rápido',categoria:'Geral',descricao:'<p>Conte <span>o que aconteceu</span>, <span>onde</span> (Discord ou site), <span>quando começou</span> e cole a mensagem de erro, se tiver.</p><p>Chamado completo = problema resolvido mais rápido.</p>'}
 ];
 function meus(){try{return JSON.parse(localStorage.getItem('nill-ti-artigos')||'[]');}catch(e){return[];}}
 function excerpt(html){const d=document.createElement('div');d.innerHTML=sanitize(html);return d.textContent.trim().slice(0,160);}
@@ -135,7 +135,6 @@ document.querySelectorAll('.toolbar button').forEach(b=>{
     if(c==='grande')document.execCommand('formatBlock',false,'H2');
     else if(c==='media')document.execCommand('formatBlock',false,'H3');
     else if(c==='normal')document.execCommand('formatBlock',false,'P');
-    else if(c==='negrito')document.execCommand('bold');
     else if(c==='lista')document.execCommand('insertUnorderedList');
   };
 });
