@@ -262,6 +262,13 @@ const $=selector=>document.querySelector(selector);
 const money=value=>Number(value).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastTimer;
+window.addEventListener('nill-pix-recebido',()=>{
+  try{
+    const list=JSON.parse(localStorage.getItem('nill-demo-accounts')||'[]');
+    const i=list.findIndex(item=>String(item.email||'').toLowerCase()===String(email||'').toLowerCase());
+    if(i>=0){account=list[i];account.balance=Number(account.balance??1678);account.pixKeys=account.pixKeys||[];account.transactions=account.transactions||[];renderAmount(false);}
+  }catch(e){}
+});
 const toast=message=>{
   const el=$('#toast');el.textContent=message;el.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);

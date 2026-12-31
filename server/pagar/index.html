@@ -188,6 +188,7 @@ const renderHistory=()=>{
   $('#history').innerHTML=rows.length?rows.map(t=>`<div class="hist-row"><span>${esc(t.description||'Conta paga')}<small>${new Date(t.date||Date.now()).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</small></span><strong>− ${money(t.amount)}</strong></div>`).join(''):'<div class="empty">Nenhuma conta paga ainda. A primeira aparece aqui.</div>';
 };
 renderBalance();renderHistory();
+window.addEventListener('nill-pix-recebido',()=>{freshAccount();renderBalance();renderHistory();});
 document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelector('[name=amount]').value=Number(b.dataset.value).toLocaleString('pt-BR',{minimumFractionDigits:2});
 }));

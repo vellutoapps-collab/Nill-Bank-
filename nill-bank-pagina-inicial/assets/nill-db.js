@@ -179,43 +179,140 @@
       });
       return r.ok;
     },
+    _pixInflight: false,
+    _pixWatcher: false,
+    pixToast: function (message) {
+      try {
+        var el = document.getElementById('nill-pix-toast');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'nill-pix-toast';
+          el.setAttribute('role', 'status');
+          el.setAttribute('aria-live', 'polite');
+          el.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:99999;background:#111;color:#fff;padding:14px 20px;border-radius:999px;font:500 15px Outfit,system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:min(92vw,480px);text-align:center';
+          document.body.appendChild(el);
+        }
+        el.textContent = message;
+        requestAnimationFrame(function () { el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)'; });
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () { el.style.opacity = '0'; el.style.transform = 'translate(-50%,16px)'; }, 4200);
+      } catch (e) {}
+    },
+    _pixNotify: function (items, balance, source) {
+      if (!items || !items.length) return;
+      var total = items.reduce(function (s, i) { return s + Number(i.amount || 0); }, 0);
+      var money = function (v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+      var from = items.length === 1 && items[0].from ? ' de ' + items[0].from : '';
+      this.pixToast('Pix recebido: +' + money(total) + from);
+      try {
+        window.dispatchEvent(new CustomEvent('nill-pix-recebido', {
+          detail: { count: items.length, total: total, items: items, balance: balance, source: source || 'cloud' }
+        }));
+      } catch (e) {}
+    },
     pixReceiveCloud: async function () {
+      if (this._pixInflight) return 0;
       var cfg = this.config();
-      if (!cfg) return 0;
+      if (!cfg || !this.configured()) return 0;
       var email = sessionStorage.getItem('nill-current-email');
       if (!email) return 0;
-      var accounts = [];
-      try { accounts = JSON.parse(localStorage.getItem('nill-demo-accounts') || '[]'); } catch (e) {}
-      var idx = accounts.findIndex(function (a) { return String(a.email || '').toLowerCase() === String(email).toLowerCase(); });
-      if (idx < 0) return 0;
-      var account = accounts[idx];
-      var keys = [String(account.email || '').toLowerCase(), String(account.username || '').toLowerCase().replace('@', '')]
-        .concat((account.pixKeys || []).map(function (k) { return String(k.value || '').trim().toLowerCase(); }))
-        .filter(Boolean);
-      var total = 0;
-      for (var i = 0; i < keys.length; i++) {
-        try {
-          var r = await fetch(cfg.url + '/rest/v1/pix_pendentes?destino=eq.' + encodeURIComponent(keys[i]) + '&recebido=eq.false&select=*', {
-            headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
-          });
-          if (!r.ok) continue;
-          var rows = await r.json();
-          for (var j = 0; j < rows.length; j++) {
-            var row = rows[j];
-            account.balance = Math.round((Number(account.balance || 0) + Number(row.valor || 0)) * 100) / 100;
-            account.transactions = account.transactions || [];
-            account.transactions.push({ type: 'Pix recebido', recipient: row.de || '', amount: Number(row.valor || 0), description: row.descricao || '', direction: 'in', date: Date.now() });
-            total++;
-            await fetch(cfg.url + '/rest/v1/pix_pendentes?id=eq.' + row.id, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, Prefer: 'return=minimal' },
-              body: JSON.stringify({ recebido: true })
+      this._pixInflight = true;
+      try {
+        var accounts = [];
+        try { accounts = JSON.parse(localStorage.getItem('nill-demo-accounts') || '[]'); } catch (e) {}
+        var idx = accounts.findIndex(function (a) { return String(a.email || '').toLowerCase() === String(email).toLowerCase(); });
+        if (idx < 0) return 0;
+        var account = accounts[idx];
+        var seenKeys = {};
+        var keys = [String(account.email || '').toLowerCase(), String(account.username || '').toLowerCase().replace('@', '')]
+          .concat((account.pixKeys || []).map(function (k) { return String(k.value || '').trim().toLowerCase(); }))
+          .filter(function (k) { if (!k || seenKeys[k]) return false; seenKeys[k] = 1; return true; });
+        var items = [];
+        var seenRows = {};
+        for (var i = 0; i < keys.length; i++) {
+          try {
+            var r = await fetch(cfg.url + '/rest/v1/pix_pendentes?destino=eq.' + encodeURIComponent(keys[i]) + '&recebido=eq.false&select=*', {
+              headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
             });
+            if (!r.ok) continue;
+            var rows = await r.json();
+            for (var j = 0; j < rows.length; j++) {
+              var row = rows[j];
+              if (seenRows[row.id]) continue;
+              seenRows[row.id] = 1;
+              /* reserva a linha antes de creditar: outra aba/aparelho
+                 não credita o mesmo Pix de novo */
+              var claim = await fetch(cfg.url + '/rest/v1/pix_pendentes?id=eq.' + encodeURIComponent(row.id) + '&recebido=eq.false', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, Prefer: 'return=representation' },
+                body: JSON.stringify({ recebido: true })
+              });
+              if (!claim.ok) continue;
+              var claimed = null;
+              try { claimed = await claim.json(); } catch (e) {}
+              if (!Array.isArray(claimed) || !claimed.length) continue;
+              account.balance = Math.round((Number(account.balance || 0) + Number(row.valor || 0)) * 100) / 100;
+              account.transactions = account.transactions || [];
+              account.transactions.push({ type: 'Pix recebido', recipient: row.de || '', amount: Number(row.valor || 0), description: row.descricao || '', direction: 'in', date: Date.now() });
+              items.push({ amount: Number(row.valor || 0), from: row.de || '', description: row.descricao || '' });
+            }
+          } catch (e) {}
+        }
+        if (items.length) {
+          /* relê antes de salvar pra não apagar mudança de outra aba */
+          var fresh = [];
+          try { fresh = JSON.parse(localStorage.getItem('nill-demo-accounts') || '[]'); } catch (e) {}
+          var fIdx = fresh.findIndex(function (a) { return String(a.email || '').toLowerCase() === String(email).toLowerCase(); });
+          if (fIdx >= 0 && fresh[fIdx] !== account) {
+            var base = fresh[fIdx];
+            var added = items.reduce(function (s, it) { return s + it.amount; }, 0);
+            base.balance = Math.round((Number(base.balance || 0) + added) * 100) / 100;
+            base.transactions = (base.transactions || []).concat(account.transactions.slice(-items.length));
+            accounts = fresh; account = base;
           }
-        } catch (e) {}
+          localStorage.setItem('nill-demo-accounts', JSON.stringify(accounts));
+          this._pixNotify(items, account.balance, 'cloud');
+        }
+        return items.length;
+      } finally {
+        this._pixInflight = false;
       }
-      if (total) localStorage.setItem('nill-demo-accounts', JSON.stringify(accounts));
-      return total;
+    },
+    /* Pix recebido atualiza sozinho: confere a nuvem a cada 6s
+       (e ao voltar pra aba), sem precisar dar refresh */
+    startPixWatcher: function () {
+      if (this._pixWatcher) return;
+      this._pixWatcher = true;
+      var self = this;
+      var check = function () {
+        if (document.hidden) return;
+        if (!sessionStorage.getItem('nill-current-email')) return;
+        self.pixReceiveCloud();
+      };
+      setTimeout(check, 600);
+      setInterval(check, 6000);
+      document.addEventListener('visibilitychange', check);
+      window.addEventListener('focus', check);
+      window.addEventListener('online', check);
+      /* outra aba creditou (admin, Pix local ou nuvem): avisa aqui */
+      window.addEventListener('storage', function (ev) {
+        if (ev.key !== 'nill-demo-accounts' || !ev.newValue) return;
+        var email = sessionStorage.getItem('nill-current-email');
+        if (!email) return;
+        var find = function (raw) {
+          try {
+            var list = JSON.parse(raw || '[]');
+            return list.find(function (a) { return String(a.email || '').toLowerCase() === String(email).toLowerCase(); }) || null;
+          } catch (e) { return null; }
+        };
+        var before = find(ev.oldValue), after = find(ev.newValue);
+        if (!after) return;
+        var diff = Math.round((Number(after.balance || 0) - Number(before ? before.balance || 0 : 0)) * 100) / 100;
+        if (diff <= 0) return;
+        var txs = (after.transactions || []).filter(function (t) { return t.direction === 'in'; });
+        var last = txs[txs.length - 1] || {};
+        self._pixNotify([{ amount: diff, from: last.recipient || '', description: last.description || '' }], after.balance, 'storage');
+      });
     },
     signOut: function () { localStorage.removeItem(SESSION_KEY); },
     ensureSession: async function () {
@@ -301,4 +398,5 @@
   };
 
   window.NillDB = NillDB;
+  NillDB.startPixWatcher();
 })();
