@@ -235,17 +235,26 @@
         }));
       } catch (e) {}
     },
+    /* e-mail da conta neste aparelho: sessao atual ou conta lembrada
+       (quem so reabriu o site sem logar de novo tambem recebe) */
+    _pixCurrentEmail: function () {
+      var email = sessionStorage.getItem('nill-current-email') || localStorage.getItem('nill-current-email') || '';
+      if (!email) {
+        try { email = (JSON.parse(localStorage.getItem('nill-remembered') || 'null') || {}).email || ''; } catch (e) {}
+      }
+      return String(email || '').trim().toLowerCase();
+    },
     pixReceiveCloud: async function () {
       if (this._pixInflight) return 0;
       var cfg = this.config();
       if (!cfg || !this.configured()) return 0;
-      var email = sessionStorage.getItem('nill-current-email') || localStorage.getItem('nill-current-email');
+      var email = this._pixCurrentEmail();
       if (!email) return 0;
       this._pixInflight = true;
       try {
         var accounts = [];
         try { accounts = JSON.parse(localStorage.getItem('nill-demo-accounts') || '[]'); } catch (e) {}
-        var idx = accounts.findIndex(function (a) { return String(a.email || '').toLowerCase() === String(email).toLowerCase(); });
+        var idx = accounts.findIndex(function (a) { return String(a.email || '').trim().toLowerCase() === email; });
         if (idx < 0) return 0;
         var account = accounts[idx];
         var seenKeys = {};
@@ -266,8 +275,20 @@
             var r = await fetch(cfg.url + '/rest/v1/pix_pendentes?or=(' + orFilter + ')&recebido=eq.false&select=*', {
               headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
             });
-            if (!r.ok) continue;
-            var rows = await r.json();
+            var rows = r.ok ? await r.json() : [];
+            if (!Array.isArray(rows) || !rows.length) {
+              /* reserva: busca chave por chave (e-mail incluso), caso o
+                 or= tropece em alguma chave com caractere especial */
+              rows = [];
+              for (var q = 0; q < keys.length; q++) {
+                try {
+                  var rq = await fetch(cfg.url + '/rest/v1/pix_pendentes?destino=eq.' + encodeURIComponent(keys[q]) + '&recebido=eq.false&select=*', {
+                    headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
+                  });
+                  if (rq.ok) rows = rows.concat(await rq.json());
+                } catch (e) {}
+              }
+            }
             for (var j = 0; j < rows.length; j++) {
               var row = rows[j];
               if (seenRows[row.id]) continue;
@@ -294,7 +315,7 @@
           /* relê antes de salvar pra não apagar mudança de outra aba */
           var fresh = [];
           try { fresh = JSON.parse(localStorage.getItem('nill-demo-accounts') || '[]'); } catch (e) {}
-          var fIdx = fresh.findIndex(function (a) { return String(a.email || '').toLowerCase() === String(email).toLowerCase(); });
+          var fIdx = fresh.findIndex(function (a) { return String(a.email || '').trim().toLowerCase() === email; });
           if (fIdx >= 0 && fresh[fIdx] !== account) {
             var base = fresh[fIdx];
             var added = items.reduce(function (s, it) { return s + it.amount; }, 0);
@@ -317,7 +338,7 @@
       this._pixWatcher = true;
       var self = this;
       var check = function () {
-        if (!sessionStorage.getItem('nill-current-email') && !localStorage.getItem('nill-current-email')) return;
+        if (!self._pixCurrentEmail()) return;
         self.pixReceiveCloud();
       };
       setTimeout(check, 600);
@@ -333,7 +354,7 @@
         var find = function (raw) {
           try {
             var list = JSON.parse(raw || '[]');
-            return list.find(function (a) { return String(a.email || '').toLowerCase() === String(email).toLowerCase(); }) || null;
+            return list.find(function (a) { return String(a.email || '').trim().toLowerCase() === email; }) || null;
           } catch (e) { return null; }
         };
         var before = find(ev.oldValue), after = find(ev.newValue);
