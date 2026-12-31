@@ -1,4 +1,4 @@
-// Vercel Serverless Function: Theo com IA de verdade (suporte e TI).
+// Vercel Serverless Function: Theo com IA de verdade (suporte, TI e Operacao de IA).
 // A chave da Groq fica SO na variavel de ambiente da Vercel:
 //   Settings > Environment Variables > GROQ_API_KEY
 // Nunca cole a chave aqui, no site ou no chat: o repo e publico.
@@ -39,6 +39,16 @@ const SISTEMA_TI = BASE + ' ' + [
   'Nunca peca para colar chave de API no codigo do site: chave so em variavel de ambiente.'
 ].join(' ');
 
+const SISTEMA_IA = BASE + ' ' + [
+  'Voce atende no Departamento de Operacao de IA, ajudando a equipe com o proprio Theo:',
+  'Theo no Discord (bot caiu, nao responde, permissoes), Theo no site, respostas erradas',
+  'e treinamento. Ajude a diagnosticar com passos simples antes de abrir chamado.',
+  'Resposta errada: peca a pergunta feita e a resposta dada, e mande abrir chamado em',
+  '/setor/ia/abrir-chamado/ em Respostas ou treinamento.',
+  'Artigos de ajuda ficam em /setor/ia/criar-artigos/.',
+  'Nunca peca para colar chave de API no codigo do site: chave so em variavel de ambiente.'
+].join(' ');
+
 // Freio simples por IP (vale por instancia da funcao): evita torrar a cota.
 const hits = new Map();
 function rateLimited(ip) {
@@ -61,7 +71,7 @@ module.exports = async (req, res) => {
   if (rateLimited(ip)) return res.status(429).json({ error: 'rate' });
 
   const body = typeof req.body === 'string' ? safeParse(req.body) : (req.body || {});
-  const sistema = body.context === 'ti' ? SISTEMA_TI : SISTEMA_SUPORTE;
+  const sistema = body.context === 'ti' ? SISTEMA_TI : body.context === 'ia' ? SISTEMA_IA : SISTEMA_SUPORTE;
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
   const messages = [{ role: 'system', content: sistema }];
   for (const m of history) {

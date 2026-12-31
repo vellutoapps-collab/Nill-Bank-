@@ -63,6 +63,26 @@
       "source": "/setor/marketing",
       "destination": "/setor/marketing/",
       "permanent": false
+    },
+    {
+      "source": "/setor/seguranca",
+      "destination": "/setor/seguranca/",
+      "permanent": false
+    },
+    {
+      "source": "/setor/lounge",
+      "destination": "/setor/lounge/",
+      "permanent": false
+    },
+    {
+      "source": "/setor/executivo",
+      "destination": "/setor/executivo/",
+      "permanent": false
+    },
+    {
+      "source": "/setor/ia",
+      "destination": "/setor/ia/",
+      "permanent": false
     }
   ]
 }

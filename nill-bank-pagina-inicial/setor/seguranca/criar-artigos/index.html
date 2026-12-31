@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="/assets/favicon.ico" sizes="48x48"/><link rel="icon" type="image/png" href="/assets/favicon.png"/>
+<title>Artigos de Segurança | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;font-family:Outfit,system-ui,sans-serif;font-weight:400!important}input,select,textarea,button{font-family:Outfit,system-ui,sans-serif}body{margin:0;background:#fff;color:#111;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font-family:Outfit,sans-serif;cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid #f0f0f2;z-index:20}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:400;font-size:1.2rem;letter-spacing:-.03em}
+.brand img{width:30px;height:30px;object-fit:contain}
+.back{color:#555;font-size:.97rem}.back:hover{color:#000}
+main{padding:48px 0 8px;animation:up .6s ease both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:400;letter-spacing:-.04em;margin:0 0 10px}
+.sub{color:#6e6e73;line-height:1.55;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:56px}
+.card{background:#f5f5f7;border:0;border-radius:26px;padding:26px;color:#111;text-align:left;width:100%;font-family:Outfit,sans-serif;transition:.2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(0,0,0,.08)}
+.card .cat{display:inline-block;background:#e8e8ec;border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:400;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:1.25rem;letter-spacing:-.02em}
+.card p{margin:0;color:#444;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+h2.sec{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:400;letter-spacing:-.035em;margin:0 0 8px}
+label{display:block;font-weight:400;margin:22px 0 8px}
+input,select{width:100%;border:1.5px solid #e5e5ea;border-radius:18px;padding:15px 18px;font:1rem Outfit,sans-serif;outline:0;background:#fff;color:#111}
+input:focus,select:focus{border-color:#0071e3}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.toolbar button{border:1.5px solid #e5e5ea;background:#fafafa;border-radius:999px;padding:10px 18px;font-size:.94rem}
+.toolbar button:hover{border-color:#111}
+.editor{border:1.5px solid #e5e5ea;border-radius:20px;padding:18px;min-height:180px;line-height:1.65;outline:0}
+.editor:focus{border-color:#0071e3}
+.editor:empty:before{content:attr(data-ph);color:#9a9aa2}
+.editor h2{font-size:1.7rem;margin:.4em 0}.editor h3{font-size:1.25rem;margin:.4em 0}
+.send{margin-top:30px;width:100%;border:0;background:#111;color:#fff;border-radius:999px;padding:17px;font-size:1.05rem;font-weight:400}
+.err{display:none;background:#fff2f2;color:#c00;border-radius:16px;padding:14px 18px;margin-top:20px}
+.err.open{display:block}
+.ok{display:none;background:#e3f6e8;color:#137333;border-radius:16px;padding:14px 18px;margin-top:20px}
+.ok.open{display:block}
+footer{padding:48px 0 40px;text-align:center;color:#9a9aa2;font-size:.92rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:end center;z-index:50}
+.modal.open{display:grid}
+.sheet{background:#fff;width:min(760px,100%);max-height:88dvh;overflow-y:auto;border-radius:28px 28px 0 0;padding:30px 26px 40px;animation:up .35s ease both}
+@media(min-width:700px){.modal{place-items:center;padding:24px}.sheet{border-radius:28px}}
+.sheet .x{float:right;width:38px;height:38px;border:0;border-radius:50%;background:#f5f5f7}
+.sheet h2{margin:0 44px 6px 0;letter-spacing:-.03em}
+.sheet .cat{color:#6e6e73;font-size:.9rem;margin-bottom:18px}
+.sheet .body{line-height:1.65;color:#222}
+.sheet .body h2{font-size:1.6rem}.sheet .body h3{font-size:1.2rem}
+@media(max-width:640px){.wrap{padding:0 16px}main{padding-top:36px}}
+</style></head><body>
+<header><div class="wrap top">
+<a class="brand" href="/"><img src="/assets/nill-simbolo-preto.png" alt=""/>nill bank</a>
+<a class="back" href="/setor/seguranca/">← Voltar pra Segurança</a>
+</div></header>
+<main class="wrap">
+<h1>Artigos de Segurança</h1>
+<p class="sub">Todos os artigos do Departamento de Segurança. Eles aparecem também na página inicial do setor.</p>
+<div class="grid" id="lista"></div>
+
+<h2 class="sec">Criar um artigo</h2>
+<p class="sub">Escreve do seu jeito: dá pra deixar letra grande, letra média e negrito na descrição.</p>
+<form id="form" novalidate>
+<label for="titulo">Titulo do Artigo</label>
+<input id="titulo" placeholder="Ex.: Recebi uma mensagem suspeita, e agora?"/>
+<label>Descrição do Artigo</label>
+<div class="toolbar">
+<button type="button" data-cmd="grande">Letra grande</button>
+<button type="button" data-cmd="media">Letra média</button>
+<button type="button" data-cmd="normal">Letra normal</button>
+
+<button type="button" data-cmd="lista">Lista</button>
+</div>
+<div class="editor" id="editor" contenteditable="true" data-ph="Escreva a descrição do artigo aqui..."></div>
+<label for="categoria">Categoria</label>
+<select id="categoria">
+<option value="">Selecione a categoria</option>
+<option>Denúncias</option>
+<option>Golpes</option>
+<option>Conta</option>
+<option>Privacidade</option>
+<option>Geral</option>
+</select>
+<div class="err" id="err"></div>
+<div class="ok" id="ok"></div>
+<button class="send" type="submit">Publicar artigo</button>
+</form>
+</main>
+<footer>nill bank · Departamento de Segurança</footer>
+
+<div class="modal" id="modal"><div class="sheet">
+<button class="x" id="modalClose" aria-label="Fechar">✕</button>
+<h2 id="mTitle"></h2><div class="cat" id="mCat"></div><div class="body" id="mBody"></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sanitize(html){
+  const t=document.createElement('template');t.innerHTML=String(html||'');
+  const ok=['B','STRONG','I','EM','BR','P','H2','H3','UL','OL','LI','DIV','SPAN'];
+  (function walk(n){[...n.childNodes].forEach(c=>{
+    if(c.nodeType===1){if(!ok.includes(c.tagName)){c.replaceWith(...c.childNodes);return;}
+      [...c.attributes].forEach(a=>c.removeAttribute(a.name));walk(c);}
+    else if(c.nodeType!==3)c.remove();});})(t.content);
+  return t.innerHTML;
+}
+const seed=[
+ {titulo:'Nunca passe senha ou código pra ninguém',categoria:'Conta',descricao:'<p>A equipe da nill <span>nunca</span> pede sua senha nem o código de 8 dígitos do e-mail. Nem no Discord, nem no site, nem por mensagem.</p><p>Se alguém pedir, é golpe: não passe, tire print e abra um chamado de <span>Denúncia</span> aqui.</p>'},
+ {titulo:'Mensagem suspeita ou golpe: o que fazer',categoria:'Golpes',descricao:'<p>Não clique em link estranho e não baixe arquivo de quem você não conhece, mesmo se a pessoa disser que é da equipe.</p><p>Guarde o <span>print</span> e o nome de quem mandou, e abra um chamado em <span>Golpe ou fraude</span>.</p>'},
+ {titulo:'Acho que entraram na minha conta',categoria:'Conta',descricao:'<p>Troque a senha na hora e saia de todos os aparelhos, se der. Depois abra um chamado em <span>Conta invadida ou suspeita</span> contando o que mudou na conta.</p><p>Não apague as mensagens: elas ajudam a equipe a entender o que aconteceu.</p>'},
+ {titulo:'Como denunciar do jeito certo',categoria:'Denúncias',descricao:'<p>Conta <span>quem</span> fez, <span>o que</span> aconteceu, <span>quando</span> e <span>onde</span> (Discord, site ou outro lugar).</p><p>Print ajuda muito. Denúncia completa = caso resolvido mais rápido.</p>'}
+];
+function meus(){try{return JSON.parse(localStorage.getItem('nill-seguranca-artigos')||'[]');}catch(e){return[];}}
+function excerpt(html){const d=document.createElement('div');d.innerHTML=sanitize(html);return d.textContent.trim().slice(0,160);}
+function render(){
+  const box=$('#lista');box.innerHTML='';
+  [...meus(),...seed].forEach(a=>{
+    const b=document.createElement('button');b.className='card';
+    b.innerHTML='<span class="cat">'+esc(a.categoria||'Geral')+'</span><h3>'+esc(a.titulo)+'</h3><p>'+esc(excerpt(a.descricao))+'</p>';
+    b.onclick=()=>{$('#mTitle').textContent=a.titulo;$('#mCat').textContent=a.categoria||'Geral';$('#mBody').innerHTML=sanitize(a.descricao);$('#modal').classList.add('open');};
+    box.appendChild(b);
+  });
+}
+render();
+$('#modalClose').onclick=()=>$('#modal').classList.remove('open');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.target.classList.remove('open');});
+document.querySelectorAll('.toolbar button').forEach(b=>{
+  b.addEventListener('mousedown',e=>e.preventDefault());
+  b.onclick=()=>{
+    $('#editor').focus();
+    const c=b.dataset.cmd;
+    if(c==='grande')document.execCommand('formatBlock',false,'H2');
+    else if(c==='media')document.execCommand('formatBlock',false,'H3');
+    else if(c==='normal')document.execCommand('formatBlock',false,'P');
+    else if(c==='lista')document.execCommand('insertUnorderedList');
+  };
+});
+$('#form').onsubmit=e=>{
+  e.preventDefault();
+  const titulo=$('#titulo').value.trim();
+  const descricao=sanitize($('#editor').innerHTML);
+  const texto=$('#editor').textContent.trim();
+  const categoria=$('#categoria').value;
+  let erro='';
+  if(!titulo)erro='Preenche o titulo do artigo.';
+  else if(!texto)erro='Escreve a descrição do artigo.';
+  else if(!categoria)erro='Selecione a categoria.';
+  $('#err').textContent=erro;$('#err').classList.toggle('open',!!erro);
+  if(erro)return;
+  const lista=meus();lista.unshift({titulo,descricao,categoria,criadoEm:new Date().toISOString()});
+  try{localStorage.setItem('nill-seguranca-artigos',JSON.stringify(lista));}catch(err){}
+  render();
+  $('#titulo').value='';$('#editor').innerHTML='';$('#categoria').value='';
+  $('#ok').textContent='Artigo publicado! Ele já aparece na lista aqui em cima e na página do setor.';
+  $('#ok').classList.add('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+</script></body></html>
