@@ -58,6 +58,11 @@
       "source": "/setor/ti",
       "destination": "/setor/ti/",
       "permanent": false
+    },
+    {
+      "source": "/setor/marketing",
+      "destination": "/setor/marketing/",
+      "permanent": false
     }
   ]
 }
