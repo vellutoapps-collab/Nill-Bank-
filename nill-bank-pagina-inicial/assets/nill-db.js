@@ -248,83 +248,75 @@
       if (this._pixInflight) return 0;
       var cfg = this.config();
       if (!cfg || !this.configured()) return 0;
-      var email = this._pixCurrentEmail();
-      if (!email) return 0;
       this._pixInflight = true;
       try {
         var accounts = [];
         try { accounts = JSON.parse(localStorage.getItem('nill-demo-accounts') || '[]'); } catch (e) {}
-        var idx = accounts.findIndex(function (a) { return String(a.email || '').trim().toLowerCase() === email; });
-        if (idx < 0) return 0;
-        var account = accounts[idx];
-        var seenKeys = {};
+        if (!Array.isArray(accounts) || !accounts.length) return 0;
         var self = this;
-        var rawKeys = [account.email, account.username, account.pixKey]
-          .concat((account.pixKeys || []).map(function (k) { return k && k.value; }));
+        /* mapa chave -> conta: credita a conta dona da chave, mesmo se
+           a sessao/conta lembrada apontar pra outro e-mail neste aparelho */
+        var keyToAccount = {};
         var keys = [];
-        rawKeys.forEach(function (k) {
-          self.pixKeyVariants(k).forEach(function (v) {
-            if (v && !seenKeys[v]) { seenKeys[v] = 1; keys.push(v); }
+        accounts.forEach(function (account, ai) {
+          var rawKeys = [account.email, account.username, account.pixKey]
+            .concat((account.pixKeys || []).map(function (k) { return k && k.value; }));
+          rawKeys.forEach(function (k) {
+            self.pixKeyVariants(k).forEach(function (v) {
+              if (v && !(v in keyToAccount)) { keyToAccount[v] = ai; keys.push(v); }
+            });
           });
         });
+        if (!keys.length) return 0;
+        var rows = [];
+        try {
+          var orFilter = keys.map(function (k) { return 'destino.eq.' + encodeURIComponent(k); }).join(',');
+          var r = await fetch(cfg.url + '/rest/v1/pix_pendentes?or=(' + orFilter + ')&recebido=eq.false&select=*', {
+            headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
+          });
+          rows = r.ok ? await r.json() : [];
+        } catch (e) { rows = []; }
+        if (!Array.isArray(rows) || !rows.length) {
+          rows = [];
+          for (var q = 0; q < keys.length; q++) {
+            try {
+              var rq = await fetch(cfg.url + '/rest/v1/pix_pendentes?destino=eq.' + encodeURIComponent(keys[q]) + '&recebido=eq.false&select=*', {
+                headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
+              });
+              if (rq.ok) rows = rows.concat(await rq.json());
+            } catch (e) {}
+          }
+        }
         var items = [];
         var seenRows = {};
-        for (var i = 0; i < 1; i++) {
-          try {
-            var orFilter = keys.map(function (k) { return 'destino.eq.' + encodeURIComponent(k); }).join(',');
-            var r = await fetch(cfg.url + '/rest/v1/pix_pendentes?or=(' + orFilter + ')&recebido=eq.false&select=*', {
-              headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
-            });
-            var rows = r.ok ? await r.json() : [];
-            if (!Array.isArray(rows) || !rows.length) {
-              /* reserva: busca chave por chave (e-mail incluso), caso o
-                 or= tropece em alguma chave com caractere especial */
-              rows = [];
-              for (var q = 0; q < keys.length; q++) {
-                try {
-                  var rq = await fetch(cfg.url + '/rest/v1/pix_pendentes?destino=eq.' + encodeURIComponent(keys[q]) + '&recebido=eq.false&select=*', {
-                    headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
-                  });
-                  if (rq.ok) rows = rows.concat(await rq.json());
-                } catch (e) {}
-              }
-            }
-            for (var j = 0; j < rows.length; j++) {
-              var row = rows[j];
-              if (seenRows[row.id]) continue;
-              seenRows[row.id] = 1;
-              /* reserva a linha antes de creditar: outra aba/aparelho
-                 não credita o mesmo Pix de novo */
-              var claim = await fetch(cfg.url + '/rest/v1/pix_pendentes?id=eq.' + encodeURIComponent(row.id) + '&recebido=eq.false', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, Prefer: 'return=representation' },
-                body: JSON.stringify({ recebido: true })
-              });
-              if (!claim.ok) continue;
-              var claimed = null;
-              try { claimed = await claim.json(); } catch (e) {}
-              if (!Array.isArray(claimed) || !claimed.length) continue;
-              account.balance = Math.round((Number(account.balance || 0) + Number(row.valor || 0)) * 100) / 100;
-              account.transactions = account.transactions || [];
-              account.transactions.push({ type: 'Pix recebido', recipient: row.de || '', amount: Number(row.valor || 0), description: row.descricao || '', direction: 'in', date: Date.now() });
-              items.push({ amount: Number(row.valor || 0), from: row.de || '', description: row.descricao || '' });
-            }
-          } catch (e) {}
+        var credited = {};
+        for (var j = 0; j < rows.length; j++) {
+          var row = rows[j];
+          if (!row || seenRows[row.id]) continue;
+          seenRows[row.id] = 1;
+          var ai = keyToAccount[String(row.destino || '').trim().toLowerCase()];
+          if (ai === undefined) ai = keyToAccount[this.pixNormKey(row.destino)];
+          if (ai === undefined) continue;
+          var claim = await fetch(cfg.url + '/rest/v1/pix_pendentes?id=eq.' + encodeURIComponent(row.id) + '&recebido=eq.false', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, Prefer: 'return=representation' },
+            body: JSON.stringify({ recebido: true })
+          });
+          if (!claim.ok) continue;
+          var claimed = null;
+          try { claimed = await claim.json(); } catch (e) {}
+          if (!Array.isArray(claimed) || !claimed.length) continue;
+          var account = accounts[ai];
+          account.balance = Math.round((Number(account.balance || 0) + Number(row.valor || 0)) * 100) / 100;
+          account.transactions = account.transactions || [];
+          account.transactions.push({ type: 'Pix recebido', recipient: row.de || '', amount: Number(row.valor || 0), description: row.descricao || '', direction: 'in', date: Date.now() });
+          credited[ai] = account.balance;
+          items.push({ amount: Number(row.valor || 0), from: row.de || '', description: row.descricao || '' });
         }
         if (items.length) {
-          /* relê antes de salvar pra não apagar mudança de outra aba */
-          var fresh = [];
-          try { fresh = JSON.parse(localStorage.getItem('nill-demo-accounts') || '[]'); } catch (e) {}
-          var fIdx = fresh.findIndex(function (a) { return String(a.email || '').trim().toLowerCase() === email; });
-          if (fIdx >= 0 && fresh[fIdx] !== account) {
-            var base = fresh[fIdx];
-            var added = items.reduce(function (s, it) { return s + it.amount; }, 0);
-            base.balance = Math.round((Number(base.balance || 0) + added) * 100) / 100;
-            base.transactions = (base.transactions || []).concat(account.transactions.slice(-items.length));
-            accounts = fresh; account = base;
-          }
           localStorage.setItem('nill-demo-accounts', JSON.stringify(accounts));
-          this._pixNotify(items, account.balance, 'cloud');
+          var bal = credited[Object.keys(credited)[0]];
+          this._pixNotify(items, bal, 'cloud');
         }
         return items.length;
       } finally {
@@ -337,10 +329,7 @@
       if (this._pixWatcher) return;
       this._pixWatcher = true;
       var self = this;
-      var check = function () {
-        if (!self._pixCurrentEmail()) return;
-        self.pixReceiveCloud();
-      };
+      var check = function () { self.pixReceiveCloud(); };
       setTimeout(check, 600);
       setInterval(check, 6000);
       document.addEventListener('visibilitychange', check);
