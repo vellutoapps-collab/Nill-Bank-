@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="/assets/favicon.ico" sizes="48x48"/><link rel="icon" type="image/png" href="/assets/favicon.png"/>
+<title>Abrir chamado de TI | nill bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font-family:Outfit,sans-serif;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid #f0f0f2;z-index:20}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.2rem;letter-spacing:-.03em}
+.brand img{width:30px;height:30px;object-fit:contain}
+.back{color:#555;font-size:.97rem}.back:hover{color:#000}
+main{padding:48px 0 8px;animation:up .6s ease both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:600;letter-spacing:-.04em;margin:0 0 10px}
+.sub{color:#6e6e73;line-height:1.55;margin:0 0 32px}
+label{display:block;font-weight:600;margin:22px 0 8px}
+input,select,textarea{width:100%;border:1.5px solid #e5e5ea;border-radius:18px;padding:15px 18px;font:1rem Outfit,sans-serif;outline:0;background:#fff;color:#111}
+input:focus,select:focus,textarea:focus{border-color:#0071e3}
+textarea{min-height:130px;resize:vertical}
+.area{display:none;background:#f5f5f7;border-radius:24px;padding:6px 22px 22px;margin-top:22px}
+.area.open{display:block;animation:up .35s ease both}
+.area label{margin-top:16px}
+.send{margin-top:32px;width:100%;border:0;background:#111;color:#fff;border-radius:999px;padding:17px;font-size:1.05rem;font-weight:600}
+.send:hover{background:#000}
+.err{display:none;background:#fff2f2;color:#c00;border-radius:16px;padding:14px 18px;margin-top:20px}
+.err.open{display:block}
+footer{padding:48px 0 40px;text-align:center;color:#9a9aa2;font-size:.92rem}
+@media(max-width:640px){.wrap{padding:0 16px}main{padding-top:36px}}
+</style></head><body>
+<header><div class="wrap top">
+<a class="brand" href="/"><img src="/assets/nill-simbolo-preto.png" alt=""/>nill bank</a>
+<a class="back" href="/setor/ti/">← Voltar pra TI</a>
+</div></header>
+<main class="wrap">
+<h1>Abrir um Novo Chamado</h1>
+<p class="sub">Tem algum problema? Por favor, abra um chamado para podermos resolver o problema. Conta tudo que puder: onde aconteceu, quando começou e o erro que aparece.</p>
+<form id="form" novalidate>
+<label for="nome">Seu Nome</label>
+<input id="nome" placeholder="Seu nome" autocomplete="name"/>
+<label for="discord">Seu Discord</label>
+<input id="discord" placeholder="Seu usuário do Discord" autocomplete="off"/>
+<label for="setor">Seu Setor</label>
+<select id="setor">
+<option value="">Selecione seu setor</option>
+<option>Tecnologia da Informação</option>
+<option>Marketing</option>
+<option>Segurança</option>
+<option>Lounge</option>
+<option>Operação de IA</option>
+<option>Executivo</option>
+</select>
+<label for="problema">Problema</label>
+<textarea id="problema" placeholder="Descreva o problema com detalhes..."></textarea>
+<label for="plataforma">Plataforma</label>
+<select id="plataforma">
+<option value="">Selecione a plataforma</option>
+<option>Discord (Bot)</option>
+<option>Site</option>
+</select>
+<div class="area" id="areaBox">
+<label for="area">Qual é o problema? Em que área?</label>
+<select id="area">
+<option value="">Selecione a área</option>
+<option>Bot Théo IA</option>
+<option>Bot Nill Bank</option>
+<option>Servidor Problema Interno</option>
+</select>
+</div>
+<div class="err" id="err"></div>
+<button class="send" type="submit">Enviar chamado</button>
+</form>
+</main>
+<footer>nill bank · Departamento de Tecnologia da Informação</footer>
+<script>
+const $=s=>document.querySelector(s);
+$('#plataforma').onchange=e=>{$('#areaBox').classList.toggle('open',e.target.value==='Discord (Bot)');};
+$('#form').onsubmit=e=>{
+  e.preventDefault();
+  const v=id=>$(id).value.trim();
+  const dados={nome:v('#nome'),discord:v('#discord'),setor:v('#setor'),problema:v('#problema'),plataforma:v('#plataforma'),area:v('#area')};
+  let erro='';
+  if(!dados.nome)erro='Preenche seu nome, por favor.';
+  else if(!dados.discord)erro='Preenche seu Discord, por favor.';
+  else if(!dados.setor)erro='Selecione seu setor.';
+  else if(!dados.problema)erro='Descreve o problema, por favor.';
+  else if(!dados.plataforma)erro='Selecione a plataforma: Discord (Bot) ou Site.';
+  else if(dados.plataforma==='Discord (Bot)'&&!dados.area)erro='Qual é o problema? Em que área? Selecione a área do Discord.';
+  if(erro){$('#err').textContent=erro;$('#err').classList.add('open');return;}
+  if(dados.plataforma!=='Discord (Bot)')dados.area='';
+  dados.id='TI-'+Date.now().toString(36).toUpperCase();
+  dados.status='Aberto';dados.criadoEm=new Date().toISOString();
+  try{const l=JSON.parse(localStorage.getItem('nill-ti-chamados')||'[]');l.unshift(dados);localStorage.setItem('nill-ti-chamados',JSON.stringify(l));}catch(err){}
+  location.href='/setor/ti/chamados/';
+};
+</script></body></html>

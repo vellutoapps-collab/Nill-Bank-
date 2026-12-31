@@ -36,6 +36,15 @@
         }
       ],
       "source": "/assets/(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "source": "/setor(.*)"
     }
   ],
   "trailingSlash": true,
@@ -43,6 +52,11 @@
     {
       "source": "/suporte",
       "destination": "/suporte/",
+      "permanent": false
+    },
+    {
+      "source": "/setor/ti",
+      "destination": "/setor/ti/",
       "permanent": false
     }
   ]
