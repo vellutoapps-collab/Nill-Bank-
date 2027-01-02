@@ -22,7 +22,7 @@ const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function err(m){document.getElementById('err').textContent=m}
 if(path.endsWith('/mail/candidatures')){
  app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Carregando candidaturas...</p>';
- fetch('/api/mail?action=candidatures_list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+ fetch('/api/mail/?action=candidatures_list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
  .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);renderCandidatures(j.candidatures)})
  .catch(()=>{app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Não foi possível carregar as candidaturas. Tente novamente em instantes.</p>'});
  function renderCandidatures(list){
@@ -40,7 +40,7 @@ if(path.endsWith('/mail/candidatures')){
  const upd=()=>{btn.disabled=!(chk.checked&&left<=0);btn.innerHTML=left>0?`Enviar para Aprovação (${left})`:'Enviar para Aprovação'};
  chk.onchange=upd;const iv=setInterval(()=>{left--;if(left<=0){clearInterval(iv)}upd()},1000);
  btn.onclick=async()=>{const tempo=Math.round((Date.now()-start)/1000);btn.disabled=true;
-  try{const r=await fetch('/api/mail?action=candidature_create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,tempoLeitura:tempo})});
+  try{const r=await fetch('/api/mail/?action=candidature_create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,tempoLeitura:tempo})});
    const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error);
    location.href='/ti/reservar-meu-email/aprovation-agurdando/'}
   catch(e){btn.disabled=false;err('Não foi possível enviar sua solicitação. Verifique sua conexão e tente novamente.')}};

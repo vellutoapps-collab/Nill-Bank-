@@ -53,7 +53,7 @@ p{color:#52525b}
 const $=id=>document.getElementById(id);
 const me=sessionStorage.getItem('nill-maily-session')||localStorage.getItem('nill-maily-session');
 const token=localStorage.getItem('nill-maily-token')||sessionStorage.getItem('nill-maily-token')||'';
-async function api(action,data={}){const r=await fetch('/api/mail?action='+action,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'server_error');return j}
+async function api(action,data={}){const r=await fetch('/api/mail/?action='+action,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'server_error');return j}
 let account=null;
 function save(patch){if(patch.notificacoes)api('prefs',{prefs:{notificacoes:patch.notificacoes}}).catch(()=>{})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/mail/sw.js',{scope:'/mail/'}).catch(()=>{});

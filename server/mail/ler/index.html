@@ -201,7 +201,7 @@ body{background:#f7f7f8}
 let cacheAccount=null,cacheMails=[];
 const apiToken=()=>localStorage.getItem('nill-maily-token')||sessionStorage.getItem('nill-maily-token')||'';
 async function api(action,data={}){
- const r=await fetch('/api/mail?action='+action,{method:'POST',headers:{'Content-Type':'application/json',...(apiToken()?{Authorization:'Bearer '+apiToken()}:{})},body:JSON.stringify(data)});
+ const r=await fetch('/api/mail/?action='+action,{method:'POST',headers:{'Content-Type':'application/json',...(apiToken()?{Authorization:'Bearer '+apiToken()}:{})},body:JSON.stringify(data)});
  const j=await r.json().catch(()=>({}));
  if(!r.ok||!j.ok)throw new Error(j.error||'server_error');
  return j;
