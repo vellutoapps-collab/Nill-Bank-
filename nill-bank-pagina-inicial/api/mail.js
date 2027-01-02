@@ -100,15 +100,28 @@ module.exports = async (req, res) => {
     }
 
     if (action === 'candidatures_list') {
-      const rows = await sql('SELECT email,nome,discord,cargo,tempo_leitura,status,enviado_em FROM maily_candidatures ORDER BY enviado_em DESC');
+      const rows = await sql(`SELECT c.email,c.nome,c.discord,c.cargo,c.tempo_leitura,c.status,c.enviado_em,
+        (a.email IS NOT NULL) AS has_account FROM maily_candidatures c
+        LEFT JOIN maily_accounts a ON a.email=c.email ORDER BY c.enviado_em DESC`);
       return res.json({ ok: true, candidatures: rows.map(c => ({
         email: c.email, nome: c.nome, discord: c.discord, cargo: c.cargo,
-        tempoLeitura: c.tempo_leitura, status: c.status, enviadoEm: c.enviado_em })) });
+        tempoLeitura: c.tempo_leitura, status: c.status, enviadoEm: c.enviado_em,
+        hasAccount: !!c.has_account })) });
     }
 
     if (action === 'candidature_approve') {
       const email = cleanEmail(body.email);
-      const cand = (await sql('SELECT * FROM maily_candidatures WHERE email=$1', [email]))[0];
+      if (!validEmail(email)) return fail(400, 'invalid_email');
+      let cand = (await sql('SELECT * FROM maily_candidatures WHERE email=$1', [email]))[0];
+      if (!cand) {
+        // Candidatura antiga, registrada só no aparelho (antes do Neon):
+        // cria na nuvem com os dados enviados e aprova na sequência.
+        await sql(`INSERT INTO maily_candidatures (email,nome,discord,cargo,tempo_leitura)
+          VALUES ($1,$2,$3,$4,$5) ON CONFLICT (email) DO NOTHING`,
+          [email, String(body.nome || '').slice(0, 120), String(body.discord || '').slice(0, 80),
+           String(body.cargo || '').slice(0, 80), Math.max(0, parseInt(body.tempoLeitura) || 0)]);
+        cand = (await sql('SELECT * FROM maily_candidatures WHERE email=$1', [email]))[0];
+      }
       if (!cand) return fail(404, 'not_found');
       const senha = genPass();
       await sql(`INSERT INTO maily_accounts (email,nome,cargo,discord,pass_hash,primeiro_acesso,onboarding_step)
@@ -127,7 +140,7 @@ module.exports = async (req, res) => {
     }
 
     if (action === 'login') {
-      const email = cleanEmail(body.email), pass = String(body.senha || '');
+      const email = cleanEmail(body.email), pass = String(body.senha || '').trim();
       const acc = (await sql('SELECT * FROM maily_accounts WHERE email=$1', [email]))[0];
       if (!acc || acc.pass_hash !== hashPass(email, pass)) return fail(401, 'invalid_credentials');
       const token = newToken();
@@ -150,7 +163,7 @@ module.exports = async (req, res) => {
       return res.json({ ok: true });
     }
     if (action === 'change_password') {
-      const pass = String(body.senha || '');
+      const pass = String(body.senha || '').trim();
       if (pass.length < 8) return fail(400, 'weak_password');
       await sql("UPDATE maily_accounts SET pass_hash=$1,onboarding_step='webapp' WHERE email=$2", [hashPass(me, pass), me]);
       return res.json({ ok: true });

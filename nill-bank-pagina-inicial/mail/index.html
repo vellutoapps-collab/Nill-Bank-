@@ -226,7 +226,7 @@ const pathToken=()=>{const p=location.pathname.replace(/\/+$/,'').split('/');ret
 
 /* ---------- login ---------- */
 async function enter(){
- const email=$('email').value.trim().toLowerCase(),pass=$('pass').value;
+ const email=$('email').value.trim().toLowerCase(),pass=$('pass').value.trim();
  if(!email)return $('loginErr').textContent='Preencha o e-mail institucional.';
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return $('loginErr').textContent='Informe um e-mail institucional válido.';
  if(!pass)return $('loginErr').textContent='Preencha a senha.';

@@ -26,10 +26,10 @@ const TERMS=[["Finalidade do e-mail institucional", "O E-mail Institucional da N
 
 async function mailyHash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('maily:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function genPass(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';const a=new Uint8Array(14);crypto.getRandomValues(a);return[...a].map(x=>chars[x%chars.length]).join('')}
-async function aprovar(email){
+async function aprovar(email,extra){
  let j;
  try{
-  const r=await fetch('/api/mail/?action=candidature_approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+  const r=await fetch('/api/mail/?action=candidature_approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:String(email||'').trim().toLowerCase(),...(extra||{})})});
   j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error);
  }catch(e){alert('Não foi possível aprovar a candidatura no momento. Tente novamente.');return}
  const senha=j.senha;email=j.email;
@@ -58,9 +58,16 @@ if(path.endsWith('/mail/candidatures')){
  fetch('/api/mail/?action=candidatures_list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
  .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);renderCandidatures(j.candidatures)})
  .catch(()=>{app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Não foi possível carregar as candidaturas. Tente novamente em instantes.</p>'});
- function renderCandidatures(list){
- app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">E-mails enviados para aprovação.</p>'+(list.length?list.map((c,i)=>[c,i]).reverse().map(([c,i])=>`<div class="card"><div>${esc(c.email)}</div><div class="muted">Nome: ${esc(c.nome)}<br>Discord: ${esc(c.discord)}<br>Cargo: ${esc(c.cargo)}<br>Tempo lendo os termos: ${esc(c.tempoLeitura)} segundos<br>Enviado em: ${esc(new Date(c.enviadoEm).toLocaleString('pt-BR'))}<br>Status: ${esc(c.status||'Aguardando aprovação')}</div>${c.status==='Aprovado'?'<span class="approved">Aprovado</span>':`<button class="approve" data-aprovar="${esc(c.email)}">Aprovar</button>`}</div>`).join(''):'<div class="empty">Nenhuma candidatura ainda.</div>');
- document.querySelectorAll('[data-aprovar]').forEach(b=>b.onclick=()=>aprovar(b.dataset.aprovar));}
+ function renderCandidatures(cloud){
+ // Candidaturas antigas, registradas só neste aparelho (antes da nuvem),
+ // também aparecem aqui para poder aprovar e gerar a senha na nuvem.
+ let local=[];try{local=JSON.parse(localStorage.getItem('nill-mail-candidatures')||'[]')}catch(e){}
+ const seen=new Set(cloud.map(c=>String(c.email||'').trim().toLowerCase()));
+ const extras=local.filter(c=>c&&c.email&&!seen.has(String(c.email).trim().toLowerCase()))
+   .map(c=>({...c,email:String(c.email).trim().toLowerCase(),localOnly:true,status:c.status||'Aguardando aprovação'}));
+ const list=[...extras,...cloud];
+ app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">E-mails enviados para aprovação.</p>'+(list.length?list.map(c=>`<div class="card"><div>${esc(c.email)}</div><div class="muted">Nome: ${esc(c.nome)}<br>Discord: ${esc(c.discord)}<br>Cargo: ${esc(c.cargo)}<br>Tempo lendo os termos: ${esc(c.tempoLeitura)} segundos<br>Enviado em: ${esc(new Date(c.enviadoEm).toLocaleString('pt-BR'))}<br>Status: ${esc(c.status||'Aguardando aprovação')}${c.localOnly?'<br>Registrada neste aparelho, ainda não aprovada na nuvem.':''}</div>${c.status==='Aprovado'&&!c.localOnly?'<span class="approved">Aprovado</span>':''}<button class="approve" data-aprovar="${esc(c.email)}">${c.status==='Aprovado'&&!c.localOnly?'Gerar nova senha':'Aprovar e gerar senha'}</button></div>`).join(''):'<div class="empty">Nenhuma candidatura ainda.</div>');
+ document.querySelectorAll('[data-aprovar]').forEach(b=>b.onclick=()=>{const c=list.find(x=>x.email===b.dataset.aprovar)||{};aprovar(b.dataset.aprovar,{nome:c.nome||'',discord:c.discord||'',cargo:c.cargo||'',tempoLeitura:c.tempoLeitura||0})});}
 }else if(path.endsWith('/aprovation-agurdando')){
  app.innerHTML=logo+'<div class="loader"></div><h1>Estamos verificando seu e-mail</h1><p class="sub" style="font-size:.92rem">Estamos vendo se seu e-mail segue todas as regras, certifique-se de que você está em nosso servidor do Discord e suas Mensagens Diretas estão atividadas, iremos retornar por lá.</p><button class="btn" onclick="location.href=\'/\'">Retornar a Nill Bank '+arrow+'</button>';
 }else if(path.endsWith('/termos-mail')){
