@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Recesso Fim de Ano — Nill Bank</title>
+<link rel="icon" href="../assets/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Outfit',sans-serif;font-weight:400;color:#fff;background:#02040a;
+    min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  }
+  /* fundo: formas curvas azuis com textura halftone, igual ao post */
+  .bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#02040a}
+  .bg .glow{position:absolute;border-radius:50%;filter:blur(2px)}
+  .glow.a{width:110vmax;height:110vmax;left:-45vmax;top:-35vmax;
+    background:radial-gradient(circle at center,transparent 42%,rgba(0,60,255,.95) 52%,rgba(0,40,220,.75) 60%,transparent 72%)}
+  .glow.b{width:95vmax;height:95vmax;right:-42vmax;top:-28vmax;
+    background:radial-gradient(circle at center,transparent 40%,rgba(0,70,255,.9) 51%,rgba(0,45,230,.7) 59%,transparent 71%)}
+  .glow.c{width:120vmax;height:120vmax;left:50%;bottom:-78vmax;transform:translateX(-50%);
+    background:radial-gradient(circle at center,transparent 44%,rgba(0,55,240,.85) 54%,rgba(0,35,200,.6) 62%,transparent 74%)}
+  .bg::after{content:"";position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.20) 1px,transparent 1.4px);
+    background-size:5px 5px;mix-blend-mode:overlay;opacity:.55}
+  .bg::before{content:"";position:absolute;inset:0;z-index:1;
+    background:radial-gradient(ellipse at 50% 38%,transparent 30%,rgba(0,0,0,.55) 100%)}
+  main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:56px 28px 72px}
+  .logo{display:flex;align-items:center;gap:12px;margin-bottom:72px}
+  .logo img{height:34px;width:auto;filter:invert(1)}
+  .logo span{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+  .tag{display:inline-block;font-size:13px;letter-spacing:.22em;text-transform:uppercase;
+    color:#9db9ff;border:1px solid rgba(120,160,255,.45);border-radius:999px;
+    padding:8px 16px;margin-bottom:26px;background:rgba(0,40,180,.18);backdrop-filter:blur(6px)}
+  h1{font-weight:500;font-size:clamp(44px,9vw,96px);line-height:1.02;letter-spacing:-.01em;text-transform:uppercase}
+  .periodo{margin-top:20px;font-size:clamp(19px,3.4vw,28px);font-weight:300;color:rgba(255,255,255,.88)}
+  section{margin-top:64px}
+  h2{font-weight:500;font-size:clamp(24px,4.5vw,34px);margin-bottom:16px}
+  .texto{font-size:17px;line-height:1.65;font-weight:300;color:rgba(255,255,255,.85);max-width:640px}
+  .horarios{display:grid;gap:14px;margin-top:8px}
+  .linha{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+    background:rgba(4,10,35,.55);border:1px solid rgba(110,150,255,.35);border-radius:20px;
+    padding:22px 26px;backdrop-filter:blur(10px)}
+  .linha .dia{font-size:18px}
+  .linha .hora{font-size:18px;color:#b9ccff;text-align:right}
+  .nota{margin-top:22px;font-size:14px;line-height:1.6;font-weight:300;color:rgba(255,255,255,.65);max-width:640px}
+  footer{margin-top:80px;padding-top:26px;border-top:1px solid rgba(255,255,255,.16);
+    font-size:14px;font-weight:300;color:rgba(255,255,255,.6);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{color:#b9ccff;text-decoration:none}
+  @media(max-width:560px){
+    main{padding:36px 20px 56px}
+    .logo{margin-bottom:48px}
+    section{margin-top:48px}
+    .linha{padding:18px 20px}
+    .linha .hora{text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="glow a"></div><div class="glow b"></div><div class="glow c"></div></div>
+<main>
+  <div class="logo"><img src="../assets/nill-simbolo-preto.png" alt="Nill Bank"><span>Nill Bank</span></div>
+
+  <span class="tag">Comunicado da equipe</span>
+  <h1>Recesso<br>Fim de Ano</h1>
+  <p class="periodo">De 29 de Dezembro a 02 de Janeiro</p>
+
+  <section>
+    <h2>O que fazer após encerrar</h2>
+    <p class="texto">Encerrado o recesso, é só continuar os trabalhos normalmente: retome suas tarefas e atendimentos seguindo os horários de funcionamento da equipe abaixo.</p>
+  </section>
+
+  <section>
+    <h2>Horários de funcionamento da equipe</h2>
+    <div class="horarios">
+      <div class="linha"><span class="dia">Segunda Feira a Sexta Feira</span><span class="hora">10h às 12h e 14:00 às 21:00</span></div>
+      <div class="linha"><span class="dia">Sábado</span><span class="hora">10h às 15h</span></div>
+      <div class="linha"><span class="dia">Domingo</span><span class="hora">Descanso</span></div>
+    </div>
+    <p class="nota">*Horário de Programação Especial para Férias Escolares, após Janeiro os horários serão alterados</p>
+  </section>
+
+  <footer>
+    <span>Siga as orientações da equipe</span>
+    <a href="https://www.nillbnk.site/">www.nillbnk.site</a>
+  </footer>
+</main>
+</body>
+</html>

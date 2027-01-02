@@ -63,6 +63,15 @@
         }
       ],
       "source": "/admin(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "source": "/recesso(.*)"
     }
   ],
   "trailingSlash": true,
@@ -160,6 +169,11 @@
     {
       "source": "/admin",
       "destination": "/admin/",
+      "permanent": false
+    },
+    {
+      "source": "/recesso",
+      "destination": "/recesso/",
       "permanent": false
     }
   ]
