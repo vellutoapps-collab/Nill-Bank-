@@ -175,6 +175,17 @@
       "source": "/recesso",
       "destination": "/recesso/",
       "permanent": false
+    },
+    {
+      "source": "/mail",
+      "destination": "/mail/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/mail/:token((?!candidatures|ler)[A-Za-z0-9-]+)",
+      "destination": "/mail/ler/"
     }
   ]
 }
