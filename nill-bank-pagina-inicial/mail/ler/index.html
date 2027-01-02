@@ -64,7 +64,7 @@ main{flex:1;display:grid;grid-template-columns:400px 1fr;gap:14px;padding:0 16px
 .act{padding:9px 16px;font-size:14px}.act:hover{background:#fff}
 .rbody{line-height:1.65;font-size:16px;word-wrap:break-word}
 .att{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.att a{padding:12px 18px;border-radius:20px;background:rgba(255,255,255,.75);border:1px solid rgba(0,60,160,.12);color:#1663e8;text-decoration:none;font-size:14px}
+.att a{display:inline-flex;align-items:center;gap:6px;padding:12px 18px;border-radius:20px;background:rgba(255,255,255,.75);border:1px solid rgba(0,60,160,.12);color:#1663e8;text-decoration:none;font-size:14px}
 .att img{max-width:220px;border-radius:20px;display:block}
 /* compose */
 #composeWrap{display:none;position:fixed;inset:0;background:rgba(20,40,80,.28);backdrop-filter:blur(8px);z-index:9;padding:18px}
@@ -202,8 +202,8 @@ body{background:#f7f7f8}
 <button class="glass tool" data-cmd="strikeThrough" title="Riscado"><s>R</s></button>
 <button class="glass tool" id="bigBtn" title="Letra grande">A+</button>
 <button class="glass tool" id="smallBtn" title="Letra pequena">A-</button>
-<button class="glass tool" data-cmd="insertUnorderedList" title="Lista">☰</button>
-<button class="glass tool" id="attachBtn" title="Anexar arquivo ou foto">📎</button>
+<button class="glass tool" data-cmd="insertUnorderedList" title="Lista"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+<button class="glass tool" id="attachBtn" title="Anexar arquivo ou foto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
 <input type="file" id="attachInput" multiple hidden>
 </div>
 <div id="editor" contenteditable="true"></div>
@@ -348,7 +348,7 @@ function renderList(){
  ${!m.read?'<span class="dot"></span>':'<span style="width:8px;flex:none"></span>'}
  <span class="avatar">${esc((box==='sent'||box==='drafts'?(m.to[0]||'?'):m.from)[0].toUpperCase())}</span>
  <div style="min-width:0;flex:1"><div class="who"><span>${esc(box==='sent'||box==='drafts'?(m.to.join(', ')||'(sem destinatário)'):m.from)}</span><time>${fmtDate(m.date)}</time></div>
- <div class="subj">${m.fav?'<span style="color:#1663e8;display:inline-flex;vertical-align:-2px">'+ICONS.starFill.replace('<svg','<svg width="13" height="13"')+'</span> ':''}${esc(m.subject||'(sem assunto)')}${m.attachments?.length?' 📎':''}</div>
+ <div class="subj">${m.fav?'<span style="color:#1663e8;display:inline-flex;vertical-align:-2px">'+ICONS.starFill.replace('<svg','<svg width="13" height="13"')+'</span> ':''}${esc(m.subject||'(sem assunto)')}${m.attachments?.length?'<span style="display:inline-flex;vertical-align:-2px;color:#71717a">'+ICONS.clip.replace('<svg','<svg width="13" height="13"')+'</span>':''}</div>
  <div class="prev">${esc(strip(m.body).slice(0,90))}</div></div></div>`).join('')
  :'<div class="empty">Nada por aqui ainda.</div>';
  document.querySelectorAll('.mail-item').forEach(el=>el.onclick=()=>openMail(el.dataset.id));
@@ -381,7 +381,7 @@ function renderReader(){
  <button class="glass act" data-a="spam">${ICONS.spam} Spam</button>
  <button class="glass act" data-a="trash">${ICONS.trash} Excluir</button></div>
  <div class="rbody">${m.body||''}</div>
- ${m.attachments?.length?`<div class="att">${m.attachments.map(a=>a.data&&a.type.startsWith('image/')?`<a href="${a.data}" download="${esc(a.name)}"><img src="${a.data}" alt="">${esc(a.name)}</a>`:`<a ${a.data?`href="${a.data}" download="${esc(a.name)}"`:''}>📎 ${esc(a.name)} (${Math.max(1,Math.round(a.size/1024))} KB)</a>`).join('')}</div>`:''}`;
+ ${m.attachments?.length?`<div class="att">${m.attachments.map(a=>a.data&&a.type.startsWith('image/')?`<a href="${a.data}" download="${esc(a.name)}"><img src="${a.data}" alt="">${esc(a.name)}</a>`:`<a ${a.data?`href="${a.data}" download="${esc(a.name)}"`:''}>${ICONS.clip} ${esc(a.name)} (${Math.max(1,Math.round(a.size/1024))} KB)</a>`).join('')}</div>`:''}`;
  $('backBtn').onclick=()=>{selected=null;document.body.classList.remove('reading');history.pushState({},'', '/mail/');renderList();renderReader()};
  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,m));
 }
@@ -424,7 +424,7 @@ $('attachInput').onchange=()=>{
   const r=new FileReader();r.onload=()=>{attachments.push({name:f.name,size:f.size,type:f.type,data:r.result});renderAttach()};r.readAsDataURL(f);
  });$('attachInput').value='';
 };
-function renderAttach(){$('attachList').innerHTML=attachments.map((a,i)=>`<a>📎 ${esc(a.name)} <button data-rm="${i}" title="Remover">✕</button></a>`).join('');
+function renderAttach(){$('attachList').innerHTML=attachments.map((a,i)=>`<a>${ICONS.clip} ${esc(a.name)} <button data-rm="${i}" title="Remover" aria-label="Remover"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></a>`).join('');
  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{attachments.splice(+b.dataset.rm,1);renderAttach()})}
 const parseList=s=>s.split(/[,;]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
 function collect(){return{to:parseList($('to').value),cc:parseList($('cc').value),subject:$('subject').value.trim(),body:$('editor').innerHTML,attachments}}
