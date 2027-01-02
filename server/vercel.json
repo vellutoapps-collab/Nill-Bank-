@@ -192,12 +192,12 @@
       "permanent": false
     },
     {
-      "source": "/mail/configurando/notificações",
+      "source": "/mail/configurando/notifica%C3%A7%C3%B5es",
       "destination": "/mail/configurando/notificacoes/",
       "permanent": false
     },
     {
-      "source": "/mail/configurando/notificações/",
+      "source": "/mail/configurando/notifica%C3%A7%C3%B5es/",
       "destination": "/mail/configurando/notificacoes/",
       "permanent": false
     }
