@@ -51,16 +51,17 @@ p{color:#52525b}
 /* Maily — configurando (notificações, cookies, foto). Dados locais por
    enquanto; quando o Neon estiver conectado, trocar pela API /api/mail. */
 const $=id=>document.getElementById(id);
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const me=sessionStorage.getItem('nill-maily-session')||localStorage.getItem('nill-maily-session');
-const accounts=()=>read('nill-maily-accounts',{});
-function save(patch){const acc=accounts();acc[me]={...(acc[me]||{}),...patch};localStorage.setItem('nill-maily-accounts',JSON.stringify(acc))}
+const token=localStorage.getItem('nill-maily-token')||sessionStorage.getItem('nill-maily-token')||'';
+async function api(action,data={}){const r=await fetch('/api/mail?action='+action,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'server_error');return j}
+let account=null;
+function save(patch){if(patch.notificacoes)api('prefs',{prefs:{notificacoes:patch.notificacoes}}).catch(()=>{})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/mail/sw.js',{scope:'/mail/'}).catch(()=>{});
 
-if(!me||!accounts()[me]){
+if(!me||!token){
  $('app').innerHTML=`<div class="glass-card card"><h1>Entra no seu e-mail primeiro</h1><p>Pra configurar, entra com seu e-mail institucional e sua senha.</p><button class="btn-blue" onclick="location.href='/mail/'">Ir para o Maily</button></div>`;
 }else{
- stepNotif();
+ api('me').then(j=>{account=j.account;stepNotif()}).catch(()=>{location.href='/mail/'});
 }
 function stepNotif(){
  $('app').innerHTML=`<div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="#1663e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><h1>Ative as Notificações</h1>
@@ -82,7 +83,7 @@ function stepChoices(){
  };
 }
 function stepFinal(){
- const acc=accounts()[me]||{};let photo=acc.photo||'';
+ let photo=(account&&account.photo)||'';
  $('app').innerHTML=`<div class="glass-card card">
  <div class="avatar" id="av">${photo?`<img src="${photo}" alt="">`:(me[0]||'M').toUpperCase()}</div>
  <h1 style="font-size:28px">Quase lá</h1>
@@ -95,11 +96,15 @@ function stepFinal(){
  </div>`;
  $('photoBtn').onclick=()=>$('photoInput').click();
  $('photoInput').onchange=()=>{const f=$('photoInput').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);photo=c.toDataURL('image/jpeg',.85);$('av').innerHTML=`<img src="${photo}" alt="">`};img.src=r.result};r.readAsDataURL(f)};
- const done=()=>{
+ const done=async()=>{
   const cookies=$('cookies').checked;
-  save({photo,cookiesAceitos:cookies,primeiroAcesso:false,onboardingStep:null,ativadoEm:new Date().toISOString()});
-  if(cookies){localStorage.setItem('nill-maily-session',me);document.cookie='nill-maily-remember='+encodeURIComponent(me)+';max-age='+(60*60*24*365)+';path=/mail/;SameSite=Lax'}
-  else sessionStorage.setItem('nill-maily-session',me);
+  try{
+   if(photo&&(!account||photo!==account.photo))await api('photo',{photo});
+   await api('prefs',{prefs:{...(account?account.prefs:{}),cookiesAceitos:cookies}});
+   await api('onboarding',{step:'concluido',primeiroAcesso:false});
+  }catch(e){alert('Não foi possível concluir a configuração. Tente novamente.');return}
+  if(cookies){localStorage.setItem('nill-maily-session',me);localStorage.setItem('nill-maily-token',token);document.cookie='nill-maily-remember='+encodeURIComponent(me)+';max-age='+(60*60*24*365)+';path=/mail/;SameSite=Lax'}
+  else{sessionStorage.setItem('nill-maily-session',me);sessionStorage.setItem('nill-maily-token',token);localStorage.removeItem('nill-maily-token')}
   location.href='/mail/';
  };
  $('finish').onclick=done;$('skip').onclick=done;

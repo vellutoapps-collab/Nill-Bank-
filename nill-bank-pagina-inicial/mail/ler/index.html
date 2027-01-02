@@ -198,17 +198,23 @@ body{background:#f7f7f8}
    leem/gravam no Neon usando a variável de ambiente da Vercel
    (ex.: DATABASE_URL). Nenhuma credencial fica no código.
    ============================================================ */
+let cacheAccount=null,cacheMails=[];
+const apiToken=()=>localStorage.getItem('nill-maily-token')||sessionStorage.getItem('nill-maily-token')||'';
+async function api(action,data={}){
+ const r=await fetch('/api/mail?action='+action,{method:'POST',headers:{'Content-Type':'application/json',...(apiToken()?{Authorization:'Bearer '+apiToken()}:{})},body:JSON.stringify(data)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.ok)throw new Error(j.error||'server_error');
+ return j;
+}
+const apiErr=()=>toast('Não foi possível concluir. Verifique sua conexão e tente novamente.');
 const MailDB={
- read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
- write(k,v){localStorage.setItem(k,JSON.stringify(v))},
- accounts(){return this.read('nill-maily-accounts',{})},
- saveAccounts(a){this.write('nill-maily-accounts',a)},
- mails(){return this.read('nill-maily-mails',[])},
- saveMails(m){this.write('nill-maily-mails',m)},
- session(){return sessionStorage.getItem('nill-maily-session')||localStorage.getItem('nill-maily-session')},
+ accounts(){return cacheAccount?{[cacheAccount.email]:cacheAccount}:{}},
+ mails(){return cacheMails},
+ session(){return localStorage.getItem('nill-maily-session')||sessionStorage.getItem('nill-maily-session')},
  setSession(e){localStorage.setItem('nill-maily-session',e)},
- clearSession(){localStorage.removeItem('nill-maily-session');sessionStorage.removeItem('nill-maily-session')}
+ clearSession(){localStorage.removeItem('nill-maily-session');sessionStorage.removeItem('nill-maily-session');localStorage.removeItem('nill-maily-token');sessionStorage.removeItem('nill-maily-token')}
 };
+async function loadMails(){const j=await api('mails_list');cacheMails=j.mails}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('').replace(/(.{8})(.{8})/,'$1-$2');
@@ -224,16 +230,14 @@ async function enter(){
  if(!email)return $('loginErr').textContent='Preencha o e-mail institucional.';
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return $('loginErr').textContent='Informe um e-mail institucional válido.';
  if(!pass)return $('loginErr').textContent='Preencha a senha.';
- const acc=MailDB.accounts(),h=await hash(email+':'+pass);
- if(!acc[email]||acc[email].hash!==h)return $('loginErr').textContent='E-mail ou senha incorretos.';
- me=email;MailDB.setSession(email);if(MailDB.accounts()[email]?.primeiroAcesso)startOnboarding();else openApp();
+ $('loginErr').textContent='';
+ try{
+  const j=await api('login',{email,senha:pass});
+  localStorage.setItem('nill-maily-token',j.token);cacheAccount=j.account;me=email;MailDB.setSession(email);
+  if(j.account.primeiroAcesso)startOnboarding();else{await loadMails();openApp()}
+ }catch(e){$('loginErr').textContent=e.message==='invalid_credentials'?'E-mail ou senha incorretos.':'Não foi possível entrar no momento. Tente novamente em instantes.'}
 }
 $('enterBtn').onclick=enter;$('pass').onkeydown=e=>{if(e.key==='Enter')enter()};
-function seed(email){
- const m=MailDB.mails();
- m.unshift({id:token(),owner:email,box:'inbox',from:'equipe@nillbnk.site',to:[email],cc:[],subject:'Bem-vindo(a) ao Maily',body:'<p>Oi! Esse é o seu e-mail institucional da Nill Bank.</p><p>Você pode enviar e-mails pra equipe, responder, anexar fotos e arquivos, favoritar, arquivar e organizar tudo por aqui.</p><p>Qualquer dúvida, fala com a TI.</p>',attachments:[],date:Date.now(),read:false,fav:false});
- MailDB.saveMails(m);
-}
 function openApp(){
  $('login').style.display='none';$('app').style.display='flex';
  $('meEmail').textContent=me;renderMe();renderTabs();
@@ -245,8 +249,8 @@ function renderMe(){
  $('meAvatar').innerHTML=acc.photo?`<img src="${acc.photo}" alt="">`:`<span class="avatar">${esc(me[0].toUpperCase())}</span>`;
 }
 $('meBtn').onclick=()=>$('photoInput').click();
-$('photoInput').onchange=()=>{const f=$('photoInput').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);const acc=MailDB.accounts();acc[me].photo=c.toDataURL('image/jpeg',.85);MailDB.saveAccounts(acc);renderMe();toast('Foto de perfil atualizada.')};img.src=r.result};r.readAsDataURL(f)};
-$('outBtn').onclick=()=>{MailDB.clearSession();location.href='/mail/'};
+$('photoInput').onchange=()=>{const f=$('photoInput').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);const photo=c.toDataURL('image/jpeg',.85);api('photo',{photo}).then(()=>{cacheAccount.photo=photo;renderMe();toast('Foto de perfil atualizada.')}).catch(apiErr)};img.src=r.result};r.readAsDataURL(f)};
+$('outBtn').onclick=async()=>{try{await api('logout')}catch(e){}MailDB.clearSession();location.href='/mail/'};
 
 /* ---------- lista ---------- */
 const myMails=()=>MailDB.mails().filter(m=>m.owner===me);
@@ -277,8 +281,8 @@ function renderList(){
 }
 $('search').oninput=renderList;
 function openMail(id){
- selected=id;const mails=MailDB.mails(),m=mails.find(x=>x.id===id&&x.owner===me);
- if(m&&!m.read){m.read=true;MailDB.saveMails(mails)}
+ selected=id;const m=cacheMails.find(x=>x.id===id&&x.owner===me);
+ if(m&&!m.read){m.read=true;api('mail_update',{id,read:true}).catch(()=>{})}
  if(m&&m.box==='drafts'){openCompose(m);return}
  history.pushState({},'', '/mail/'+id);
  document.body.classList.add('reading');renderTabs();renderList();renderReader();
@@ -307,10 +311,9 @@ function renderReader(){
  $('backBtn').onclick=()=>{selected=null;document.body.classList.remove('reading');history.pushState({},'', '/mail/');renderList();renderReader()};
  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,m));
 }
-function move(m,newBox,msg){
- const mails=MailDB.mails(),x=mails.find(y=>y.id===m.id&&y.owner===me);
- if(newBox==='delete'){MailDB.saveMails(mails.filter(y=>y!==x))}
- else{x.box=newBox;MailDB.saveMails(mails)}
+async function move(m,newBox,msg){
+ try{await api('mail_update',newBox==='delete'?{id:m.id,delete:true}:{id:m.id,box:newBox});await loadMails()}
+ catch(e){return apiErr()}
  selected=null;document.body.classList.remove('reading');history.pushState({},'', '/mail/');
  renderTabs();renderList();renderReader();toast(msg);
 }
@@ -318,7 +321,7 @@ function act(a,m){
  if(a==='reply')openCompose(null,{to:m.from,subject:'Re: '+m.subject,body:`<p><br></p><p>Em ${new Date(m.date).toLocaleString('pt-BR')}, ${esc(m.from)} escreveu:</p><blockquote>${m.body}</blockquote>`});
  if(a==='replyAll')openCompose(null,{to:[m.from,...m.to.filter(t=>t!==me)].join(', '),cc:(m.cc||[]).join(', '),subject:'Re: '+m.subject,body:`<p><br></p><blockquote>${m.body}</blockquote>`});
  if(a==='forward')openCompose(null,{subject:'Enc: '+m.subject,body:`<p>---------- E-mail encaminhado ----------</p><p>De: ${esc(m.from)}</p>${m.body}`,attachments:m.attachments||[]});
- if(a==='fav'){const mails=MailDB.mails(),x=mails.find(y=>y.id===m.id&&y.owner===me);x.fav=!x.fav;MailDB.saveMails(mails);renderTabs();renderList();renderReader()}
+ if(a==='fav'){api('mail_update',{id:m.id,fav:!m.fav}).then(loadMails).then(()=>{renderTabs();renderList();renderReader()}).catch(apiErr)}
  if(a==='archive')move(m,'archive','E-mail arquivado.');
  if(a==='spam')move(m,m.box==='spam'?'inbox':'spam',m.box==='spam'?'E-mail retornado à caixa de entrada.':'E-mail marcado como spam.');
  if(a==='trash')move(m,m.box==='trash'?'delete':'trash',m.box==='trash'?'E-mail excluído permanentemente.':'E-mail movido para a lixeira.');
@@ -351,21 +354,19 @@ function renderAttach(){$('attachList').innerHTML=attachments.map((a,i)=>`<a>�
  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{attachments.splice(+b.dataset.rm,1);renderAttach()})}
 const parseList=s=>s.split(/[,;]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
 function collect(){return{to:parseList($('to').value),cc:parseList($('cc').value),subject:$('subject').value.trim(),body:$('editor').innerHTML,attachments}}
-$('draftBtn').onclick=()=>{
- const d=collect(),mails=MailDB.mails();
- if(draftToken){const x=mails.find(y=>y.id===draftToken&&y.owner===me);Object.assign(x,d,{date:Date.now()})}
- else mails.unshift({id:token(),owner:me,box:'drafts',from:me,...d,date:Date.now(),read:true,fav:false});
- MailDB.saveMails(mails);$('composeWrap').style.display='none';box='drafts';renderTabs();renderList();toast('Rascunho salvo.');
+$('draftBtn').onclick=async()=>{
+ const d=collect();
+ try{await api('mail_draft',{...d,draftId:draftToken});await loadMails()}
+ catch(e){return apiErr()}
+ $('composeWrap').style.display='none';box='drafts';renderTabs();renderList();toast('Rascunho salvo.');
 };
-$('sendBtn').onclick=()=>{
+$('sendBtn').onclick=async()=>{
  const d=collect();
  if(!d.to.length)return toast('Informe o destinatário do e-mail.');
  if(d.to.concat(d.cc).some(e=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))return toast('Verifique os endereços de e-mail informados.');
- const mails=MailDB.mails().filter(y=>!(draftToken&&y.id===draftToken&&y.owner===me));
- const id=token(),base={id,from:me,...d,date:Date.now(),fav:false};
- mails.unshift({...base,owner:me,box:'sent',read:true});
- [...new Set([...d.to,...d.cc])].forEach(rcpt=>{if(rcpt!==me)mails.unshift({...base,owner:rcpt,box:'inbox',read:false})});
- MailDB.saveMails(mails);$('composeWrap').style.display='none';box='sent';selected=null;
+ try{await api('mail_send',{...d,draftId:draftToken});await loadMails()}
+ catch(e){return toast('Não foi possível enviar o e-mail. Tente novamente.')}
+ $('composeWrap').style.display='none';box='sent';selected=null;
  renderTabs();renderList();renderReader();toast('E-mail enviado.');
 };
 
@@ -375,7 +376,7 @@ let installPrompt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/mail/sw.js',{scope:'/mail/'}).catch(()=>{});
 const mailyLogo=()=>document.querySelector('.login-card img')?.src||'';
-function obSave(patch){const acc=MailDB.accounts();acc[me]={...(acc[me]||{}),...patch};MailDB.saveAccounts(acc)}
+function obSave(patch){if(cacheAccount)Object.assign(cacheAccount,patch);api('onboarding',{step:patch.onboardingStep||'',primeiroAcesso:patch.primeiroAcesso}).catch(()=>{})}
 function startOnboarding(){
  $('login').style.display='none';$('app').style.display='none';$('onboard').classList.add('on');
  const step=(MailDB.accounts()[me]||{}).onboardingStep;
@@ -405,7 +406,8 @@ function obSenha(){
   const a=$('obPass1').value,b=$('obPass2').value;
   if(a.length<8)return $('obErr').textContent='A nova senha deve ter pelo menos 8 caracteres.';
   if(a!==b)return $('obErr').textContent='As senhas não coincidem.';
-  obSave({hash:await hash(me+':'+a),onboardingStep:'webapp'});obWebApp();
+  try{await api('change_password',{senha:a})}catch(e){return $('obErr').textContent='Não foi possível salvar a nova senha. Tente novamente.'}
+  obSave({onboardingStep:'webapp'});obWebApp();
  };
 }
 const OB_ICONS={
@@ -440,6 +442,8 @@ function obTutorial(k){
 }
 
 /* ---------- início ---------- */
-const saved=MailDB.session();
-if(saved&&MailDB.accounts()[saved]){me=saved;if(MailDB.accounts()[saved].primeiroAcesso)startOnboarding();else openApp()}
+(async()=>{const saved=MailDB.session();
+ if(saved&&apiToken()){try{const j=await api('me');cacheAccount=j.account;me=j.account.email;
+  if(j.account.primeiroAcesso)startOnboarding();else{await loadMails();openApp()}}
+  catch(e){MailDB.clearSession()}}})();
 </script></body></html>

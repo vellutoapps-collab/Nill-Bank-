@@ -21,7 +21,11 @@ const logo='<img class="logo" src="/assets/nill-simbolo-preto.png" alt="nill ban
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>';
 function err(m){document.getElementById('err').textContent=m}
 if(path.endsWith('/mail/candidatures')){
- const list=JSON.parse(localStorage.getItem('nill-mail-candidatures')||'[]');
+ app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Carregando candidaturas...</p>';
+ fetch('/api/mail?action=candidatures_list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+ .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);renderCandidatures(j.candidatures)})
+ .catch(()=>{app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Não foi possível carregar as candidaturas. Tente novamente em instantes.</p>'});
+ function renderCandidatures(list){
  app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">E-mails enviados para aprovação.</p>'+(list.length?list.slice().reverse().map(c=>`<div class="card"><div>${esc(c.email)}</div><div class="muted">Nome: ${esc(c.nome)}<br>Discord: ${esc(c.discord)}<br>Cargo: ${esc(c.cargo)}<br>Tempo lendo os termos: ${esc(c.tempoLeitura)} segundos<br>Enviado em: ${esc(new Date(c.enviadoEm).toLocaleString('pt-BR'))}<br>Status: Aguardando aprovação</div></div>`).join(''):'<div class="empty">Nenhuma candidatura ainda.</div>');
 }else if(path.endsWith('/aprovation-agurdando')){
  app.innerHTML=logo+'<div class="loader"></div><h1>Estamos verificando seu e-mail</h1><p class="sub" style="font-size:.92rem">Estamos vendo se seu e-mail segue todas as regras, certifique-se de que você está em nosso servidor do Discord e suas Mensagens Diretas estão atividadas, iremos retornar por lá.</p><button class="btn" onclick="location.href=\'/\'">Retornar a Nill Bank '+arrow+'</button>';
@@ -35,7 +39,11 @@ if(path.endsWith('/mail/candidatures')){
  const btn=document.getElementById('enviar'),chk=document.getElementById('aceito'),timer=document.getElementById('timer');
  const upd=()=>{btn.disabled=!(chk.checked&&left<=0);btn.innerHTML=left>0?`Enviar para Aprovação (${left})`:'Enviar para Aprovação'};
  chk.onchange=upd;const iv=setInterval(()=>{left--;if(left<=0){clearInterval(iv)}upd()},1000);
- btn.onclick=()=>{const tempo=Math.round((Date.now()-start)/1000);const list=JSON.parse(localStorage.getItem('nill-mail-candidatures')||'[]');list.push({...d,tempoLeitura:tempo,enviadoEm:new Date().toISOString()});localStorage.setItem('nill-mail-candidatures',JSON.stringify(list));location.href='/ti/reservar-meu-email/aprovation-agurdando/'};
+ btn.onclick=async()=>{const tempo=Math.round((Date.now()-start)/1000);btn.disabled=true;
+  try{const r=await fetch('/api/mail?action=candidature_create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,tempoLeitura:tempo})});
+   const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error);
+   location.href='/ti/reservar-meu-email/aprovation-agurdando/'}
+  catch(e){btn.disabled=false;err('Não foi possível enviar sua solicitação. Verifique sua conexão e tente novamente.')}};
 }else if(path.endsWith('/dc')){
  app.innerHTML=logo+'<h1>Qual seu Discord?</h1><div class="field"><span class="at">@</span><input id="v" autocomplete="off" placeholder="seuusuario"/></div><div class="err" id="err"></div><button class="btn" id="go">Continuar</button>';
  document.getElementById('go').onclick=()=>{let v=document.getElementById('v').value.trim().replace(/^@+/,'');if(!v)return err('Coloca seu Discord.');set({discord:'@'+v});location.href='/ti/reservar-meu-email/termos-mail/'};
@@ -53,4 +61,5 @@ if(path.endsWith('/mail/candidatures')){
   document.getElementById('go').onclick=()=>{let v=document.getElementById('cargo').value;if(!v)return err('Seleciona um cargo.');location.href='/ti/reservar-meu-email/'+v+'/'};
  }
 }
-</script></body></html>
+</script><script src="../../../assets/nill-db.js?v=20261231d"></script>
+</body></html>

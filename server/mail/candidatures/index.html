@@ -26,17 +26,13 @@ const TERMS=[["Finalidade do e-mail institucional", "O E-mail Institucional da N
 
 async function mailyHash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('maily:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function genPass(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';const a=new Uint8Array(14);crypto.getRandomValues(a);return[...a].map(x=>chars[x%chars.length]).join('')}
-async function aprovar(i){
- const list=JSON.parse(localStorage.getItem('nill-mail-candidatures')||'[]');const c=list[i];if(!c)return;
- const email=String(c.email||'').trim().toLowerCase();const senha=genPass();
- const acc=JSON.parse(localStorage.getItem('nill-maily-accounts')||'{}');
- acc[email]={...(acc[email]||{}),hash:await mailyHash(email+':'+senha),photo:(acc[email]||{}).photo||'',created:(acc[email]||{}).created||Date.now(),primeiroAcesso:true,onboardingStep:'ativando',nome:c.nome||'',cargo:c.cargo||'',discord:c.discord||'',aprovadoEm:new Date().toISOString()};
- localStorage.setItem('nill-maily-accounts',JSON.stringify(acc));
- const mails=JSON.parse(localStorage.getItem('nill-maily-mails')||'[]');
- if(!mails.some(m=>m.owner===email))mails.unshift({id:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('').replace(/(.{8})(.{8})/,'$1-$2'),owner:email,box:'inbox',from:'equipe@nillbnk.site',to:[email],cc:[],subject:'Bem-vindo(a) ao Maily',body:'<p>Oi! Esse é o seu e-mail institucional da Nill Bank.</p><p>Você pode enviar e-mails pra equipe, responder, anexar fotos e arquivos, favoritar, arquivar e organizar tudo por aqui.</p>',date:Date.now(),read:false,fav:false,attachments:[]});
- localStorage.setItem('nill-maily-mails',JSON.stringify(mails));
- c.status='Aprovado';c.aprovadoEm=new Date().toISOString();list[i]=c;
- localStorage.setItem('nill-mail-candidatures',JSON.stringify(list));
+async function aprovar(email){
+ let j;
+ try{
+  const r=await fetch('/api/mail?action=candidature_approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+  j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error);
+ }catch(e){alert('Não foi possível aprovar a candidatura no momento. Tente novamente.');return}
+ const senha=j.senha;email=j.email;
  const modal=document.getElementById('approveModal');
  modal.innerHTML=`<div class="modal-card"><h2>E-mail aprovado</h2><p class="muted">Envie estes dados à pessoa. No primeiro acesso, ela ativará o e-mail e definirá uma nova senha.</p>
  <div class="cred"><small>E-mail</small>${esc(email)}</div>
@@ -58,9 +54,13 @@ const logo='<img class="logo" src="/assets/nill-simbolo-preto.png" alt="nill ban
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>';
 function err(m){document.getElementById('err').textContent=m}
 if(path.endsWith('/mail/candidatures')){
- const list=JSON.parse(localStorage.getItem('nill-mail-candidatures')||'[]');
- app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">E-mails enviados para aprovação.</p>'+(list.length?list.map((c,i)=>[c,i]).reverse().map(([c,i])=>`<div class="card"><div>${esc(c.email)}</div><div class="muted">Nome: ${esc(c.nome)}<br>Discord: ${esc(c.discord)}<br>Cargo: ${esc(c.cargo)}<br>Tempo lendo os termos: ${esc(c.tempoLeitura)} segundos<br>Enviado em: ${esc(new Date(c.enviadoEm).toLocaleString('pt-BR'))}<br>Status: ${esc(c.status||'Aguardando aprovação')}</div>${c.status==='Aprovado'?'<span class="approved">Aprovado</span>':`<button class="approve" data-aprovar="${i}">Aprovar</button>`}</div>`).join(''):'<div class="empty">Nenhuma candidatura ainda.</div>');
- document.querySelectorAll('[data-aprovar]').forEach(b=>b.onclick=()=>aprovar(+b.dataset.aprovar));
+ app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Carregando candidaturas...</p>';
+ fetch('/api/mail?action=candidatures_list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+ .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);renderCandidatures(j.candidatures)})
+ .catch(()=>{app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Não foi possível carregar as candidaturas. Tente novamente em instantes.</p>'});
+ function renderCandidatures(list){
+ app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">E-mails enviados para aprovação.</p>'+(list.length?list.map((c,i)=>[c,i]).reverse().map(([c,i])=>`<div class="card"><div>${esc(c.email)}</div><div class="muted">Nome: ${esc(c.nome)}<br>Discord: ${esc(c.discord)}<br>Cargo: ${esc(c.cargo)}<br>Tempo lendo os termos: ${esc(c.tempoLeitura)} segundos<br>Enviado em: ${esc(new Date(c.enviadoEm).toLocaleString('pt-BR'))}<br>Status: ${esc(c.status||'Aguardando aprovação')}</div>${c.status==='Aprovado'?'<span class="approved">Aprovado</span>':`<button class="approve" data-aprovar="${esc(c.email)}">Aprovar</button>`}</div>`).join(''):'<div class="empty">Nenhuma candidatura ainda.</div>');
+ document.querySelectorAll('[data-aprovar]').forEach(b=>b.onclick=()=>aprovar(b.dataset.aprovar));}
 }else if(path.endsWith('/aprovation-agurdando')){
  app.innerHTML=logo+'<div class="loader"></div><h1>Estamos verificando seu e-mail</h1><p class="sub" style="font-size:.92rem">Estamos vendo se seu e-mail segue todas as regras, certifique-se de que você está em nosso servidor do Discord e suas Mensagens Diretas estão atividadas, iremos retornar por lá.</p><button class="btn" onclick="location.href=\'/\'">Retornar a Nill Bank '+arrow+'</button>';
 }else if(path.endsWith('/termos-mail')){
@@ -73,7 +73,11 @@ if(path.endsWith('/mail/candidatures')){
  const btn=document.getElementById('enviar'),chk=document.getElementById('aceito'),timer=document.getElementById('timer');
  const upd=()=>{btn.disabled=!(chk.checked&&left<=0);btn.innerHTML=left>0?`Enviar para Aprovação (${left})`:'Enviar para Aprovação'};
  chk.onchange=upd;const iv=setInterval(()=>{left--;if(left<=0){clearInterval(iv)}upd()},1000);
- btn.onclick=()=>{const tempo=Math.round((Date.now()-start)/1000);const list=JSON.parse(localStorage.getItem('nill-mail-candidatures')||'[]');list.push({...d,tempoLeitura:tempo,enviadoEm:new Date().toISOString()});localStorage.setItem('nill-mail-candidatures',JSON.stringify(list));location.href='/ti/reservar-meu-email/aprovation-agurdando/'};
+ btn.onclick=async()=>{const tempo=Math.round((Date.now()-start)/1000);btn.disabled=true;
+  try{const r=await fetch('/api/mail?action=candidature_create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,tempoLeitura:tempo})});
+   const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error);
+   location.href='/ti/reservar-meu-email/aprovation-agurdando/'}
+  catch(e){btn.disabled=false;err('Não foi possível enviar sua solicitação. Verifique sua conexão e tente novamente.')}};
 }else if(path.endsWith('/dc')){
  app.innerHTML=logo+'<h1>Qual seu Discord?</h1><div class="field"><span class="at">@</span><input id="v" autocomplete="off" placeholder="seuusuario"/></div><div class="err" id="err"></div><button class="btn" id="go">Continuar</button>';
  document.getElementById('go').onclick=()=>{let v=document.getElementById('v').value.trim().replace(/^@+/,'');if(!v)return err('Preencha o seu Discord.');set({discord:'@'+v});location.href='/ti/reservar-meu-email/termos-mail/'};
