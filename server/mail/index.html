@@ -41,6 +41,9 @@ header .brand img{width:38px}
 .compose{background:#111;color:#fff;padding:11px 20px;font-size:15px}
 .me{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;font-size:14px}
 .me img,.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;background:linear-gradient(140deg,#7db4ff,#1663e8);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.avatar svg{width:20px;height:20px}
+.rmeta .avatar svg{width:24px;height:24px}
 main{flex:1;display:grid;grid-template-columns:400px 1fr;gap:14px;padding:0 16px 16px;min-height:0}
 .panel{border-radius:30px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .list-head{padding:16px 20px 10px;display:flex;justify-content:space-between;align-items:center}
@@ -268,7 +271,7 @@ body{background:#f7f7f8}
    leem/gravam no Neon usando a variável de ambiente da Vercel
    (ex.: DATABASE_URL). Nenhuma credencial fica no código.
    ============================================================ */
-let cacheAccount=null,cacheMails=[];
+let cacheAccount=null,cacheMails=[],cachePeople={};
 const apiToken=()=>localStorage.getItem('nill-maily-token')||sessionStorage.getItem('nill-maily-token')||'';
 async function api(action,data={}){
  const r=await fetch('/api/mail/?action='+action,{method:'POST',headers:{'Content-Type':'application/json',...(apiToken()?{Authorization:'Bearer '+apiToken()}:{})},body:JSON.stringify(data)});
@@ -284,9 +287,17 @@ const MailDB={
  setSession(e){localStorage.setItem('nill-maily-session',e)},
  clearSession(){localStorage.removeItem('nill-maily-session');sessionStorage.removeItem('nill-maily-session');localStorage.removeItem('nill-maily-token');sessionStorage.removeItem('nill-maily-token')}
 };
-async function loadMails(){const j=await api('mails_list');cacheMails=j.mails}
+async function loadMails(){const j=await api('mails_list');cacheMails=j.mails;cachePeople=j.people||{}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAILY_AVATAR='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg>';
+function avatarHTML(email){
+ const e=String(email||'').trim().toLowerCase();
+ if(e==='noreply@maily.co'||e==='equipe@nillbnk.site')return `<span class="avatar" role="img" aria-label="Maily">${MAILY_AVATAR}</span>`;
+ const photo=(cachePeople[e]&&cachePeople[e].photo)||(e===me&&cacheAccount&&cacheAccount.photo)||'';
+ if(photo)return `<span class="avatar"><img src="${esc(photo)}" alt=""></span>`;
+ return `<span class="avatar">${esc((e||'?')[0].toUpperCase())}</span>`;
+}
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('').replace(/(.{8})(.{8})/,'$1-$2');
 async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('maily:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',3200)}
@@ -393,7 +404,7 @@ function renderList(){
  $('list').innerHTML=items.length?items.map(m=>`
  <div class="mail-item ${m.id===selected?'sel':''} ${!m.read?'unread':''}" data-id="${m.id}">
  ${!m.read?'<span class="dot"></span>':'<span style="width:8px;flex:none"></span>'}
- <span class="avatar">${esc((box==='sent'||box==='drafts'?(m.to[0]||'?'):m.from)[0].toUpperCase())}</span>
+ ${avatarHTML(box==='sent'||box==='drafts'?(m.to[0]||'?'):m.from)}
  <div style="min-width:0;flex:1"><div class="who"><span>${esc(box==='sent'||box==='drafts'?(m.to.join(', ')||'(sem destinatário)'):m.from)}</span><time>${fmtDate(m.date)}</time></div>
  <div class="subj">${m.fav?'<span style="color:#1663e8;display:inline-flex;vertical-align:-2px">'+ICONS.starFill.replace('<svg','<svg width="13" height="13"')+'</span> ':''}${esc(m.subject||'(sem assunto)')}${m.attachments?.length?'<span style="display:inline-flex;vertical-align:-2px;color:#71717a">'+ICONS.clip.replace('<svg','<svg width="13" height="13"')+'</span>':''}</div>
  <div class="prev">${esc(strip(m.body).slice(0,90))}</div></div></div>`).join('')
@@ -417,7 +428,7 @@ function renderReader(){
  $('reader').innerHTML=`
  <button class="glass act" id="backBtn">${ICONS.back} Voltar</button>
  <h2>${esc(m.subject||'(sem assunto)')}</h2>
- <div class="rmeta"><span class="avatar">${esc(m.from[0].toUpperCase())}</span>
+ <div class="rmeta">${avatarHTML(m.from)}
  <div><div>${esc(m.from)}</div><div>para ${esc(m.to.join(', '))}${m.cc?.length?' · cc '+esc(m.cc.join(', ')):''} · ${new Date(m.date).toLocaleString('pt-BR')}</div></div></div>
  <div class="actions">
  <button class="glass act" data-a="reply">${ICONS.reply} Responder</button>

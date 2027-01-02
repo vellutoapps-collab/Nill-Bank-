@@ -44,9 +44,17 @@ function ensureTables() {
       PRIMARY KEY (id, owner))`);
     // Atualiza o boas-vindas antigo (v1) pro template novo, sem duplicar.
     await sql(`UPDATE maily_mails m SET body=replace(replace($1,'__NOME__',CASE WHEN COALESCE(NULLIF(split_part(a.nome,' ',1),''),'')='' THEN '' ELSE ', '||split_part(a.nome,' ',1) END),'__EMAIL__',m.owner)
-      FROM maily_accounts a WHERE a.email=m.owner AND m.sender='equipe@nillbnk.site'
+      FROM maily_accounts a WHERE a.email=m.owner AND m.sender IN ('equipe@nillbnk.site','noreply@maily.co')
       AND m.subject='Bem-vindo(a) ao Maily' AND m.body NOT LIKE '%maily-welcome-v2%'`,
       [welcomeBody('__NOME__', '__EMAIL__').replace('ao Maily, __NOME__.','ao Maily__NOME__.').replace('__NOME__','__NOME__')]);
+    // Remetente do sistema: noreply@maily.co. Se ja existir um boas-vindas
+    // novo pra mesma conta, apaga o antigo em vez de duplicar; senao renomeia.
+    await sql(`DELETE FROM maily_mails old WHERE old.sender='equipe@nillbnk.site'
+      AND old.subject='Bem-vindo(a) ao Maily' AND EXISTS (
+        SELECT 1 FROM maily_mails novo WHERE novo.owner=old.owner
+        AND novo.sender='noreply@maily.co' AND novo.subject='Bem-vindo(a) ao Maily')`);
+    await sql(`UPDATE maily_mails SET sender='noreply@maily.co'
+      WHERE sender='equipe@nillbnk.site' AND subject='Bem-vindo(a) ao Maily'`);
   })().catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -209,9 +217,9 @@ module.exports = async (req, res) => {
           pass_hash=EXCLUDED.pass_hash,primeiro_acesso=TRUE,onboarding_step='ativando'`,
         [email, cand.nome, cand.cargo, cand.discord, hashPass(email, senha)]);
       await sql("UPDATE maily_candidatures SET status='Aprovado',aprovado_em=now() WHERE email=$1", [email]);
-      const has = await sql("SELECT 1 FROM maily_mails WHERE owner=$1 AND sender='equipe@nillbnk.site' AND subject='Bem-vindo(a) ao Maily' LIMIT 1", [email]);
+      const has = await sql("SELECT 1 FROM maily_mails WHERE owner=$1 AND sender IN ('noreply@maily.co','equipe@nillbnk.site') AND subject='Bem-vindo(a) ao Maily' LIMIT 1", [email]);
       if (!has.length) await sql(`INSERT INTO maily_mails (id,owner,box,sender,recipients,cc,subject,body,attachments,date,read,fav)
-        VALUES ($1,$2,'inbox','equipe@nillbnk.site',$3,'[]'::jsonb,'Bem-vindo(a) ao Maily',$4,'[]'::jsonb,$5,FALSE,FALSE)`,
+        VALUES ($1,$2,'inbox','noreply@maily.co',$3,'[]'::jsonb,'Bem-vindo(a) ao Maily',$4,'[]'::jsonb,$5,FALSE,FALSE)`,
         [mailId(), email, JSON.stringify([email]), welcomeBody(cand.nome, email), Date.now()]);
       return res.json({ ok: true, email, senha });
     }
@@ -278,7 +286,18 @@ module.exports = async (req, res) => {
     }
     if (action === 'mails_list') {
       const rows = await sql('SELECT * FROM maily_mails WHERE owner=$1 ORDER BY date DESC LIMIT 500', [me]);
-      return res.json({ ok: true, mails: rows.map(pubMail) });
+      const emails = new Set();
+      for (const m of rows) {
+        if (m.sender) emails.add(m.sender);
+        for (const e of [...(m.recipients || []), ...(m.cc || [])]) emails.add(e);
+      }
+      const people = {};
+      if (emails.size) {
+        const accs = await sql('SELECT email,nome,photo FROM maily_accounts');
+        for (const a of accs) if (emails.has(a.email))
+          people[a.email] = { nome: a.nome || '', photo: a.photo || '' };
+      }
+      return res.json({ ok: true, mails: rows.map(pubMail), people });
     }
     if (action === 'mail_send' || action === 'mail_draft') {
       const to = (body.to || []).map(cleanEmail).filter(validEmail);
