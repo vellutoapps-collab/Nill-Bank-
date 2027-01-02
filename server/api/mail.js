@@ -39,6 +39,11 @@ function ensureTables() {
       subject TEXT DEFAULT '', body TEXT DEFAULT '', attachments JSONB DEFAULT '[]'::jsonb,
       date BIGINT NOT NULL, read BOOLEAN DEFAULT FALSE, fav BOOLEAN DEFAULT FALSE,
       PRIMARY KEY (id, owner))`);
+    // Atualiza o boas-vindas antigo (v1) pro template novo, sem duplicar.
+    await sql(`UPDATE maily_mails m SET body=replace(replace($1,'__NOME__',CASE WHEN COALESCE(NULLIF(split_part(a.nome,' ',1),''),'')='' THEN '' ELSE ', '||split_part(a.nome,' ',1) END),'__EMAIL__',m.owner)
+      FROM maily_accounts a WHERE a.email=m.owner AND m.sender='equipe@nillbnk.site'
+      AND m.subject='Bem-vindo(a) ao Maily' AND m.body NOT LIKE '%maily-welcome-v2%'`,
+      [welcomeBody('__NOME__', '__EMAIL__').replace('ao Maily, __NOME__.','ao Maily__NOME__.').replace('__NOME__','__NOME__')]);
   })().catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -53,6 +58,36 @@ function genPass() {
 }
 const cleanEmail = e => String(e || '').trim().toLowerCase();
 const validEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+
+// E-mail de boas-vindas (v2): template profissional, azul limpo, sem cara de IA.
+const escHtml = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function welcomeBody(nome, email) {
+  const primeiro = escHtml(String(nome || '').trim().split(' ')[0] || '');
+  return `<!-- maily-welcome-v2 -->
+<div style="max-width:560px;margin:0 auto;font-family:Outfit,Arial,sans-serif;color:#18181b">
+  <div style="background:#1663e8;border-radius:16px 16px 0 0;padding:28px 32px;color:#fff">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg>
+      <span style="font-size:24px;letter-spacing:-.02em">Maily</span>
+    </div>
+    <p style="margin:14px 0 0;font-size:15px;color:#dbeafe">E-mail institucional da Nill Bank</p>
+  </div>
+  <div style="border:1px solid #e4e4e7;border-top:0;border-radius:0 0 16px 16px;padding:28px 32px;background:#fff">
+    <h2 style="margin:0 0 12px;font-size:20px;font-weight:500;letter-spacing:-.01em">Bem-vindo(a) ao Maily${primeiro ? ', ' + primeiro : ''}.</h2>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#3f3f46">Este é o seu e-mail institucional: <span style="color:#1663e8">${escHtml(email)}</span>. Por aqui você se comunica com a equipe da Nill Bank de forma oficial.</p>
+    <p style="margin:0 0 18px;font-size:15px;line-height:1.65;color:#3f3f46">Com o Maily você pode:</p>
+    <table cellpadding="0" cellspacing="0" style="width:100%;font-size:15px;color:#3f3f46">
+      <tr><td style="padding:7px 0;border-top:1px solid #f0f0f2">Enviar e responder e-mails para a equipe</td></tr>
+      <tr><td style="padding:7px 0;border-top:1px solid #f0f0f2">Anexar fotos e arquivos</td></tr>
+      <tr><td style="padding:7px 0;border-top:1px solid #f0f0f2">Favoritar, arquivar e organizar suas mensagens</td></tr>
+      <tr><td style="padding:7px 0;border-top:1px solid #f0f0f2;border-bottom:1px solid #f0f0f2">Usar no celular ou no computador, como aplicativo</td></tr>
+    </table>
+    <p style="margin:20px 0 0;font-size:14px;line-height:1.65;color:#71717a">Guarde sua senha em local seguro e não a compartilhe. Em caso de dúvida, fale com a equipe pelo suporte: <span style="color:#1663e8">www.nillbnk.site/suporte</span></p>
+    <p style="margin:22px 0 0;font-size:15px;color:#3f3f46">Atenciosamente,<br>Equipe Nill Bank</p>
+  </div>
+</div>`;
+}
+
 
 async function auth(req) {
   const t = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -130,12 +165,10 @@ module.exports = async (req, res) => {
           pass_hash=EXCLUDED.pass_hash,primeiro_acesso=TRUE,onboarding_step='ativando'`,
         [email, cand.nome, cand.cargo, cand.discord, hashPass(email, senha)]);
       await sql("UPDATE maily_candidatures SET status='Aprovado',aprovado_em=now() WHERE email=$1", [email]);
-      const has = await sql('SELECT 1 FROM maily_mails WHERE owner=$1 LIMIT 1', [email]);
+      const has = await sql("SELECT 1 FROM maily_mails WHERE owner=$1 AND sender='equipe@nillbnk.site' AND subject='Bem-vindo(a) ao Maily' LIMIT 1", [email]);
       if (!has.length) await sql(`INSERT INTO maily_mails (id,owner,box,sender,recipients,cc,subject,body,attachments,date,read,fav)
         VALUES ($1,$2,'inbox','equipe@nillbnk.site',$3,'[]'::jsonb,'Bem-vindo(a) ao Maily',$4,'[]'::jsonb,$5,FALSE,FALSE)`,
-        [mailId(), email, JSON.stringify([email]),
-         '<p>Oi! Esse é o seu e-mail institucional da Nill Bank.</p><p>Você pode enviar e-mails pra equipe, responder, anexar fotos e arquivos, favoritar, arquivar e organizar tudo por aqui.</p>',
-         Date.now()]);
+        [mailId(), email, JSON.stringify([email]), welcomeBody(cand.nome, email), Date.now()]);
       return res.json({ ok: true, email, senha });
     }
 
