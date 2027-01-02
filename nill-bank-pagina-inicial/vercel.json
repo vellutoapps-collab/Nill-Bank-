@@ -184,8 +184,8 @@
   ],
   "rewrites": [
     {
-      "source": "/mail/:token/",
-      "destination": "/mail/ler/index.html"
+      "source": "/mail/:token",
+      "destination": "/mail/ler/"
     }
   ]
 }
