@@ -160,6 +160,31 @@ body{background:#f7f7f8}
 .menu-write{background:#1663e8;color:#fff;justify-content:center;margin-bottom:12px}
 .menu-write:hover{background:#1256c4}
 @media(max-width:760px){.tabs{display:none}header{gap:8px}.me span#meEmail{display:none}.me{padding:6px}}
+
+/* ---------- assinatura ---------- */
+#sigWrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:21;padding:18px;overflow:auto}
+.sig-card{max-width:620px;margin:3vh auto;padding:26px;background:#fff;border:1px solid #e4e4e7;border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.sig-card h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.sig-card .sub{color:#71717a;font-size:14px;margin:0 0 16px}
+.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:560px){.sig-grid{grid-template-columns:1fr}}
+.sig-card label{display:block;font-size:13px;color:#52525b;margin-top:10px}
+.sig-card .field{margin:5px 0 0;font-size:15px}
+.sig-card textarea.field{resize:vertical;min-height:64px;line-height:1.5}
+.sig-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid #e4e4e7;border-radius:12px;margin-bottom:6px}
+.sig-toggle div:first-child{font-size:15px}
+.sig-toggle small{display:block;color:#71717a;font-size:13px;margin-top:2px}
+.switch{position:relative;width:48px;height:28px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;background:#d4d4d8;border-radius:999px;transition:.2s}
+.switch span::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked+span{background:#1663e8}
+.switch input:checked+span::after{transform:translateX(20px)}
+.sig-preview{margin-top:18px}
+.sig-preview>div:first-child{font-size:13px;color:#52525b;margin-bottom:8px}
+#sigPreview{border:1px solid #e4e4e7;border-radius:12px;padding:18px;background:#fcfcfd;min-height:96px}
+#sigPreview.off{opacity:.45}
+.sig-err{color:#c62828;font-size:14px;min-height:18px;margin-top:10px}
 </style></head><body>
 
 <section id="login"><div class="glass-card login-card">
@@ -211,6 +236,25 @@ body{background:#f7f7f8}
 <div class="row"><button class="glass send" id="sendBtn">Enviar</button>
 <button class="glass act" id="draftBtn">Salvar rascunho</button>
 <button class="glass act" id="closeCompose">Fechar</button></div>
+</div></div>
+
+<div id="sigWrap"><div class="sig-card">
+<h3>Assinatura</h3>
+<p class="sub">Ela entra automaticamente no fim dos e-mails que você escrever, responder ou encaminhar. Em cada mensagem, você pode apagar se quiser.</p>
+<div class="sig-toggle"><div>Usar assinatura<small>Ativar ou desativar nos novos e-mails</small></div>
+<label class="switch"><input type="checkbox" id="sigEnabled"><span></span></label></div>
+<div class="sig-grid">
+<div><label for="sigNome">Nome</label><input class="field" id="sigNome" maxlength="120" placeholder="Seu nome"></div>
+<div><label for="sigCargo">Cargo</label><input class="field" id="sigCargo" maxlength="120" placeholder="Seu cargo"></div>
+<div><label for="sigSetor">Setor</label><input class="field" id="sigSetor" maxlength="120" placeholder="Seu setor"></div>
+<div><label for="sigContato">Telefone ou Discord (opcional)</label><input class="field" id="sigContato" maxlength="120" placeholder="Telefone ou @discord"></div>
+</div>
+<label for="sigTexto">Texto de encerramento (opcional)</label>
+<textarea class="field" id="sigTexto" maxlength="500" placeholder="Atenciosamente,"></textarea>
+<div class="sig-preview"><div>Prévia</div><div id="sigPreview"></div></div>
+<div class="sig-err" id="sigErr"></div>
+<div class="row"><button class="glass send" id="sigSave">Salvar assinatura</button>
+<button class="glass act" id="sigClose">Cancelar</button></div>
 </div></div>
 <section id="onboard"><div id="obCard"></div></section>
 <div id="toast" class="glass"></div>
@@ -264,6 +308,7 @@ const ICONS={
  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+ signature:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5-9 6-9 1.4 0 .6 5 2 5 1.2 0 2.4-4 4-4 1.4 0 1 4 3 4h3"/><line x1="3" y1="21" x2="21" y2="21"/></svg>',
  clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>'
 };
 const BOX_ICON={inbox:'inbox',sent:'sent',drafts:'drafts',favorites:'star',archive:'archive',spam:'spam',trash:'trash'};
@@ -311,11 +356,13 @@ function renderMenu(){
   return `<button class="menu-item ${box===k?'on':''}" data-mbox="${k}">${ICONS[BOX_ICON[k]]} ${label}${n?`<span class="n">${unread||n}</span>`:''}</button>`}).join('')}
  <div class="menu-sep"></div>
  <button class="menu-item" id="menuPhoto">${ICONS.camera} Foto de perfil</button>
+ <button class="menu-item" id="menuSig">${ICONS.signature} Assinatura</button>
  <button class="menu-item" id="menuNotif">${ICONS.bell} Notificações</button>
  <div class="menu-sep"></div>
  <button class="menu-item" id="menuOut">${ICONS.out} Sair</button>`;
  $('menuWrite').onclick=()=>{closeMenu();openCompose()};
  $('menuPhoto').onclick=()=>{closeMenu();$('photoInput').click()};
+ $('menuSig').onclick=()=>{closeMenu();openSignature()};
  $('menuNotif').onclick=()=>{location.href='/mail/configurando/notificacoes/'};
  $('menuOut').onclick=()=>$('outBtn').click();
  document.querySelectorAll('[data-mbox]').forEach(b=>b.onclick=()=>{box=b.dataset.mbox;selected=null;document.body.classList.remove('reading');history.pushState({},'', '/mail/');closeMenu();renderTabs();renderList();renderReader()});
@@ -401,6 +448,64 @@ function act(a,m){
  if(a==='trash')move(m,m.box==='trash'?'delete':'trash',m.box==='trash'?'E-mail excluído permanentemente.':'E-mail movido para a lixeira.');
 }
 
+
+/* ---------- assinatura ---------- */
+function defaultSignature(){
+ const acc=cacheAccount||{};
+ const saved=acc.signature&&Object.keys(acc.signature).length?acc.signature:null;
+ if(saved)return{enabled:saved.enabled!==false,nome:saved.nome||'',cargo:saved.cargo||'',setor:saved.setor||'',contato:saved.contato||'',texto:saved.texto||''};
+ return{enabled:true,nome:acc.nome||'',cargo:acc.cargo||'',setor:'',contato:acc.discord||'',texto:''};
+}
+function signatureHTML(sig){
+ const closing=(sig.texto||'').trim()||'Atenciosamente,';
+ const role=[sig.cargo,sig.setor].map(x=>(x||'').trim()).filter(Boolean).join(' · ');
+ const contact=[me,(sig.contato||'').trim()].filter(Boolean);
+ return `<div class="maily-signature" style="margin-top:22px;font-family:Outfit,Arial,sans-serif">
+<p style="margin:0 0 14px;color:#27272a">${esc(closing).replace(/\n/g,'<br>')}</p>
+<div style="border-left:3px solid #1663e8;padding-left:14px">
+<div style="font-size:16px;font-weight:500;color:#18181b;letter-spacing:-.01em">${esc(sig.nome||'')}</div>
+${role?`<div style="font-size:14px;color:#52525b;margin-top:2px">${esc(role)}</div>`:''}
+<div style="font-size:14px;color:#52525b;margin-top:2px">Nill Bank</div>
+<div style="font-size:14px;margin-top:6px"><span style="color:#1663e8">${esc(contact[0]||'')}</span>${contact[1]?`<span style="color:#a1a1aa"> &nbsp;·&nbsp; </span><span style="color:#52525b">${esc(contact[1])}</span>`:''}</div>
+</div></div>`;
+}
+function withSignature(body){
+ const sig=defaultSignature();
+ if(!sig.enabled||!sig.nome.trim()||(body||'').includes('maily-signature'))return body||'';
+ const html=signatureHTML(sig);
+ const cut=(body||'').search(/<blockquote|<p>---------- E-mail encaminhado/);
+ if(cut>=0)return body.slice(0,cut)+html+body.slice(cut);
+ return (body||'<p><br></p>')+html;
+}
+function sigFromForm(){return{enabled:$('sigEnabled').checked,nome:$('sigNome').value.trim(),cargo:$('sigCargo').value.trim(),setor:$('sigSetor').value.trim(),contato:$('sigContato').value.trim(),texto:$('sigTexto').value.trim()}}
+function renderSigPreview(){
+ const sig=sigFromForm();
+ $('sigPreview').innerHTML=signatureHTML(sig);
+ $('sigPreview').classList.toggle('off',!sig.enabled);
+}
+function openSignature(){
+ const sig=defaultSignature();
+ $('sigEnabled').checked=sig.enabled;$('sigNome').value=sig.nome;$('sigCargo').value=sig.cargo;
+ $('sigSetor').value=sig.setor;$('sigContato').value=sig.contato;$('sigTexto').value=sig.texto;
+ $('sigErr').textContent='';renderSigPreview();
+ $('sigWrap').style.display='block';
+}
+['sigEnabled','sigNome','sigCargo','sigSetor','sigContato','sigTexto'].forEach(id=>{
+ document.addEventListener('input',e=>{if(e.target.id===id)renderSigPreview()});
+});
+$('sigClose').onclick=()=>$('sigWrap').style.display='none';
+$('sigWrap').onclick=e=>{if(e.target.id==='sigWrap')$('sigWrap').style.display='none'};
+$('sigSave').onclick=async()=>{
+ const sig=sigFromForm();
+ if(sig.enabled&&!sig.nome)return $('sigErr').textContent='Informe o nome da assinatura.';
+ $('sigErr').textContent='';
+ try{
+  const j=await api('signature',{signature:sig});
+  if(cacheAccount)cacheAccount.signature=j.signature;
+  $('sigWrap').style.display='none';toast('Assinatura salva.');
+ }catch(e){$('sigErr').textContent='Não foi possível salvar a assinatura. Tente novamente.'}
+};
+
 /* ---------- escrever ---------- */
 function openCompose(draft=null,preset={}){
  draftToken=draft?draft.id:null;
@@ -408,7 +513,7 @@ function openCompose(draft=null,preset={}){
  $('to').value=draft?draft.to.join(', '):(preset.to||'');
  $('cc').value=draft?(draft.cc||[]).join(', '):(preset.cc||'');
  $('subject').value=draft?draft.subject:(preset.subject||'');
- $('editor').innerHTML=draft?draft.body:(preset.body||'');
+ $('editor').innerHTML=draft?draft.body:withSignature(preset.body||'');
  attachments=draft?(draft.attachments||[]):(preset.attachments||[]);
  renderAttach();$('composeWrap').style.display='block';
 }

@@ -27,6 +27,7 @@ function ensureTables() {
       email TEXT PRIMARY KEY, nome TEXT DEFAULT '', cargo TEXT DEFAULT '', discord TEXT DEFAULT '',
       pass_hash TEXT NOT NULL, primeiro_acesso BOOLEAN DEFAULT TRUE, onboarding_step TEXT DEFAULT 'ativando',
       photo TEXT DEFAULT '', prefs JSONB DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ DEFAULT now())`);
+    await sql(`ALTER TABLE maily_accounts ADD COLUMN IF NOT EXISTS signature JSONB DEFAULT '{}'::jsonb`);
     await sql(`CREATE TABLE IF NOT EXISTS maily_sessions (
       token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL)`);
     await sql(`CREATE TABLE IF NOT EXISTS maily_admin_sessions (
@@ -119,7 +120,7 @@ async function adminAuth(req) {
 const pubAccount = a => a && ({
   email: a.email, nome: a.nome, cargo: a.cargo, discord: a.discord,
   primeiroAcesso: !!a.primeiro_acesso, onboardingStep: a.onboarding_step,
-  photo: a.photo || '', prefs: a.prefs || {}
+  photo: a.photo || '', prefs: a.prefs || {}, signature: a.signature || {}
 });
 const pubMail = m => ({
   id: m.id, owner: m.owner, box: m.box, from: m.sender, to: m.recipients || [], cc: m.cc || [],
@@ -260,6 +261,20 @@ module.exports = async (req, res) => {
     if (action === 'prefs') {
       await sql('UPDATE maily_accounts SET prefs=$1::jsonb WHERE email=$2', [JSON.stringify(body.prefs || {}), me]);
       return res.json({ ok: true });
+    }
+    if (action === 'signature') {
+      const sig = body.signature || {};
+      const clean = {
+        enabled: sig.enabled !== false,
+        nome: String(sig.nome || '').trim().slice(0, 120),
+        cargo: String(sig.cargo || '').trim().slice(0, 120),
+        setor: String(sig.setor || '').trim().slice(0, 120),
+        contato: String(sig.contato || '').trim().slice(0, 120),
+        texto: String(sig.texto || '').trim().slice(0, 500)
+      };
+      if (clean.enabled && !clean.nome) return fail(400, 'signature_name_required');
+      await sql('UPDATE maily_accounts SET signature=$1::jsonb WHERE email=$2', [JSON.stringify(clean), me]);
+      return res.json({ ok: true, signature: clean });
     }
     if (action === 'mails_list') {
       const rows = await sql('SELECT * FROM maily_mails WHERE owner=$1 ORDER BY date DESC LIMIT 500', [me]);
