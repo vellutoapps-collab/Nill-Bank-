@@ -29,9 +29,9 @@ function genPass(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz
 async function aprovar(email,extra){
  let j;
  try{
-  const r=await fetch('/api/mail/?action=candidature_approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:String(email||'').trim().toLowerCase(),...(extra||{})})});
+  const r=await fetch('/api/mail/?action=candidature_approve',{method:'POST',headers:{'Content-Type':'application/json','X-Maily-Admin':sessionStorage.getItem('maily-admin-token')||''},body:JSON.stringify({email:String(email||'').trim().toLowerCase(),...(extra||{})})});
   j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error);
- }catch(e){alert('Não foi possível aprovar a candidatura no momento. Tente novamente.');return}
+ }catch(e){if(e.message==='unauthorized'||e.message==='admin_not_configured'){sessionStorage.removeItem('maily-admin-token');location.reload();return}alert('Não foi possível aprovar a candidatura no momento. Tente novamente.');return}
  const senha=j.senha;email=j.email;
  const modal=document.getElementById('approveModal');
  modal.innerHTML=`<div class="modal-card"><h2>E-mail aprovado</h2><p class="muted">Envie estes dados à pessoa. No primeiro acesso, ela ativará o e-mail e definirá uma nova senha.</p>
@@ -54,10 +54,34 @@ const logo='<img class="logo" src="/assets/nill-simbolo-preto.png" alt="nill ban
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>';
 function err(m){document.getElementById('err').textContent=m}
 if(path.endsWith('/mail/candidatures')){
- app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Carregando candidaturas...</p>';
- fetch('/api/mail/?action=candidatures_list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
- .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);renderCandidatures(j.candidatures)})
- .catch(()=>{app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Não foi possível carregar as candidaturas. Tente novamente em instantes.</p>'});
+ const lockSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+ const adminToken=()=>sessionStorage.getItem('maily-admin-token')||'';
+ function adminLogin(msg){
+  app.innerHTML=logo+'<h1>Acesso administrativo</h1><p class="sub">Informe a senha de administrador para ver e aprovar as candidaturas do Maily.</p><div class="field"><input id="adminPass" type="password" autocomplete="current-password" placeholder="Senha de administrador"/></div><div class="err" id="err">'+esc(msg||'')+'</div><button class="btn" id="adminGo">'+lockSvg+'Entrar</button>';
+  const go=async()=>{const senha=document.getElementById('adminPass').value;
+   if(!senha){err('Preencha a senha de administrador.');return}
+   try{const r=await fetch('/api/mail/?action=admin_login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senha})});
+   const j=await r.json();
+   if(r.status===503){adminNotConfigured();return}
+   if(!r.ok||!j.ok){err('Senha de administrador incorreta.');return}
+   sessionStorage.setItem('maily-admin-token',j.token);loadCandidatures();
+   }catch(e){err('Não foi possível entrar no momento. Tente novamente.')}};
+  document.getElementById('adminGo').onclick=go;
+  document.getElementById('adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+ }
+ function adminNotConfigured(){
+  app.innerHTML=logo+'<h1>Acesso administrativo</h1><p class="sub">O acesso administrativo ainda não foi configurado. Defina a senha de administrador nas variáveis de ambiente da Vercel para liberar as candidaturas.</p>';
+ }
+ function loadCandidatures(){
+  app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Carregando candidaturas...</p>';
+  fetch('/api/mail/?action=candidatures_list',{method:'POST',headers:{'Content-Type':'application/json','X-Maily-Admin':adminToken()},body:'{}'})
+  .then(async r=>{const j=await r.json();if(r.status===503){adminNotConfigured();return}if(r.status===401){sessionStorage.removeItem('maily-admin-token');adminLogin('Sua sessão expirou. Entre novamente.');return}if(!j.ok)throw new Error(j.error);renderCandidatures(j.candidatures)})
+  .catch(()=>{app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Não foi possível carregar as candidaturas. Tente novamente em instantes.</p>'});
+ }
+ app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">Verificando acesso...</p>';
+ fetch('/api/mail/?action=admin_status',{method:'POST',headers:{'Content-Type':'application/json','X-Maily-Admin':adminToken()},body:'{}'})
+ .then(r=>r.json()).then(j=>{if(!j.configured){adminNotConfigured();return}if(j.authenticated){loadCandidatures();return}adminLogin()})
+ .catch(()=>adminLogin());
  function renderCandidatures(cloud){
  // Candidaturas antigas, registradas só neste aparelho (antes da nuvem),
  // também aparecem aqui para poder aprovar e gerar a senha na nuvem.
@@ -66,7 +90,8 @@ if(path.endsWith('/mail/candidatures')){
  const extras=local.filter(c=>c&&c.email&&!seen.has(String(c.email).trim().toLowerCase()))
    .map(c=>({...c,email:String(c.email).trim().toLowerCase(),localOnly:true,status:c.status||'Aguardando aprovação'}));
  const list=[...extras,...cloud];
- app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">E-mails enviados para aprovação.</p>'+(list.length?list.map(c=>`<div class="card"><div>${esc(c.email)}</div><div class="muted">Nome: ${esc(c.nome)}<br>Discord: ${esc(c.discord)}<br>Cargo: ${esc(c.cargo)}<br>Tempo lendo os termos: ${esc(c.tempoLeitura)} segundos<br>Enviado em: ${esc(new Date(c.enviadoEm).toLocaleString('pt-BR'))}<br>Status: ${esc(c.status||'Aguardando aprovação')}${c.localOnly?'<br>Registrada neste aparelho, ainda não aprovada na nuvem.':''}</div>${c.status==='Aprovado'&&!c.localOnly?'<span class="approved">Aprovado</span>':''}<button class="approve" data-aprovar="${esc(c.email)}">${c.status==='Aprovado'&&!c.localOnly?'Gerar nova senha':'Aprovar e gerar senha'}</button></div>`).join(''):'<div class="empty">Nenhuma candidatura ainda.</div>');
+ app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">E-mails enviados para aprovação.</p><button class="copy" id="adminOut" style="display:block;margin:0 auto 8px">Sair</button>'+(list.length?list.map(c=>`<div class="card"><div>${esc(c.email)}</div><div class="muted">Nome: ${esc(c.nome)}<br>Discord: ${esc(c.discord)}<br>Cargo: ${esc(c.cargo)}<br>Tempo lendo os termos: ${esc(c.tempoLeitura)} segundos<br>Enviado em: ${esc(new Date(c.enviadoEm).toLocaleString('pt-BR'))}<br>Status: ${esc(c.status||'Aguardando aprovação')}${c.localOnly?'<br>Registrada neste aparelho, ainda não aprovada na nuvem.':''}</div>${c.status==='Aprovado'&&!c.localOnly?'<span class="approved">Aprovado</span>':''}<button class="approve" data-aprovar="${esc(c.email)}">${c.status==='Aprovado'&&!c.localOnly?'Gerar nova senha':'Aprovar e gerar senha'}</button></div>`).join(''):'<div class="empty">Nenhuma candidatura ainda.</div>');
+ const out=document.getElementById('adminOut');if(out)out.onclick=async()=>{try{await fetch('/api/mail/?action=admin_logout',{method:'POST',headers:{'Content-Type':'application/json','X-Maily-Admin':adminToken()},body:'{}'})}catch(e){}sessionStorage.removeItem('maily-admin-token');location.reload()};
  document.querySelectorAll('[data-aprovar]').forEach(b=>b.onclick=()=>{const c=list.find(x=>x.email===b.dataset.aprovar)||{};aprovar(b.dataset.aprovar,{nome:c.nome||'',discord:c.discord||'',cargo:c.cargo||'',tempoLeitura:c.tempoLeitura||0})});}
 }else if(path.endsWith('/aprovation-agurdando')){
  app.innerHTML=logo+'<div class="loader"></div><h1>Estamos verificando seu e-mail</h1><p class="sub" style="font-size:.92rem">Estamos vendo se seu e-mail segue todas as regras, certifique-se de que você está em nosso servidor do Discord e suas Mensagens Diretas estão atividadas, iremos retornar por lá.</p><button class="btn" onclick="location.href=\'/\'">Retornar a Nill Bank '+arrow+'</button>';

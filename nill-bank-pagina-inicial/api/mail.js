@@ -29,6 +29,8 @@ function ensureTables() {
       photo TEXT DEFAULT '', prefs JSONB DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ DEFAULT now())`);
     await sql(`CREATE TABLE IF NOT EXISTS maily_sessions (
       token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL)`);
+    await sql(`CREATE TABLE IF NOT EXISTS maily_admin_sessions (
+      token_hash TEXT PRIMARY KEY, expires_at TIMESTAMPTZ NOT NULL)`);
     await sql(`CREATE TABLE IF NOT EXISTS maily_candidatures (
       id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, nome TEXT DEFAULT '', discord TEXT DEFAULT '',
       cargo TEXT DEFAULT '', tempo_leitura INT DEFAULT 0, status TEXT DEFAULT 'Aguardando aprovação',
@@ -95,6 +97,25 @@ async function auth(req) {
   const rows = await sql('SELECT email FROM maily_sessions WHERE token_hash=$1 AND expires_at>now()', [hashToken(t)]);
   return rows[0] ? rows[0].email : null;
 }
+// Acesso administrativo (candidatures): senha definida SO na Vercel,
+// em MAILY_ADMIN_PASSWORD (texto) ou MAILY_ADMIN_PASSWORD_HASH
+// (SHA-256 hex de 'maily-admin:' + senha). Sem a variavel, bloqueia tudo.
+const ADMIN_PASS = process.env.MAILY_ADMIN_PASSWORD || '';
+const ADMIN_HASH = String(process.env.MAILY_ADMIN_PASSWORD_HASH || '').trim().toLowerCase();
+const adminConfigured = () => !!(ADMIN_PASS || ADMIN_HASH);
+const hashAdmin = pass => crypto.createHash('sha256').update('maily-admin:' + pass).digest('hex');
+function adminPassOk(pass) {
+  if (!pass || !adminConfigured()) return false;
+  const expected = ADMIN_HASH || hashAdmin(ADMIN_PASS);
+  const got = Buffer.from(hashAdmin(pass)), exp = Buffer.from(expected);
+  return got.length === exp.length && crypto.timingSafeEqual(got, exp);
+}
+async function adminAuth(req) {
+  const t = String(req.headers['x-maily-admin'] || '');
+  if (!t) return false;
+  const rows = await sql('SELECT 1 FROM maily_admin_sessions WHERE token_hash=$1 AND expires_at>now()', [hashToken(t)]);
+  return !!rows[0];
+}
 const pubAccount = a => a && ({
   email: a.email, nome: a.nome, cargo: a.cargo, discord: a.discord,
   primeiroAcesso: !!a.primeiro_acesso, onboardingStep: a.onboarding_step,
@@ -132,6 +153,28 @@ module.exports = async (req, res) => {
         [email, String(body.nome || '').slice(0, 120), String(body.discord || '').slice(0, 80),
          String(body.cargo || '').slice(0, 80), Math.max(0, parseInt(body.tempoLeitura) || 0)]);
       return res.json({ ok: true });
+    }
+
+    if (action === 'admin_status') {
+      return res.json({ ok: true, configured: adminConfigured(),
+        authenticated: adminConfigured() ? await adminAuth(req) : false });
+    }
+    if (action === 'admin_login') {
+      if (!adminConfigured()) return fail(503, 'admin_not_configured');
+      if (!adminPassOk(String(body.senha || ''))) return fail(401, 'invalid_credentials');
+      const token = newToken();
+      await sql("INSERT INTO maily_admin_sessions (token_hash,expires_at) VALUES ($1,now()+interval '12 hours')",
+        [hashToken(token)]);
+      return res.json({ ok: true, token });
+    }
+    if (action === 'admin_logout') {
+      const t = String(req.headers['x-maily-admin'] || '');
+      if (t) await sql('DELETE FROM maily_admin_sessions WHERE token_hash=$1', [hashToken(t)]);
+      return res.json({ ok: true });
+    }
+    if (action === 'candidatures_list' || action === 'candidature_approve') {
+      if (!adminConfigured()) return fail(503, 'admin_not_configured');
+      if (!(await adminAuth(req))) return fail(401, 'unauthorized');
     }
 
     if (action === 'candidatures_list') {
