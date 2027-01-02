@@ -184,11 +184,7 @@
   ],
   "rewrites": [
     {
-      "source": "/mail/:token((?!candidatures|ler)[A-Za-z0-9-]+)/",
-      "destination": "/mail/ler/index.html"
-    },
-    {
-      "source": "/mail/:token((?!candidatures|ler)[A-Za-z0-9-]+)",
+      "source": "/mail/:token/",
       "destination": "/mail/ler/index.html"
     }
   ]
