@@ -104,6 +104,38 @@ main{flex:1;display:grid;grid-template-columns:400px 1fr;gap:14px;padding:0 16px
 .ob-opt small{display:block;font-size:13px;color:#5b6b8c;margin-top:3px}
 .ob-steps{text-align:left;margin:0 auto 22px;max-width:460px;line-height:1.75;font-size:16px;padding-left:22px}
 .ob-back{color:#1663e8;font-size:15px;margin-top:14px;display:inline-block}
+
+/* ---------- visual limpo (produto real, sem cara de IA) ---------- */
+body{background:#f7f7f8}
+.glass{background:#fff;border:1px solid #e4e4e7;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.glass-card{background:#fff;border:1px solid #e4e4e7;box-shadow:0 1px 3px rgba(0,0,0,.05);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:20px}
+.panel{border-radius:20px}
+.login-card{width:min(400px,100%);padding:40px 36px;border-radius:20px}
+.login-card img{width:72px}
+.login-card h1{font-size:24px;letter-spacing:-.02em;margin:10px 0 4px}
+.login-card p{color:#71717a;font-size:14px;margin:0 0 24px}
+.field{padding:13px 16px;border-radius:12px;border:1px solid #d4d4d8;background:#fff}
+.field:focus{border-color:#1663e8;box-shadow:0 0 0 3px rgba(22,99,232,.15)}
+.btn-blue{padding:13px;border-radius:12px;background:#1663e8;box-shadow:none}
+.btn-blue:hover{background:#1256c4}
+.link{color:#1663e8}
+.tab{border-radius:999px}
+.compose,.send{background:#111;box-shadow:none;border-radius:999px}
+.send{background:#1663e8}
+.me{border-radius:999px}
+#composeWrap{background:rgba(0,0,0,.4);backdrop-filter:none}
+.ob-blue{background:#1663e8}
+.ob-light{background:#f7f7f8;color:#111}
+.ob p{opacity:1}
+.ob-light p{color:#52525b}
+.ob h1{letter-spacing:-.03em}
+.ob img.logo{animation:none;width:96px}
+.ob-card{border-radius:20px}
+.ob-opt{background:#fff;border:1px solid #e4e4e7;border-radius:16px;color:#111;box-shadow:none}
+.ob-opt:hover{background:#fff;border-color:#1663e8;transform:none}
+.ob-opt small{color:#71717a}
+.ob-steps{color:#27272a}
+.ob-back{color:#1663e8}
 </style></head><body>
 
 <section id="login"><div class="glass-card login-card">
@@ -364,8 +396,8 @@ function obSenha(){
  obSave({onboardingStep:'senha'});
  $('obCard').innerHTML=`<div class="ob ob-blue"><div class="ob-inner"><div class="glass-card ob-card">
  <img class="logo" src="${mailyLogo()}" alt="Maily" style="width:84px;animation:none">
- <h1 style="color:#0b2a5b;font-size:30px">Crie sua nova senha</h1>
- <p style="color:#556">Troque a senha temporária que você recebeu por uma senha nova, só sua.</p>
+ <h1 style="color:#111;font-size:28px">Crie sua nova senha</h1>
+ <p style="color:#52525b">Troque a senha temporária que você recebeu por uma senha nova, só sua.</p>
  <input class="field" id="obPass1" type="password" placeholder="Nova senha" autocomplete="new-password">
  <input class="field" id="obPass2" type="password" placeholder="Confirmar nova senha" autocomplete="new-password">
  <div class="ob-err" id="obErr"></div>

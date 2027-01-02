@@ -31,6 +31,20 @@ p{font-size:16px;line-height:1.6;margin:0 auto 24px;max-width:480px;color:#33507
 .avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;background:linear-gradient(140deg,#7db4ff,#1663e8);color:#fff;display:grid;place-items:center;font-size:42px;margin:0 auto 16px;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .bell{font-size:54px;margin-bottom:8px}
+
+/* visual limpo */
+body{background:#f7f7f8;color:#111}
+.glass{background:#fff;border:1px solid #e4e4e7;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.glass-card{background:#fff;border:1px solid #e4e4e7;box-shadow:0 1px 3px rgba(0,0,0,.05);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:20px}
+p{color:#52525b}
+.btn-blue{padding:14px;border-radius:12px;background:#1663e8;box-shadow:none}
+.btn-blue:hover{background:#1256c4}
+.btn-ghost{padding:14px;border-radius:12px;color:#111}
+.check{border-radius:16px}
+.check input{accent-color:#1663e8}
+.avatar{background:#1663e8;width:96px;height:96px;font-size:36px}
+.bell{width:64px;height:64px;border-radius:50%;background:#eaf1fe;display:grid;place-items:center;margin:0 auto 18px}
+.bell svg{width:30px;height:30px}
 </style></head><body>
 <main class="wrap"><div class="inner" id="app"></div></main>
 <script>
@@ -49,7 +63,7 @@ if(!me||!accounts()[me]){
  stepNotif();
 }
 function stepNotif(){
- $('app').innerHTML=`<div class="bell">🔔</div><h1>Ative as Notificações</h1>
+ $('app').innerHTML=`<div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="#1663e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><h1>Ative as Notificações</h1>
  <p>Receba seus e-mails ou comunicados importantes, você pode mudar oque você quer receber ou parar de receber nas configurações mais tarde.</p>
  <button class="btn-blue" id="yes">Desejo Receber</button>
  <button class="glass btn-ghost" id="no">Recusar</button>`;
@@ -71,13 +85,13 @@ function stepFinal(){
  const acc=accounts()[me]||{};let photo=acc.photo||'';
  $('app').innerHTML=`<div class="glass-card card">
  <div class="avatar" id="av">${photo?`<img src="${photo}" alt="">`:(me[0]||'M').toUpperCase()}</div>
- <h1 style="font-size:30px">Quase lá</h1>
+ <h1 style="font-size:28px">Quase lá</h1>
  <p>Coloca uma foto de perfil pra equipe te reconhecer e aceita os cookies pra gente sempre lembrar de você, sem precisar digitar a senha toda vez.</p>
  <button class="glass btn-ghost" id="photoBtn">Colocar foto de perfil</button>
  <input type="file" id="photoInput" accept="image/*" hidden>
  <label class="glass check" style="max-width:100%"><input type="checkbox" id="cookies" checked><span>Aceitar cookies e sempre lembrar de mim</span></label>
  <button class="btn-blue" id="finish">Concluir</button>
- <button class="btn-ghost" id="skip" style="font-size:15px;color:#5b6b8c">Pular foto e concluir</button>
+ <button class="btn-ghost" id="skip" style="font-size:15px;color:#71717a">Pular foto e concluir</button>
  </div>`;
  $('photoBtn').onclick=()=>$('photoInput').click();
  $('photoInput').onchange=()=>{const f=$('photoInput').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);photo=c.toDataURL('image/jpeg',.85);$('av').innerHTML=`<img src="${photo}" alt="">`};img.src=r.result};r.readAsDataURL(f)};
