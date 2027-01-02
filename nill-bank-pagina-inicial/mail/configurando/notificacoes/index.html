@@ -71,7 +71,7 @@ function stepNotif(){
  $('no').onclick=()=>{save({notificacoes:{recusou:true}});stepFinal()};
 }
 function stepChoices(){
- $('app').innerHTML=`<h1>O que você quer receber?</h1><p>Escolhe o que pode te avisar. Dá pra mudar depois nas configurações.</p>
+ $('app').innerHTML=`<h1>O que você deseja receber?</h1><p>Selecione as notificações desejadas. Você poderá alterar esta preferência nas configurações.</p>
  ${[['emails','E-mails'],['comunicados','Comunicados Importantes'],['oficiais','E-mails Oficiais']].map(([k,label])=>`<label class="glass check"><input type="checkbox" id="n-${k}" checked><span>${label}</span></label>`).join('')}
  <button class="btn-blue" id="save">Continuar</button>`;
  $('save').onclick=async()=>{
@@ -86,8 +86,8 @@ function stepFinal(){
  $('app').innerHTML=`<div class="glass-card card">
  <div class="avatar" id="av">${photo?`<img src="${photo}" alt="">`:(me[0]||'M').toUpperCase()}</div>
  <h1 style="font-size:28px">Quase lá</h1>
- <p>Coloca uma foto de perfil pra equipe te reconhecer e aceita os cookies pra gente sempre lembrar de você, sem precisar digitar a senha toda vez.</p>
- <button class="glass btn-ghost" id="photoBtn">Colocar foto de perfil</button>
+ <p>Adicione uma foto de perfil para identificação pela equipe e aceite os cookies para manter sua sessão ativa, sem a necessidade de informar a senha a cada acesso.</p>
+ <button class="glass btn-ghost" id="photoBtn">Adicionar foto de perfil</button>
  <input type="file" id="photoInput" accept="image/*" hidden>
  <label class="glass check" style="max-width:100%"><input type="checkbox" id="cookies" checked><span>Aceitar cookies e sempre lembrar de mim</span></label>
  <button class="btn-blue" id="finish">Concluir</button>

@@ -145,7 +145,6 @@ body{background:#f7f7f8}
 <input class="field" id="pass" type="password" placeholder="Senha" autocomplete="current-password">
 <div id="loginErr"></div>
 <button class="btn-blue" id="enterBtn">Entrar</button>
-<button class="link" id="modeBtn">Primeiro acesso? Criar minha senha</button>
 </div></section>
 
 <section id="app">
@@ -216,18 +215,17 @@ const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'abcdef
 async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('maily:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',3200)}
 const BOXES=[['inbox','Caixa de entrada','📥'],['sent','Enviados','➤'],['drafts','Rascunhos','✎'],['favorites','Favoritos','★'],['archive','Arquivados','🗄'],['spam','Spam','⚠'],['trash','Lixeira','🗑']];
-let me=null,box='inbox',selected=null,attachments=[],creating=false,draftToken=null;
+let me=null,box='inbox',selected=null,attachments=[],draftToken=null;
 const pathToken=()=>{const p=location.pathname.replace(/\/+$/,'').split('/');return p.length>2&&p[1]==='mail'&&!['candidatures','ler','configurando'].includes(p[2])?decodeURIComponent(p[2]):null};
 
 /* ---------- login ---------- */
-$('modeBtn').onclick=()=>{creating=!creating;$('enterBtn').textContent=creating?'Criar e entrar':'Entrar';$('modeBtn').textContent=creating?'Já tenho senha, entrar':'Primeiro acesso? Criar minha senha';$('loginErr').textContent=''};
 async function enter(){
  const email=$('email').value.trim().toLowerCase(),pass=$('pass').value;
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return $('loginErr').textContent='Coloca seu e-mail institucional certinho.';
- if(pass.length<4)return $('loginErr').textContent='A senha precisa de pelo menos 4 caracteres.';
+ if(!email)return $('loginErr').textContent='Preencha o e-mail institucional.';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return $('loginErr').textContent='Informe um e-mail institucional válido.';
+ if(!pass)return $('loginErr').textContent='Preencha a senha.';
  const acc=MailDB.accounts(),h=await hash(email+':'+pass);
- if(creating){if(acc[email])return $('loginErr').textContent='Esse e-mail já tem senha. É só entrar.';acc[email]={hash:h,photo:'',created:Date.now()};MailDB.saveAccounts(acc);seed(email)}
- else{if(!acc[email])return $('loginErr').textContent='E-mail não encontrado. Usa o primeiro acesso aqui embaixo.';if(acc[email].hash!==h)return $('loginErr').textContent='Senha errada.'}
+ if(!acc[email]||acc[email].hash!==h)return $('loginErr').textContent='E-mail ou senha incorretos.';
  me=email;MailDB.setSession(email);if(MailDB.accounts()[email]?.primeiroAcesso)startOnboarding();else openApp();
 }
 $('enterBtn').onclick=enter;$('pass').onkeydown=e=>{if(e.key==='Enter')enter()};
@@ -247,7 +245,7 @@ function renderMe(){
  $('meAvatar').innerHTML=acc.photo?`<img src="${acc.photo}" alt="">`:`<span class="avatar">${esc(me[0].toUpperCase())}</span>`;
 }
 $('meBtn').onclick=()=>$('photoInput').click();
-$('photoInput').onchange=()=>{const f=$('photoInput').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);const acc=MailDB.accounts();acc[me].photo=c.toDataURL('image/jpeg',.85);MailDB.saveAccounts(acc);renderMe();toast('Foto atualizada')};img.src=r.result};r.readAsDataURL(f)};
+$('photoInput').onchange=()=>{const f=$('photoInput').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);const acc=MailDB.accounts();acc[me].photo=c.toDataURL('image/jpeg',.85);MailDB.saveAccounts(acc);renderMe();toast('Foto de perfil atualizada.')};img.src=r.result};r.readAsDataURL(f)};
 $('outBtn').onclick=()=>{MailDB.clearSession();location.href='/mail/'};
 
 /* ---------- lista ---------- */
@@ -290,7 +288,7 @@ window.onpopstate=()=>{selected=pathToken();document.body.classList.toggle('read
 /* ---------- leitura ---------- */
 function renderReader(){
  const m=myMails().find(x=>x.id===selected);
- if(!m){$('reader').innerHTML='<div class="empty" style="padding-top:18vh">Escolhe um e-mail pra ler aqui.</div>';return}
+ if(!m){$('reader').innerHTML='<div class="empty" style="padding-top:18vh">Selecione um e-mail para leitura.</div>';return}
  $('reader').innerHTML=`
  <button class="glass act" id="backBtn">‹ Voltar</button>
  <h2>${esc(m.subject||'(sem assunto)')}</h2>
@@ -321,9 +319,9 @@ function act(a,m){
  if(a==='replyAll')openCompose(null,{to:[m.from,...m.to.filter(t=>t!==me)].join(', '),cc:(m.cc||[]).join(', '),subject:'Re: '+m.subject,body:`<p><br></p><blockquote>${m.body}</blockquote>`});
  if(a==='forward')openCompose(null,{subject:'Enc: '+m.subject,body:`<p>---------- E-mail encaminhado ----------</p><p>De: ${esc(m.from)}</p>${m.body}`,attachments:m.attachments||[]});
  if(a==='fav'){const mails=MailDB.mails(),x=mails.find(y=>y.id===m.id&&y.owner===me);x.fav=!x.fav;MailDB.saveMails(mails);renderTabs();renderList();renderReader()}
- if(a==='archive')move(m,'archive','E-mail arquivado');
- if(a==='spam')move(m,m.box==='spam'?'inbox':'spam',m.box==='spam'?'Voltou pra caixa de entrada':'Marcado como spam');
- if(a==='trash')move(m,m.box==='trash'?'delete':'trash',m.box==='trash'?'Excluído pra sempre':'Movido pra lixeira');
+ if(a==='archive')move(m,'archive','E-mail arquivado.');
+ if(a==='spam')move(m,m.box==='spam'?'inbox':'spam',m.box==='spam'?'E-mail retornado à caixa de entrada.':'E-mail marcado como spam.');
+ if(a==='trash')move(m,m.box==='trash'?'delete':'trash',m.box==='trash'?'E-mail excluído permanentemente.':'E-mail movido para a lixeira.');
 }
 
 /* ---------- escrever ---------- */
@@ -345,7 +343,7 @@ $('smallBtn').onclick=()=>{document.execCommand('fontSize',false,'2');$('editor'
 $('attachBtn').onclick=()=>$('attachInput').click();
 $('attachInput').onchange=()=>{
  [...$('attachInput').files].forEach(f=>{
-  if(f.size>900*1024){attachments.push({name:f.name,size:f.size,type:f.type,data:''});toast(f.name+' é grande, ficou só o nome até o Neon conectar');renderAttach();return}
+  if(f.size>900*1024){attachments.push({name:f.name,size:f.size,type:f.type,data:''});toast('O arquivo '+f.name+' excede o tamanho permitido para anexo.');renderAttach();return}
   const r=new FileReader();r.onload=()=>{attachments.push({name:f.name,size:f.size,type:f.type,data:r.result});renderAttach()};r.readAsDataURL(f);
  });$('attachInput').value='';
 };
@@ -357,18 +355,18 @@ $('draftBtn').onclick=()=>{
  const d=collect(),mails=MailDB.mails();
  if(draftToken){const x=mails.find(y=>y.id===draftToken&&y.owner===me);Object.assign(x,d,{date:Date.now()})}
  else mails.unshift({id:token(),owner:me,box:'drafts',from:me,...d,date:Date.now(),read:true,fav:false});
- MailDB.saveMails(mails);$('composeWrap').style.display='none';box='drafts';renderTabs();renderList();toast('Rascunho salvo');
+ MailDB.saveMails(mails);$('composeWrap').style.display='none';box='drafts';renderTabs();renderList();toast('Rascunho salvo.');
 };
 $('sendBtn').onclick=()=>{
  const d=collect();
- if(!d.to.length)return toast('Coloca pra quem vai o e-mail.');
- if(d.to.concat(d.cc).some(e=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))return toast('Tem um e-mail escrito errado aí.');
+ if(!d.to.length)return toast('Informe o destinatário do e-mail.');
+ if(d.to.concat(d.cc).some(e=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))return toast('Verifique os endereços de e-mail informados.');
  const mails=MailDB.mails().filter(y=>!(draftToken&&y.id===draftToken&&y.owner===me));
  const id=token(),base={id,from:me,...d,date:Date.now(),fav:false};
  mails.unshift({...base,owner:me,box:'sent',read:true});
  [...new Set([...d.to,...d.cc])].forEach(rcpt=>{if(rcpt!==me)mails.unshift({...base,owner:rcpt,box:'inbox',read:false})});
  MailDB.saveMails(mails);$('composeWrap').style.display='none';box='sent';selected=null;
- renderTabs();renderList();renderReader();toast('E-mail enviado');
+ renderTabs();renderList();renderReader();toast('E-mail enviado.');
 };
 
 
@@ -388,7 +386,7 @@ function obAtivando(){
  $('obCard').innerHTML=`<div class="ob ob-blue"><div class="ob-inner">
  <img class="logo" src="${mailyLogo()}" alt="Maily">
  <h1>Estamos ativando seu E-mail</h1>
- <p>Espera só um pouquinho, estamos preparando sua caixa de entrada.</p>
+ <p>Aguarde enquanto preparamos sua caixa de entrada.</p>
  <div class="ob-ring"></div></div></div>`;
  setTimeout(()=>{if($('onboard').classList.contains('on'))obSenha()},3500);
 }
@@ -397,7 +395,7 @@ function obSenha(){
  $('obCard').innerHTML=`<div class="ob ob-blue"><div class="ob-inner"><div class="glass-card ob-card">
  <img class="logo" src="${mailyLogo()}" alt="Maily" style="width:84px;animation:none">
  <h1 style="color:#111;font-size:28px">Crie sua nova senha</h1>
- <p style="color:#52525b">Troque a senha temporária que você recebeu por uma senha nova, só sua.</p>
+ <p style="color:#52525b">Substitua a senha temporária recebida por uma nova senha pessoal.</p>
  <input class="field" id="obPass1" type="password" placeholder="Nova senha" autocomplete="new-password">
  <input class="field" id="obPass2" type="password" placeholder="Confirmar nova senha" autocomplete="new-password">
  <div class="ob-err" id="obErr"></div>
@@ -405,8 +403,8 @@ function obSenha(){
  </div></div></div>`;
  $('obGo').onclick=async()=>{
   const a=$('obPass1').value,b=$('obPass2').value;
-  if(a.length<8)return $('obErr').textContent='A nova senha precisa de pelo menos 8 caracteres.';
-  if(a!==b)return $('obErr').textContent='As duas senhas não são iguais.';
+  if(a.length<8)return $('obErr').textContent='A nova senha deve ter pelo menos 8 caracteres.';
+  if(a!==b)return $('obErr').textContent='As senhas não coincidem.';
   obSave({hash:await hash(me+':'+a),onboardingStep:'webapp'});obWebApp();
  };
 }

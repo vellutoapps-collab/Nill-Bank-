@@ -38,7 +38,7 @@ async function aprovar(i){
  c.status='Aprovado';c.aprovadoEm=new Date().toISOString();list[i]=c;
  localStorage.setItem('nill-mail-candidatures',JSON.stringify(list));
  const modal=document.getElementById('approveModal');
- modal.innerHTML=`<div class="modal-card"><h2>E-mail aprovado</h2><p class="muted">Manda esses dados pra pessoa. No primeiro acesso ela ativa o e-mail e troca a senha.</p>
+ modal.innerHTML=`<div class="modal-card"><h2>E-mail aprovado</h2><p class="muted">Envie estes dados à pessoa. No primeiro acesso, ela ativará o e-mail e definirá uma nova senha.</p>
  <div class="cred"><small>E-mail</small>${esc(email)}</div>
  <div class="cred"><small>Senha</small>${esc(senha)}</div>
  <button class="copy" id="cpEmail">Copiar e-mail</button><button class="copy" id="cpPass">Copiar senha</button><button class="copy" id="cpAll">Copiar tudo</button>
@@ -76,10 +76,10 @@ if(path.endsWith('/mail/candidatures')){
  btn.onclick=()=>{const tempo=Math.round((Date.now()-start)/1000);const list=JSON.parse(localStorage.getItem('nill-mail-candidatures')||'[]');list.push({...d,tempoLeitura:tempo,enviadoEm:new Date().toISOString()});localStorage.setItem('nill-mail-candidatures',JSON.stringify(list));location.href='/ti/reservar-meu-email/aprovation-agurdando/'};
 }else if(path.endsWith('/dc')){
  app.innerHTML=logo+'<h1>Qual seu Discord?</h1><div class="field"><span class="at">@</span><input id="v" autocomplete="off" placeholder="seuusuario"/></div><div class="err" id="err"></div><button class="btn" id="go">Continuar</button>';
- document.getElementById('go').onclick=()=>{let v=document.getElementById('v').value.trim().replace(/^@+/,'');if(!v)return err('Coloca seu Discord.');set({discord:'@'+v});location.href='/ti/reservar-meu-email/termos-mail/'};
+ document.getElementById('go').onclick=()=>{let v=document.getElementById('v').value.trim().replace(/^@+/,'');if(!v)return err('Preencha o seu Discord.');set({discord:'@'+v});location.href='/ti/reservar-meu-email/termos-mail/'};
 }else if(path.endsWith('/name')){
  app.innerHTML=logo+'<h1>Qual seu Nome?</h1><div class="field"><input id="v" autocomplete="name" placeholder="Seu nome"/></div><div class="err" id="err"></div><button class="btn" id="go">Continuar</button>';
- document.getElementById('go').onclick=()=>{let v=document.getElementById('v').value.trim();if(!v)return err('Coloca seu nome.');set({nome:v});location.href='/ti/reservar-meu-email/dc/'};
+ document.getElementById('go').onclick=()=>{let v=document.getElementById('v').value.trim();if(!v)return err('Preencha o seu nome.');set({nome:v});location.href='/ti/reservar-meu-email/dc/'};
 }else{
  const slug=path.split('/').pop();
  if(CARGOS[slug]){
