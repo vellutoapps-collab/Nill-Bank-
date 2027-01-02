@@ -181,7 +181,7 @@ module.exports = async (req, res) => {
       if (t) await sql('DELETE FROM maily_admin_sessions WHERE token_hash=$1', [hashToken(t)]);
       return res.json({ ok: true });
     }
-    if (action === 'candidatures_list' || action === 'candidature_approve') {
+    if (action === 'candidatures_list' || action === 'candidature_approve' || action === 'account_create_global') {
       if (!adminConfigured()) return fail(503, 'admin_not_configured');
       if (!(await adminAuth(req))) return fail(401, 'unauthorized');
     }
@@ -221,6 +221,33 @@ module.exports = async (req, res) => {
       if (!has.length) await sql(`INSERT INTO maily_mails (id,owner,box,sender,recipients,cc,subject,body,attachments,date,read,fav)
         VALUES ($1,$2,'inbox','noreply@maily.co',$3,'[]'::jsonb,'Bem-vindo(a) ao Maily',$4,'[]'::jsonb,$5,FALSE,FALSE)`,
         [mailId(), email, JSON.stringify([email]), welcomeBody(cand.nome, email), Date.now()]);
+      return res.json({ ok: true, email, senha });
+    }
+
+    if (action === 'account_create_global') {
+      // Conta global de setor (ex.: tecnologia-informacao@ti.nillbnk.site),
+      // criada só pelo admin, com senha aleatória gerada aqui no servidor.
+      // Primeiro acesso igual ao das candidaturas aprovadas: ativação,
+      // trocar a senha, web app, notificações, foto/cookies.
+      const email = cleanEmail(body.email);
+      const nome = String(body.nome || '').trim().slice(0, 120);
+      const cargo = String(body.cargo || nome).trim().slice(0, 120);
+      if (!validEmail(email) || !/@[a-z0-9-]+\.nillbnk\.site$/.test(email)) return fail(400, 'invalid_email');
+      if (!nome) return fail(400, 'invalid_name');
+      const senha = genPass();
+      await sql(`INSERT INTO maily_accounts (email,nome,cargo,discord,pass_hash,primeiro_acesso,onboarding_step)
+        VALUES ($1,$2,$3,'',$4,TRUE,'ativando')
+        ON CONFLICT (email) DO UPDATE SET nome=EXCLUDED.nome,cargo=EXCLUDED.cargo,
+          pass_hash=EXCLUDED.pass_hash,primeiro_acesso=TRUE,onboarding_step='ativando'`,
+        [email, nome, cargo, hashPass(email, senha)]);
+      await sql(`INSERT INTO maily_candidatures (email,nome,discord,cargo,tempo_leitura,status,aprovado_em)
+        VALUES ($1,$2,'',$3,0,'Aprovado',now())
+        ON CONFLICT (email) DO UPDATE SET nome=EXCLUDED.nome,cargo=EXCLUDED.cargo,
+          status='Aprovado',aprovado_em=now()`, [email, nome, cargo]);
+      const has = await sql("SELECT 1 FROM maily_mails WHERE owner=$1 AND sender IN ('noreply@maily.co','equipe@nillbnk.site') AND subject='Bem-vindo(a) ao Maily' LIMIT 1", [email]);
+      if (!has.length) await sql(`INSERT INTO maily_mails (id,owner,box,sender,recipients,cc,subject,body,attachments,date,read,fav)
+        VALUES ($1,$2,'inbox','noreply@maily.co',$3,'[]'::jsonb,'Bem-vindo(a) ao Maily',$4,'[]'::jsonb,$5,FALSE,FALSE)`,
+        [mailId(), email, JSON.stringify([email]), welcomeBody(nome, email), Date.now()]);
       return res.json({ ok: true, email, senha });
     }
 

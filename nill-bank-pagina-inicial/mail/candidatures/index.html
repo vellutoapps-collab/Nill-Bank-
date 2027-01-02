@@ -50,9 +50,11 @@ async function aprovar(email,extra){
   const r=await fetch('/api/mail/?action=candidature_approve',{method:'POST',headers:{'Content-Type':'application/json','X-Maily-Admin':sessionStorage.getItem('maily-admin-token')||''},body:JSON.stringify({email:String(email||'').trim().toLowerCase(),...(extra||{})})});
   j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error);
  }catch(e){if(e.message==='unauthorized'||e.message==='admin_not_configured'){sessionStorage.removeItem('maily-admin-token');location.reload();return}alert('Não foi possível aprovar a candidatura no momento. Tente novamente.');return}
- const senha=j.senha;email=j.email;
+ showCred(j.email,j.senha,'E-mail aprovado');
+}
+function showCred(email,senha,titulo){
  const modal=document.getElementById('approveModal');
- modal.innerHTML=`<div class="modal-card"><h2>E-mail aprovado</h2><p class="muted">Envie estes dados à pessoa. No primeiro acesso, ela ativará o e-mail e definirá uma nova senha.</p>
+ modal.innerHTML=`<div class="modal-card"><h2>${esc(titulo||'E-mail aprovado')}</h2><p class="muted">Envie estes dados à pessoa. No primeiro acesso, ela ativará o e-mail e definirá uma nova senha.</p>
  <div class="cred"><small>E-mail</small>${esc(email)}</div>
  <div class="cred"><small>Senha</small>${esc(senha)}</div>
  <button class="copy" id="cpEmail">Copiar e-mail</button><button class="copy" id="cpPass">Copiar senha</button><button class="copy" id="cpAll">Copiar tudo</button>
@@ -63,6 +65,20 @@ async function aprovar(email,extra){
  document.getElementById('cpPass').onclick=e=>{cp(senha);e.target.textContent='Copiado'};
  document.getElementById('cpAll').onclick=e=>{cp('E-mail: '+email+'\nSenha: '+senha);e.target.textContent='Copiado'};
  document.getElementById('cpClose').onclick=()=>location.reload();
+}
+
+async function criarGlobal(){
+ const nome=document.getElementById('globalNome').value.trim();
+ const email=document.getElementById('globalEmail').value.trim().toLowerCase();
+ const errEl=document.getElementById('globalErr');
+ if(!nome){errEl.textContent='Informe o nome do setor.';return}
+ if(!/^[^@\s]+@[a-z0-9-]+\.nillbnk\.site$/.test(email)){errEl.textContent='Informe um e-mail institucional válido, terminado em .nillbnk.site.';return}
+ errEl.textContent='';
+ try{
+  const r=await fetch('/api/mail/?action=account_create_global',{method:'POST',headers:{'Content-Type':'application/json','X-Maily-Admin':sessionStorage.getItem('maily-admin-token')||''},body:JSON.stringify({email,nome,cargo:nome})});
+  const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error);
+  showCred(j.email,j.senha,'Conta global criada');
+ }catch(e){if(e.message==='unauthorized'||e.message==='admin_not_configured'){sessionStorage.removeItem('maily-admin-token');location.reload();return}errEl.textContent='Não foi possível criar a conta global no momento. Tente novamente.'}
 }
 
 const app=document.getElementById('app');const path=location.pathname.replace(/\/+$/,'');
@@ -108,8 +124,9 @@ if(path.endsWith('/mail/candidatures')){
  const extras=local.filter(c=>c&&c.email&&!seen.has(String(c.email).trim().toLowerCase()))
    .map(c=>({...c,email:String(c.email).trim().toLowerCase(),localOnly:true,status:c.status||'Aguardando aprovação'}));
  const list=[...extras,...cloud];
- app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">E-mails enviados para aprovação.</p><button class="copy" id="adminOut" style="display:block;margin:0 auto 8px">Sair</button>'+(list.length?list.map(c=>`<div class="card"><div>${esc(c.email)}</div><div class="muted">Nome: ${esc(c.nome)}<br>Discord: ${esc(c.discord)}<br>Cargo: ${esc(c.cargo)}<br>Tempo lendo os termos: ${esc(c.tempoLeitura)} segundos<br>Enviado em: ${esc(new Date(c.enviadoEm).toLocaleString('pt-BR'))}<br>Status: ${esc(c.status||'Aguardando aprovação')}${c.localOnly?'<br>Registrada neste aparelho, ainda não aprovada na nuvem.':''}</div>${c.status==='Aprovado'&&!c.localOnly?'<span class="approved">Aprovado</span>':''}<button class="approve" data-aprovar="${esc(c.email)}">${c.status==='Aprovado'&&!c.localOnly?'Gerar nova senha':'Aprovar e gerar senha'}</button></div>`).join(''):'<div class="empty">Nenhuma candidatura ainda.</div>');
+ app.innerHTML=logo+'<h1>Candidaturas</h1><p class="sub">E-mails enviados para aprovação.</p><button class="copy" id="adminOut" style="display:block;margin:0 auto 8px">Sair</button>'+'<div class="card"><div>Criar conta global</div><div class="muted">Conta do setor, sem candidatura. A senha é gerada pelo sistema e a conta faz o primeiro acesso normal: ativação, nova senha, web app, notificações e foto.</div><div class="field" style="margin-top:14px"><input id="globalNome" value="Tecnologia da Informação" placeholder="Nome do setor"/></div><div class="field" style="margin-top:10px"><input id="globalEmail" value="tecnologia-informacao@ti.nillbnk.site" placeholder="setor@ti.nillbnk.site"/></div><div class="err" id="globalErr"></div><button class="approve" id="globalGo">Criar conta global e gerar senha</button></div>'+(list.length?list.map(c=>`<div class="card"><div>${esc(c.email)}</div><div class="muted">Nome: ${esc(c.nome)}<br>Discord: ${esc(c.discord)}<br>Cargo: ${esc(c.cargo)}<br>Tempo lendo os termos: ${esc(c.tempoLeitura)} segundos<br>Enviado em: ${esc(new Date(c.enviadoEm).toLocaleString('pt-BR'))}<br>Status: ${esc(c.status||'Aguardando aprovação')}${c.localOnly?'<br>Registrada neste aparelho, ainda não aprovada na nuvem.':''}</div>${c.status==='Aprovado'&&!c.localOnly?'<span class="approved">Aprovado</span>':''}<button class="approve" data-aprovar="${esc(c.email)}">${c.status==='Aprovado'&&!c.localOnly?'Gerar nova senha':'Aprovar e gerar senha'}</button></div>`).join(''):'<div class="empty">Nenhuma candidatura ainda.</div>');
  const out=document.getElementById('adminOut');if(out)out.onclick=async()=>{try{await fetch('/api/mail/?action=admin_logout',{method:'POST',headers:{'Content-Type':'application/json','X-Maily-Admin':adminToken()},body:'{}'})}catch(e){}sessionStorage.removeItem('maily-admin-token');location.reload()};
+ document.getElementById('globalGo').onclick=criarGlobal;
  document.querySelectorAll('[data-aprovar]').forEach(b=>b.onclick=()=>{const c=list.find(x=>x.email===b.dataset.aprovar)||{};aprovar(b.dataset.aprovar,{nome:c.nome||'',discord:c.discord||'',cargo:c.cargo||'',tempoLeitura:c.tempoLeitura||0})});}
 }else if(path.endsWith('/aprovation-agurdando')){
  app.innerHTML=logo+'<div class="loader"></div><h1>Estamos verificando seu e-mail</h1><p class="sub" style="font-size:.92rem">Estamos vendo se seu e-mail segue todas as regras, certifique-se de que você está em nosso servidor do Discord e suas Mensagens Diretas estão atividadas, iremos retornar por lá.</p><button class="btn" onclick="location.href=\'/\'">Retornar a Nill Bank '+arrow+'</button>';
