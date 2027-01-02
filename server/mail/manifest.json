@@ -1,0 +1,25 @@
+{
+  "name": "Maily — E-mail Institucional Nill",
+  "short_name": "Maily",
+  "description": "E-mail institucional da Nill Bank",
+  "lang": "pt-BR",
+  "start_url": "/mail/",
+  "scope": "/mail/",
+  "display": "standalone",
+  "background_color": "#eef4ff",
+  "theme_color": "#1663e8",
+  "icons": [
+    {
+      "src": "/assets/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

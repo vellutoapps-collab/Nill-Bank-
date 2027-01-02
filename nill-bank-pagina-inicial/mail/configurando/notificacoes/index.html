@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/mail/manifest.json">
+<meta name="theme-color" content="#1663e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Maily">
+<link rel="apple-touch-icon" href="/assets/favicon.png">
+<title>Maily — Configurando</title>
+<link rel="icon" href="/assets/favicon.ico"><link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;font-family:Outfit,sans-serif;font-weight:400}
+body{margin:0;min-height:100dvh;background:linear-gradient(165deg,#dceaff,#eef4ff 55%,#d6e6ff);color:#0b2a5b}
+button{cursor:pointer;border:0;background:none;color:inherit}
+.glass{background:rgba(255,255,255,.55);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 34px rgba(30,80,180,.14);border-radius:999px}
+.glass-card{background:rgba(255,255,255,.62);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.85);box-shadow:0 24px 60px rgba(30,80,180,.18);border-radius:34px}
+.wrap{min-height:100dvh;display:grid;place-items:center;padding:24px 18px;text-align:center}
+.inner{width:min(560px,100%);animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(30px,6vw,42px);letter-spacing:-.03em;margin:0 0 12px;line-height:1.12}
+p{font-size:16px;line-height:1.6;margin:0 auto 24px;max-width:480px;color:#33507e}
+.btn-blue{width:100%;max-width:460px;padding:16px;margin:8px auto;border-radius:999px;background:linear-gradient(180deg,#3d8bff,#1663e8);color:#fff;font-size:16px;box-shadow:0 12px 26px rgba(22,99,232,.35),inset 0 1px 0 rgba(255,255,255,.5);display:block}
+.btn-ghost{width:100%;max-width:460px;padding:16px;margin:8px auto;font-size:16px;color:#0b2a5b;display:block}
+.check{display:flex;gap:14px;align-items:center;text-align:left;padding:18px 22px;margin:12px auto;max-width:460px;border-radius:26px;font-size:17px;cursor:pointer}
+.check input{width:24px;height:24px;flex:none;accent-color:#1663e8;margin:0}
+.card{padding:34px 30px}
+.avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;background:linear-gradient(140deg,#7db4ff,#1663e8);color:#fff;display:grid;place-items:center;font-size:42px;margin:0 auto 16px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.bell{font-size:54px;margin-bottom:8px}
+</style></head><body>
+<main class="wrap"><div class="inner" id="app"></div></main>
+<script>
+/* Maily — configurando (notificações, cookies, foto). Dados locais por
+   enquanto; quando o Neon estiver conectado, trocar pela API /api/mail. */
+const $=id=>document.getElementById(id);
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const me=sessionStorage.getItem('nill-maily-session')||localStorage.getItem('nill-maily-session');
+const accounts=()=>read('nill-maily-accounts',{});
+function save(patch){const acc=accounts();acc[me]={...(acc[me]||{}),...patch};localStorage.setItem('nill-maily-accounts',JSON.stringify(acc))}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/mail/sw.js',{scope:'/mail/'}).catch(()=>{});
+
+if(!me||!accounts()[me]){
+ $('app').innerHTML=`<div class="glass-card card"><h1>Entra no seu e-mail primeiro</h1><p>Pra configurar, entra com seu e-mail institucional e sua senha.</p><button class="btn-blue" onclick="location.href='/mail/'">Ir para o Maily</button></div>`;
+}else{
+ stepNotif();
+}
+function stepNotif(){
+ $('app').innerHTML=`<div class="bell">🔔</div><h1>Ative as Notificações</h1>
+ <p>Receba seus e-mails ou comunicados importantes, você pode mudar oque você quer receber ou parar de receber nas configurações mais tarde.</p>
+ <button class="btn-blue" id="yes">Desejo Receber</button>
+ <button class="glass btn-ghost" id="no">Recusar</button>`;
+ $('yes').onclick=stepChoices;
+ $('no').onclick=()=>{save({notificacoes:{recusou:true}});stepFinal()};
+}
+function stepChoices(){
+ $('app').innerHTML=`<h1>O que você quer receber?</h1><p>Escolhe o que pode te avisar. Dá pra mudar depois nas configurações.</p>
+ ${[['emails','E-mails'],['comunicados','Comunicados Importantes'],['oficiais','E-mails Oficiais']].map(([k,label])=>`<label class="glass check"><input type="checkbox" id="n-${k}" checked><span>${label}</span></label>`).join('')}
+ <button class="btn-blue" id="save">Continuar</button>`;
+ $('save').onclick=async()=>{
+  const prefs={emails:$('n-emails').checked,comunicados:$('n-comunicados').checked,oficiais:$('n-oficiais').checked};
+  save({notificacoes:prefs});
+  try{if('Notification' in window&&Object.values(prefs).some(Boolean)&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
+  stepFinal();
+ };
+}
+function stepFinal(){
+ const acc=accounts()[me]||{};let photo=acc.photo||'';
+ $('app').innerHTML=`<div class="glass-card card">
+ <div class="avatar" id="av">${photo?`<img src="${photo}" alt="">`:(me[0]||'M').toUpperCase()}</div>
+ <h1 style="font-size:30px">Quase lá</h1>
+ <p>Coloca uma foto de perfil pra equipe te reconhecer e aceita os cookies pra gente sempre lembrar de você, sem precisar digitar a senha toda vez.</p>
+ <button class="glass btn-ghost" id="photoBtn">Colocar foto de perfil</button>
+ <input type="file" id="photoInput" accept="image/*" hidden>
+ <label class="glass check" style="max-width:100%"><input type="checkbox" id="cookies" checked><span>Aceitar cookies e sempre lembrar de mim</span></label>
+ <button class="btn-blue" id="finish">Concluir</button>
+ <button class="btn-ghost" id="skip" style="font-size:15px;color:#5b6b8c">Pular foto e concluir</button>
+ </div>`;
+ $('photoBtn').onclick=()=>$('photoInput').click();
+ $('photoInput').onchange=()=>{const f=$('photoInput').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);photo=c.toDataURL('image/jpeg',.85);$('av').innerHTML=`<img src="${photo}" alt="">`};img.src=r.result};r.readAsDataURL(f)};
+ const done=()=>{
+  const cookies=$('cookies').checked;
+  save({photo,cookiesAceitos:cookies,primeiroAcesso:false,onboardingStep:null,ativadoEm:new Date().toISOString()});
+  if(cookies){localStorage.setItem('nill-maily-session',me);document.cookie='nill-maily-remember='+encodeURIComponent(me)+';max-age='+(60*60*24*365)+';path=/mail/;SameSite=Lax'}
+  else sessionStorage.setItem('nill-maily-session',me);
+  location.href='/mail/';
+ };
+ $('finish').onclick=done;$('skip').onclick=done;
+}
+</script></body></html>

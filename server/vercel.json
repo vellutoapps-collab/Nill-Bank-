@@ -180,6 +180,26 @@
       "source": "/mail",
       "destination": "/mail/",
       "permanent": false
+    },
+    {
+      "source": "/mail/configurando",
+      "destination": "/mail/configurando/notificacoes/",
+      "permanent": false
+    },
+    {
+      "source": "/mail/configurando/notificacoes",
+      "destination": "/mail/configurando/notificacoes/",
+      "permanent": false
+    },
+    {
+      "source": "/mail/configurando/notificações",
+      "destination": "/mail/configurando/notificacoes/",
+      "permanent": false
+    },
+    {
+      "source": "/mail/configurando/notificações/",
+      "destination": "/mail/configurando/notificacoes/",
+      "permanent": false
     }
   ],
   "rewrites": [
